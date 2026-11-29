@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ResetAppearance } from "@/components/account/reset-appearance";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { CmsLoginForm } from "./login-form";
 
@@ -23,6 +24,7 @@ export default function CmsLoginPage() {
       intro="Pages, posts, menus, media and settings for the public website."
       panel={null}
     >
+      <ResetAppearance />
       <CmsLoginForm />
     </AuthShell>
   );

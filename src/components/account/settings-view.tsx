@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { PageHero } from "@/components/kit";
 import { getCurrentUser } from "@/lib/dal";
+import { getImpersonator } from "@/lib/session";
 import { getT } from "@/lib/i18n";
 import { mediaUrl } from "@/lib/media";
 import { ROLE_LABELS } from "@/lib/roles";
@@ -36,7 +37,7 @@ const ucfirst = (v: string) => v.charAt(0).toUpperCase() + v.slice(1);
  * admins the institution's profile, contact details, plan limits and access policy.
  */
 export async function SettingsView() {
-  const [user, t] = await Promise.all([getCurrentUser(), getT()]);
+  const [user, t, imp] = await Promise.all([getCurrentUser(), getT(), getImpersonator()]);
   const isAdmin = user.role === "admin";
   const [sessions, school] = await Promise.all([
     loadSessions().catch(() => null),
@@ -111,7 +112,7 @@ export async function SettingsView() {
           </Section>
 
           <Section id="appearance" icon="🎨" title={t("Appearance")} hint={t("Switches instantly and remembers your choice.")}>
-            <AppearancePicker />
+            <AppearancePicker viewing={!!imp} />
           </Section>
 
           {school && (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { savePreferences } from "@/lib/account-actions";
 import { CARDS_KEY, THEME_KEY, type CardStyle, type Theme } from "@/lib/appearance";
 
 /** Preview colours per theme: [page, card, sidebar, line, ink, brand button]. */
@@ -27,18 +28,34 @@ const readTheme = (): Theme => {
 const readCards = (): CardStyle =>
   document.documentElement.getAttribute("data-cards") === "colorful" ? "colorful" : "plain";
 
-function apply(attr: "data-theme" | "data-cards", key: string, value: string, on: boolean) {
+/** Sets the <html> attribute and, unless `persist` is false, this browser's copy (the boot script reads it). */
+function apply(attr: "data-theme" | "data-cards", key: string, value: string, on: boolean, persist = true) {
   const root = document.documentElement;
   if (on) root.setAttribute(attr, value);
   else root.removeAttribute(attr);
-  try {
-    localStorage.setItem(key, value);
-  } catch {}
+  if (persist)
+    try {
+      localStorage.setItem(key, value);
+    } catch {}
   listeners.forEach((fn) => fn());
 }
 
-const setTheme = (t: Theme) => apply("data-theme", THEME_KEY, t, t !== "light");
-const setCards = (c: CardStyle) => apply("data-cards", CARDS_KEY, c, c === "colorful");
+export const isTheme = (v: unknown): v is Theme => v === "light" || v === "classic" || v === "dark";
+export const isCards = (v: unknown): v is CardStyle => v === "plain" || v === "colorful";
+
+/**
+ * not in legacy (2026-11-29): shows the account's saved choices (PreferencesSync). `persist`
+ * false while viewing as someone else, so their look isn't left in the admin's browser.
+ */
+/** When this tab last changed the look; the account's copy may still be saving (see recentlyChanged). */
+let lastLocalChange = 0;
+/** True for a while after a change here, so a page loaded before the save finished doesn't undo it. */
+export const recentlyChanged = () => Date.now() - lastLocalChange < 15_000;
+
+export function applyAppearance(p: { theme?: unknown; cards?: unknown }, persist = true) {
+  if (isTheme(p.theme)) apply("data-theme", THEME_KEY, p.theme, p.theme !== "light", persist);
+  if (isCards(p.cards)) apply("data-cards", CARDS_KEY, p.cards, p.cards === "colorful", persist);
+}
 
 const optionClass =
   "group relative flex flex-col overflow-hidden rounded-xl bg-card text-left ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-card aria-pressed:ring-2 aria-pressed:ring-primary";
@@ -74,8 +91,20 @@ function ThemePreview({ swatch: [page, card, side, line, ink, button] }: { swatc
   );
 }
 
-/** Settings → Appearance (legacy pmSetTheme / pmSetCards): switches instantly and is remembered in this browser. */
-export function AppearancePicker() {
+/** A choice made on the Settings page: shown at once, kept in this browser and saved on the account. */
+function choose(p: { theme?: Theme; cards?: CardStyle }, viewing: boolean) {
+  lastLocalChange = Date.now();
+  applyAppearance(p, !viewing);
+  if (!viewing) void savePreferences(p);
+}
+
+/**
+ * Settings → Appearance (legacy pmSetTheme / pmSetCards): switches instantly, is remembered in this
+ * browser and (2026-11-29) saved on the account. While viewing as someone else: this page only.
+ */
+export function AppearancePicker({ viewing = false }: { viewing?: boolean }) {
+  const setTheme = (theme: Theme) => choose({ theme }, viewing);
+  const setCards = (cards: CardStyle) => choose({ cards }, viewing);
   // Server render shows the defaults; the client reads the real values after hydration.
   const theme = useSyncExternalStore(subscribe, readTheme, () => "classic" as Theme);
   const cards = useSyncExternalStore(subscribe, readCards, () => "plain" as CardStyle);

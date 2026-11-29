@@ -72,3 +72,16 @@ export async function saveInstitution(_: FormState, form: FormData): Promise<For
     return failure(e, 'Could not save the institution details.', form);
   }
 }
+
+/**
+ * not in legacy (2026-11-29): the display choices kept on the account (PATCH /me/preferences),
+ * so they follow the user to other browsers. Best effort: the browser copy already changed,
+ * and the API refuses it (403) while someone views as the user.
+ */
+export async function savePreferences(prefs: { theme?: 'light' | 'classic' | 'dark'; cards?: 'plain' | 'colorful' }) {
+  try {
+    await api('/me/preferences', { method: 'PATCH', body: prefs });
+  } catch {
+    // Kept in this browser only until the next change.
+  }
+}

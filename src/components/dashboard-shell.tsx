@@ -3,6 +3,8 @@ import { returnToAccount } from "@/lib/impersonation-actions";
 import { getImpersonator } from "@/lib/session";
 import Link from "next/link";
 import { getCurrentUser, requireRole, type User } from "@/lib/dal";
+import { api } from "@/lib/api";
+import { PreferencesSync } from "@/components/account/preferences-sync";
 import { getT } from "@/lib/i18n";
 import { inboxApi } from "@/lib/inbox-api";
 import type { Role } from "@/lib/roles";
@@ -92,9 +94,14 @@ async function Gate({ title: titleOf, nav: navOf, authorize, children }: { title
   const user = await authorize();
   const t = await getT();
   const [title, nav] = await Promise.all([resolve(titleOf, user), resolve(navOf, user)]);
-  const imp = await getImpersonator();
+  // not in legacy (2026-11-29): the display choices saved on the account; null when they can't be read.
+  const [imp, prefs] = await Promise.all([
+    getImpersonator(),
+    api<{ theme?: string; cards?: string }>('/me/preferences').catch(() => null),
+  ]);
   return (
     <>
+      <PreferencesSync saved={prefs} viewing={!!imp} />
       {imp && (
         // not in legacy (2026-11-29): shown on every page while a super admin is signed in as someone else.
         <div role="status" className="sticky top-0 z-30 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-amber-700 px-4 py-2 text-center text-sm text-white">

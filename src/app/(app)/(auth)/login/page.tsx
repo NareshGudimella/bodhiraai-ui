@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { publicPageMetadata } from "@/lib/page-meta";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ResetAppearance } from "@/components/account/reset-appearance";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { authLink } from "@/components/auth/auth-styles";
 import { Flash } from "@/components/flash";
@@ -35,6 +36,7 @@ export default function LoginPage() {
         </Suspense>
       </div>
       {/* The form reads ?next=, which is request-time data. */}
+      <ResetAppearance />
       <Suspense>
         <LoginForm />
       </Suspense>
