@@ -10,7 +10,7 @@ export default async function NewCmsPage() {
   await requireRole(...WEBSITE);
   return (
     <div className="space-y-6">
-      <Trail items={[{ href: "/website/pages", label: "Pages" }, { label: "New page" }]} />
+      <Trail items={[{ href: "/app/website/pages", label: "Pages" }, { label: "New page" }]} />
       <PageHero eyebrow="Website content" title="New page" subtitle="Create the page, then add its section blocks." />
       <PageForm page={null} split />
     </div>

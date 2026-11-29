@@ -22,7 +22,7 @@ export default async function TeacherStudentPage({ params }: PageProps<"/teacher
   const { id } = await params;
   const p = await teacherApi.student(id);
   const s = p.student;
-  canonical(id, s.public_id, "/students");
+  canonical(id, s.public_id, "/app/students");
   const att = p.attendance.totals;
   const lastLogin = s.last_login_at
     ? new Date(s.last_login_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })
@@ -32,7 +32,7 @@ export default async function TeacherStudentPage({ params }: PageProps<"/teacher
 
   return (
     <div className="space-y-6">
-      <Trail items={[{ href: "/classes", label: "Classes" }, { label: s.name }]} />
+      <Trail items={[{ href: "/app/classes", label: "Classes" }, { label: s.name }]} />
       <PageHero
         icon={<Avatar src={mediaUrl(s.avatar)} name={s.name} className="size-full rounded-2xl text-3xl" />}
         eyebrow="Student"
@@ -56,7 +56,7 @@ export default async function TeacherStudentPage({ params }: PageProps<"/teacher
           )
         }
         stats={[
-          { label: "Avg quiz score", value: `${p.stats.avg_quiz_percent}%`, hint: plural(p.stats.quizzes_attempted, "quiz", "quizzes") },
+          { label: "Avg test score", value: `${p.stats.avg_quiz_percent}%`, hint: plural(p.stats.quizzes_attempted, "test", "tests") },
           { label: "Lessons completed", value: p.stats.lessons_completed, hint: `${p.stats.lessons_started} started` },
           { label: "Pending assignments", value: p.stats.pending_assignments, hint: p.stats.pending_assignments > 0 ? "Needs attention" : "All caught up" },
           { label: "Days present", value: `${p.stats.attendance_present}/${p.stats.attendance_total}`, hint: p.stats.attendance_percent >= 75 ? "Good standing" : "Below 75% threshold" },
@@ -64,7 +64,7 @@ export default async function TeacherStudentPage({ params }: PageProps<"/teacher
         aside={<ProgressRing value={p.stats.attendance_percent} label="Attendance" caption="all time" size={76} color={p.stats.attendance_percent >= 75 ? GREEN : "var(--warning)"} />}
       />
 
-      <Panel title="Subject performance" subtitle={p.overall_avg > 0 ? `Overall average ${p.overall_avg}%` : "From quiz attempts"}>
+      <Panel title="Subject performance" subtitle={p.overall_avg > 0 ? `Overall average ${p.overall_avg}%` : "From test attempts"}>
         {p.subjects.length ? (
           <ul className="grid gap-x-8 gap-y-5 [&>*]:min-w-0 sm:grid-cols-2 xl:grid-cols-3">
             {p.subjects.map((row) => {
@@ -85,7 +85,7 @@ export default async function TeacherStudentPage({ params }: PageProps<"/teacher
             })}
           </ul>
         ) : (
-          <EmptyState icon="📊" title="No quiz attempts yet" hint="Performance shows once the student takes quizzes." />
+          <EmptyState icon="📊" title="No test attempts yet" hint="Performance shows once the student takes tests." />
         )}
       </Panel>
 
@@ -155,7 +155,7 @@ export default async function TeacherStudentPage({ params }: PageProps<"/teacher
               <EmptyState icon="👪" title="No parent linked to this student" />
             )}
           </Panel>
-          <Panel title="Recent quiz scores" flush>
+          <Panel title="Recent test scores" flush>
             {p.recent_quizzes.length ? (
               <ul className="divide-y divide-line">
                 {p.recent_quizzes.map((q, i) => (
@@ -169,7 +169,7 @@ export default async function TeacherStudentPage({ params }: PageProps<"/teacher
                 ))}
               </ul>
             ) : (
-              <EmptyState icon="❓" title="No quizzes taken yet" />
+              <EmptyState icon="❓" title="No tests taken yet" />
             )}
           </Panel>
           <Panel title="AI tutor activity" flush>

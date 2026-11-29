@@ -13,7 +13,7 @@ import { Due, ListHead, StatusToolbar, cap, plural, statusTone } from "../billin
 
 export const metadata: Metadata = { title: "Subscriptions" };
 
-const BASE = "/subscriptions";
+const BASE = "/app/subscriptions";
 const STATUSES: [string, string][] = [["trialing", "Trialing"], ["active", "Active"], ["past_due", "Past due"], ["canceled", "Canceled"], ["expired", "Expired"]];
 const COLS = "lg:grid-cols-[minmax(0,2.4fr)_minmax(0,1.3fr)_minmax(0,1.2fr)_minmax(0,1fr)_1rem]";
 
@@ -74,8 +74,8 @@ export default async function SubscriptionsPage({ searchParams }: PageProps<"/su
         chips={q ? [{ label: `Search: “${q}”`, tone: "outline" }] : undefined}
         actions={
           <>
-            <Link href="/invoices" className={heroSecondary}>Invoices</Link>
-            <Link href="/individual-students" className={heroSecondary}>Individual students</Link>
+            <Link href="/app/invoices" className={heroSecondary}>Invoices</Link>
+            <Link href="/app/individual-students" className={heroSecondary}>Individual students</Link>
           </>
         }
         stats={[
@@ -121,7 +121,7 @@ export default async function SubscriptionsPage({ searchParams }: PageProps<"/su
                   <div className="col-span-2 flex min-w-0 items-center gap-3 pr-6 lg:col-span-1 lg:pr-0">
                     <InstitutionAvatar name={r.student.name} />
                     <div className="min-w-0">
-                      <Link href={`/individual-students/${r.student.id}?name=${encodeURIComponent(r.student.name)}`} className={`${rowLinkClass} block truncate`}>{r.student.name}</Link>
+                      <Link href={`/app/individual-students/${r.student.id}?name=${encodeURIComponent(r.student.name)}`} className={`${rowLinkClass} block truncate`}>{r.student.name}</Link>
                       <p className="truncate text-xs text-ink-2">{r.student.email ?? <span className="text-ink-3">No email</span>}</p>
                       <p className="text-[11px] text-ink-3">Started {mjY(r.created_at)}</p>
                     </div>
@@ -143,10 +143,10 @@ export default async function SubscriptionsPage({ searchParams }: PageProps<"/su
         ) : q || status ? (
           <EmptyState icon="🔍" title={`No ${label ?? ""} subscriptions${q ? ` match “${q}”` : ""}`.replace("  ", " ")} hint="Try another status or search." action={<Link href={BASE} className="text-sm font-medium text-brand hover:underline">Show all subscriptions</Link>} />
         ) : (
-          <EmptyState icon="🔁" title="No subscriptions yet" hint="A subscription starts when an individual student signs up or is added with the trial." action={<Link href="/individual-students" className={heroSecondary}>Individual students</Link>} />
+          <EmptyState icon="🔁" title="No subscriptions yet" hint="A subscription starts when an individual student signs up or is added with the trial." action={<Link href="/app/individual-students" className={heroSecondary}>Individual students</Link>} />
         )}
       </Panel>
-      {meta.last_page > 1 && <Pagination base={BASE} params={params} page={meta.current_page} lastPage={meta.last_page} total={meta.total} />}
+      {meta.last_page > 1 && <Pagination base={BASE} params={params} page={meta.current_page} lastPage={meta.last_page} perPage={meta.per_page} total={meta.total} />}
     </div>
   );
 }

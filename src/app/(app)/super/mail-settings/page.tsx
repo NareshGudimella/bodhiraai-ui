@@ -28,7 +28,7 @@ export default async function MailSettingsPage() {
           ["Sends as", s.from_name ? `${s.from_name} <${s.from_address}>` : s.from_address || "Not set"],
           ["Updated", s.updated_at ? new Date(s.updated_at).toLocaleString("en-IN") : "Never"],
         ]}
-        actions={<Link href="/system/integrations" className={heroSecondary}>Integrations</Link>}
+        actions={<Link href="/app/system/integrations" className={heroSecondary}>Integrations</Link>}
       />
       {s.source === "none" && (
         <p role="status" className="rounded-xl bg-warning-light px-4 py-3 text-sm text-warning ring-1 ring-inset ring-warning/25">

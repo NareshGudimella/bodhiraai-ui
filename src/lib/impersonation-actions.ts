@@ -1,7 +1,8 @@
 'use server';
 
+import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { api, ApiError } from './api';
+import { api, apiEnvelope, ApiError } from './api';
 import { idSeg } from './api-path';
 import { getCurrentUser, requireRole } from './dal';
 import { setFlash } from './flash';
@@ -11,11 +12,13 @@ import { clearImpersonator, getImpersonator, getToken, setImpersonator, setSessi
 
 /**
  * not in legacy (2026-11-29): "Login as". The API issues a 1-hour token for the
- * account (never another super admin; audited); the super admin's own session is
- * kept aside until "Return to my account".
+ * account (never another super admin; audited); the caller's own session is
+ * kept aside until "Return to my account". A super admin may sign in as anyone else;
+ * an institution admin as its own branch managers, when a super admin allows it.
  */
 export async function loginAs(userId: number, back: string) {
-  const me = await requireRole('super_admin');
+  const me = await requireRole('super_admin', 'admin');
+  const path = me.role === 'admin' ? `/admin/branches/managers/${idSeg(String(userId))}/impersonate` : `/super/users/${idSeg(String(userId))}/impersonate`;
   if (await getImpersonator()) {
     await setFlash('Return to your own account before signing in as someone else.');
     redirect(back);
@@ -23,13 +26,13 @@ export async function loginAs(userId: number, back: string) {
   const own = await getToken();
   let role: string;
   try {
-    const data = await api<{ token: string; user: { role: string } }>(`/super/users/${idSeg(String(userId))}/impersonate`, { method: 'POST' });
-    await setImpersonator({ token: own!, role: me.role, back: safeNextPath(back) ?? '/dashboard', name: me.name });
+    const data = await api<{ token: string; user: { role: string } }>(path, { method: 'POST' });
+    await setImpersonator({ token: own!, role: me.role, back: safeNextPath(back) ?? '/app/dashboard', name: me.name });
     await setSession(data.token, data.user.role);
     role = data.user.role;
   } catch (e) {
     await setFlash(e instanceof ApiError ? e.message : 'Could not sign in as that account.');
-    redirect(safeNextPath(back) ?? '/dashboard');
+    redirect(safeNextPath(back) ?? '/app/dashboard');
   }
   redirect(homeFor(role));
 }
@@ -44,4 +47,16 @@ export async function returnToAccount() {
   await clearImpersonator();
   if (name) await setFlash(`Signed out of ${name}'s account. You're back as ${imp.name}.`);
   redirect(safeNextPath(imp.back) ?? homeFor(imp.role));
+}
+
+/** not in legacy (2026-11-29): super admin switch for an institution's admins' "Login as". */
+export async function setSchoolLoginAs(schoolId: number, enabled: boolean) {
+  await requireRole('super_admin');
+  try {
+    const r = await apiEnvelope(`/super/schools/${idSeg(schoolId)}/login-as`, { method: 'PATCH', body: { enabled } });
+    await setFlash(r.message ?? 'Saved.');
+  } catch (e) {
+    await setFlash(e instanceof ApiError ? e.message : 'Could not change Login as.');
+  }
+  refresh();
 }

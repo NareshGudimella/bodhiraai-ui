@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { LoginAsButton } from "@/components/login-as-button";
 import { Field, FormMessage, inputClass } from "@/components/form";
 import { EmptyState, Panel, StatusPill, heroPrimary } from "@/components/kit";
 import { ModalButton, useCloseOnSuccess, useModalClose } from "@/components/kit-dialog";
@@ -17,7 +18,8 @@ const when = (iso: string | null) =>
 const small = "relative z-10 rounded-md px-2 py-1 text-xs font-semibold text-brand ring-1 ring-inset ring-line transition hover:bg-primary-light";
 
 /** not in legacy: the school's Institution Admin accounts (list, add, edit, reset password, activate/deactivate). */
-export function SchoolAdmins({ schoolId, admins }: { schoolId: number; admins: SchoolAdmin[] }) {
+/** `loginAsBack`: shows "Login as" on active admins (super admins only), returning to that page. */
+export function SchoolAdmins({ schoolId, admins, loginAsBack }: { schoolId: number; admins: SchoolAdmin[]; loginAsBack?: string }) {
   const add = (cls: string) => (
     <ModalButton label="+ Add admin" title="New Institution Admin" description="They sign in with this email and manage the institution." className={cls}>
       <AddAdmin schoolId={schoolId} />
@@ -54,6 +56,7 @@ export function SchoolAdmins({ schoolId, admins }: { schoolId: number; admins: S
                   <form action={toggleSchoolAdmin.bind(null, schoolId, a.id)}>
                     <button className={small}>{a.status === "active" ? "Deactivate" : "Activate"}</button>
                   </form>
+                  {loginAsBack && a.status === "active" && <LoginAsButton id={a.id} name={a.name} back={loginAsBack} />}
                 </div>
               </div>
             </li>

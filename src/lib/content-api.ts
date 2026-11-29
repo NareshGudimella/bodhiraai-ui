@@ -111,9 +111,9 @@ export const contentApi = {
         attempts_count?: number; students_count?: number; avg_percent?: number | null; pass_percent?: number | null;
         last_attempt_at?: string | null; author?: { name: string; role: string | null; mine: boolean } | null; school?: string | null;
       })[];
-    }>(`/content/quizzes${scope ? `?scope=${scope}` : ''}`),
+    }>(`/content/tests${scope ? `?scope=${scope}` : ''}`),
   quiz: (id: string) =>
     load<{ quiz: ContentQuiz & { questions: ContentQuestion[] }; subjects: ContentSubject[]; chapters: ContentChapter[] }>(
-      `/content/quizzes/${seg(id)}`,
+      `/content/tests/${seg(id)}`,
     ),
 };

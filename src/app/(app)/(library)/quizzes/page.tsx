@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
+import { SearchField } from "@/components/list-tools";
 import Form from "next/form";
 import Link from "next/link";
 import { ProgressRing } from "@/components/charts/ProgressRing";
 import { EmptyState, PageHero, Segmented, StatusPill, heroPrimary, heroSecondary, tintTile } from "@/components/kit";
 import { ModalButton } from "@/components/kit-dialog";
 import { contentApi } from "@/lib/content-api";
-import { L } from "@/lib/input-limits";
 import { NO_SUBJECT, quizPath } from "@/lib/quiz-path";
 import { QuizForm } from "./quiz-form";
 
-export const metadata: Metadata = { title: "Quizzes" };
+export const metadata: Metadata = { title: "Tests" };
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString("en-IN")} ${n === 1 ? one : many}`;
 const STATUSES = [["", "All"], ["published", "Published"], ["draft", "Drafts"]] as const;
@@ -60,12 +60,12 @@ export default async function QuizzesPage({ searchParams }: PageProps<"/quizzes"
   const href = (next: Record<string, string>) => {
     const p = new URLSearchParams({ ...(status && { status }), ...(by && { by }), ...(subjectParam && { subject: subjectParam }), ...(qRaw && { q: qRaw }), ...next });
     for (const [k, v] of [...p]) if (!v) p.delete(k);
-    return `/quizzes${p.size ? `?${p}` : ""}`;
+    return `/app/tests${p.size ? `?${p}` : ""}`;
   };
   const chip = (on: boolean) =>
     `inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1 ring-inset transition ${on ? "bg-brand text-on-brand ring-brand" : "bg-card text-ink-2 ring-line hover:bg-primary-light"}`;
   const newQuiz = (className: string) => (
-    <ModalButton label="+ New quiz" title="New quiz" description="Create it, then add its questions." className={className}>
+    <ModalButton label="+ New test" title="New test" description="Create it, then add its questions." className={className}>
       <QuizForm subjects={subjects} />
     </ModalButton>
   );
@@ -76,17 +76,17 @@ export default async function QuizzesPage({ searchParams }: PageProps<"/quizzes"
       <PageHero
         eyebrow="Course content"
         icon="📝"
-        title="Quizzes"
-        subtitle="Every quiz on the platform: yours and the ones teachers built for their classes, with questions, marks and how students score."
+        title="Tests"
+        subtitle="Every test on the platform: yours and the ones teachers built for their classes, with questions, marks and how students score."
         actions={
           <>
-            <Link href="/subjects" className={heroSecondary}>Subjects</Link>
+            <Link href="/app/subjects" className={heroSecondary}>Subjects</Link>
             {newQuiz(heroPrimary)}
           </>
         }
         stats={[
-          { label: "Quizzes", value: pool.length.toLocaleString("en-IN"), hint: `${published} published · ${pool.length - published} draft` },
-          { label: "Questions", value: questions.toLocaleString("en-IN"), hint: notReady ? <span className="font-medium text-warning">{plural(notReady, "quiz", "quizzes")} without questions</span> : pool.length ? `≈ ${(questions / pool.length).toFixed(1)} per quiz` : "create a quiz first" },
+          { label: "Tests", value: pool.length.toLocaleString("en-IN"), hint: `${published} published · ${pool.length - published} draft` },
+          { label: "Questions", value: questions.toLocaleString("en-IN"), hint: notReady ? <span className="font-medium text-warning">{plural(notReady, "test", "tests")} without questions</span> : pool.length ? `≈ ${(questions / pool.length).toFixed(1)} per test` : "create a test first" },
           { label: "Attempts", value: attempts.toLocaleString("en-IN"), hint: `by ${plural(pool.reduce((n, x) => n + (x.students_count ?? 0), 0), "student")}` },
           { label: "Average score", value: avg === null ? "—" : `${avg}%`, hint: avg === null ? "no attempts yet" : "weighted by attempts" },
         ]}
@@ -96,12 +96,11 @@ export default async function QuizzesPage({ searchParams }: PageProps<"/quizzes"
       {/* Toolbar: search, status, author; subject chips below */}
       <div className="space-y-3 rounded-2xl bg-card p-3 shadow-card ring-1 ring-line">
         <div className="flex flex-wrap items-center gap-2">
-          <Form action="/quizzes" role="search" className="relative min-w-52 flex-1">
+          <Form action="/app/tests" role="search" className="flex min-w-52 flex-1">
             {status && <input type="hidden" name="status" value={status} />}
             {by && <input type="hidden" name="by" value={by} />}
             {subjectParam && <input type="hidden" name="subject" value={subjectParam} />}
-            <svg aria-hidden viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-3"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17" /></svg>
-            <input type="search" name="q" defaultValue={qRaw} maxLength={L.search} placeholder="Search quiz, subject, chapter or teacher…" aria-label="Search quizzes" className="w-full rounded-lg border border-line bg-card py-2 pl-9 pr-3 text-sm text-ink outline-none transition placeholder:text-ink-3 focus:border-primary-dark focus:ring-2 focus:ring-primary/40" />
+            <SearchField value={qRaw} placeholder="Search test, subject, chapter or teacher…" label="Search tests" clearHref={href({ q: "" })} />
           </Form>
           <Segmented label="Status" items={STATUSES.map(([v, label]) => ({ key: v || "all", href: href({ status: v }), on: status === v, label, count: v ? pool.filter((x) => (v === "published") === x.is_published).length : pool.length }))} />
           <Segmented label="Author" items={AUTHORS.map(([v, label]) => ({ key: v || "all", href: href({ by: v }), on: by === v, label }))} />
@@ -119,8 +118,8 @@ export default async function QuizzesPage({ searchParams }: PageProps<"/quizzes"
           </nav>
         )}
         <p className="flex flex-wrap items-center gap-2 px-0.5 text-xs text-ink-3">
-          <span><b className="font-semibold tabular-nums text-ink">{shown.length}</b> of {plural(quizzes.length, "quiz", "quizzes")}</span>
-          {filtered && <Link href="/quizzes" className="font-medium text-brand hover:underline">Clear filters</Link>}
+          <span><b className="font-semibold tabular-nums text-ink">{shown.length}</b> of {plural(quizzes.length, "test", "tests")}</span>
+          {filtered && <Link href="/app/tests" className="font-medium text-brand hover:underline">Clear filters</Link>}
         </p>
       </div>
 
@@ -134,9 +133,9 @@ export default async function QuizzesPage({ searchParams }: PageProps<"/quizzes"
                   <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl text-lg" style={tintTile(s?.color)}>{s?.icon || "📝"}</span>
                   <div className="min-w-0 flex-1">
                     <h2 className="truncate font-semibold text-ink">{s?.name ?? "No subject"}</h2>
-                    <p className="text-xs text-ink-3">{[s?.grade ? `Class ${s.grade}` : null, plural(list.length, "quiz", "quizzes"), `${list.reduce((n, x) => n + (x.attempts_count ?? 0), 0)} attempts`].filter(Boolean).join(" · ")}</p>
+                    <p className="text-xs text-ink-3">{[s?.grade ? `Class ${s.grade}` : null, plural(list.length, "test", "tests"), `${list.reduce((n, x) => n + (x.attempts_count ?? 0), 0)} attempts`].filter(Boolean).join(" · ")}</p>
                   </div>
-                  {s && <Link href={`/subjects/${s.url_slug ?? s.id}`} className="text-xs font-semibold text-brand hover:underline">Subject →</Link>}
+                  {s && <Link href={`/app/subjects/${s.url_slug ?? s.id}`} className="text-xs font-semibold text-brand hover:underline">Subject →</Link>}
                 </header>
                 <ul className="divide-y divide-line">
                   {list.map((x) => (
@@ -184,9 +183,9 @@ export default async function QuizzesPage({ searchParams }: PageProps<"/quizzes"
         <div className="rounded-2xl bg-card shadow-card ring-1 ring-line">
           <EmptyState
             icon="📝"
-            title={quizzes.length ? "No quizzes match these filters" : "No quizzes yet"}
-            hint={quizzes.length ? "Try another status, author, subject or search." : "Create a quiz, then add its questions."}
-            action={quizzes.length ? <Link href="/quizzes" className="text-sm font-medium text-brand hover:underline">Show all quizzes</Link> : newQuiz(heroPrimary)}
+            title={quizzes.length ? "No tests match these filters" : "No tests yet"}
+            hint={quizzes.length ? "Try another status, author, subject or search." : "Create a test, then add its questions."}
+            action={quizzes.length ? <Link href="/app/tests" className="text-sm font-medium text-brand hover:underline">Show all tests</Link> : newQuiz(heroPrimary)}
           />
         </div>
       )}

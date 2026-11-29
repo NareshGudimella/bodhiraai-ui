@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Payment successful" };
 export default async function CheckoutSuccessPage({ params }: PageProps<"/checkout/success/[invoice]">) {
   const { invoice: param } = await params;
   const invoice = await billingApi.invoice(param);
-  canonical(param, invoice.public_id, "/checkout/success");
+  canonical(param, invoice.public_id, "/app/checkout/success");
   return (
     <section className="relative mx-auto mt-4 max-w-2xl overflow-hidden rounded-2xl bg-card shadow-card ring-1 ring-line">
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40" style={{ background: "linear-gradient(180deg, color-mix(in srgb, var(--success) 14%, transparent), transparent)" }} />
@@ -33,7 +33,7 @@ export default async function CheckoutSuccessPage({ params }: PageProps<"/checko
         />
       </div>
       <div className="relative flex flex-wrap justify-center gap-2 px-8">
-        <Link href="/dashboard" className={heroPrimary}>Go to dashboard →</Link>
+        <Link href="/app/dashboard" className={heroPrimary}>Go to dashboard →</Link>
         {invoice.pdf_path && (
           <a href={`/invoices/${invoice.public_id ?? invoice.id}/download`} className={heroSecondary}>⬇ Download invoice</a>
         )}

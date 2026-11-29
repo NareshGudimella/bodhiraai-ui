@@ -11,7 +11,7 @@ export default async function NewBoardPage() {
   await requireRole(...CONTENT);
   return (
     <div className="max-w-2xl space-y-6">
-      <Trail items={[{ href: "/curriculum", label: "Curriculum" }, { label: "Add board" }]} />
+      <Trail items={[{ href: "/app/curriculum", label: "Curriculum" }, { label: "Add board" }]} />
       <FormHeader eyebrow="Curriculum" title="Add board" subtitle="A national, state or international board. Its syllabuses are added from the Curriculum page." />
       <Panel><BoardForm /></Panel>
     </div>

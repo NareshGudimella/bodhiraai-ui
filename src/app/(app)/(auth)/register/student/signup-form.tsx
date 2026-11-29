@@ -103,7 +103,7 @@ export function SignupForm({
       {/* Consent (not in legacy, 2026-11-22): purpose notice, guardian statement, links, `consent=1` checked by registerStudent */}
       <div className="space-y-2.5 rounded-xl border border-line bg-[rgba(42,14,19,.025)] p-4">
         <p id="signup-consent-purpose" className="text-[13px] leading-relaxed text-ink-3">
-          We use your details to create and run your account: lessons, quizzes, progress for you and your parents, AI help, and
+          We use your details to create and run your account: lessons, tests, progress for you and your parents, AI help, and
           billing. Questions you ask the AI tutor are processed by Anthropic.
         </p>
         <p id="signup-consent-minor" className="text-[13px] font-semibold leading-relaxed text-ink-2">

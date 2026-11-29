@@ -2,6 +2,7 @@
 
 import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { SECTIONS, sectionOf } from './people';
 import { api, apiEnvelope } from './api';
 import { failure, type FormState } from './action-result';
 import { idSeg } from '@/lib/api-path';
@@ -25,7 +26,8 @@ export async function saveUser(userId: number | null, _: FormState, form: FormDa
     const state = failure(e, 'Could not save the user.', form);
     return state && { ...state, values: { ...state.values, password: '' } };
   }
-  redirect('/users');
+  // not in legacy (2026-11-29): back to the person's section (Students, Teachers, …).
+  redirect(SECTIONS[sectionOf(String(form.get('role') ?? ''))].path);
 }
 
 export async function toggleUser(id: number) {
@@ -43,7 +45,7 @@ export async function createClass(_: FormState, form: FormData): Promise<FormSta
   } catch (e) {
     return failure(e, 'Could not create the class.', form);
   }
-  redirect(`/classes/${ref}`);
+  redirect(`/app/classes/${ref}`);
 }
 
 async function mutate(path: string, method: string, body?: object, form?: FormData): Promise<FormState> {
@@ -54,6 +56,11 @@ async function mutate(path: string, method: string, body?: object, form?: FormDa
   } catch (e) {
     return failure(e, undefined, form);
   }
+}
+
+/** not in legacy (2026-11-29): change the class teacher or academic year. */
+export async function updateClass(classId: number, _: FormState, form: FormData) {
+  return mutate(`/admin/classes/${idSeg(classId)}`, 'PATCH', pick(form, ['class_teacher_id', 'academic_year']), form);
 }
 
 export async function enrolStudent(classId: number, _: FormState, form: FormData) {
@@ -77,6 +84,28 @@ export async function unlinkSubject(classId: number, subjectId: number) {
 
 export async function linkUser(userId: number, otherKey: 'student_id' | 'parent_id', _: FormState, form: FormData) {
   return mutate(`/admin/users/${idSeg(userId)}/links`, 'POST', pick(form, [otherKey, 'relation']), form);
+}
+
+/**
+ * not in legacy (2026-11-29): "Link a parent" → Add new. Creates the parent account,
+ * then links it to the student. If linking fails after the account was made, the message
+ * says so: the parent exists and can be picked under "Select existing".
+ */
+export async function createAndLinkParent(studentId: number, _: FormState, form: FormData): Promise<FormState> {
+  let parentId: number;
+  try {
+    const created = await api<{ id: number }>('/admin/users', {
+      body: { ...pick(form, ['name', 'email', 'phone', 'password']), role: 'parent' },
+    });
+    parentId = created.id;
+  } catch (e) {
+    const state = failure(e, 'Could not add the parent.', form);
+    return state && { ...state, values: { ...state.values, password: '' } };
+  }
+  const linked = await mutate(`/admin/users/${idSeg(studentId)}/links`, 'POST', { parent_id: parentId, ...pick(form, ['relation']) });
+  if (linked && !linked.ok)
+    return { ok: false, message: `The parent account was created but not linked: ${linked.message ?? 'try Select existing.'}` };
+  return { ok: true, message: 'Parent added and linked.' };
 }
 
 export async function unlinkUser(userId: number, otherId: number) {

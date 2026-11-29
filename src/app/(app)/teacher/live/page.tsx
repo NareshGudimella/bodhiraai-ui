@@ -28,7 +28,7 @@ function LiveRows({ rows }: { rows: TeacherLive[] }) {
           <li key={c.id} className={rowClass}>
             <DateTile iso={c.scheduled_at} />
             <div className="min-w-0 flex-1">
-              <Link href={`/live-classes/${c.slug ?? c.id}`} className={rowLinkClass}>{c.title}</Link>
+              <Link href={`/app/live-classes/${c.slug ?? c.id}`} className={rowLinkClass}>{c.title}</Link>
               <p className="mt-0.5 truncate text-xs text-ink-3">{[c.audience.label, c.subject].filter(Boolean).join(" · ")}</p>
               <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-2">
                 <span>{when(c.scheduled_at)}</span>
@@ -67,7 +67,7 @@ export default async function TeacherLivePage({ searchParams }: PageProps<"/teac
         eyebrow="Teaching"
         title="Live classes"
         subtitle="Online sessions you host for a class, a syllabus or the whole school."
-        actions={<Link href="/live-classes/new" className={heroPrimary}>+ Schedule</Link>}
+        actions={<Link href="/app/live-classes/new" className={heroPrimary}>+ Schedule</Link>}
         stats={[
           { label: "Upcoming", value: upcoming.length, hint: liveNow ? `${liveNow} live now` : "scheduled" },
           { label: "Held", value: ended.length, hint: plural(past.length - ended.length, "cancelled", "cancelled") },
@@ -77,7 +77,7 @@ export default async function TeacherLivePage({ searchParams }: PageProps<"/teac
       />
 
       <div className="flex">
-        <Segmented label="Show" items={TABS.map(([k, label]) => ({ key: k || "all", href: k ? `/live-classes?show=${k}` : "/live-classes", on: show === k, label, count: counts[k] }))} />
+        <Segmented label="Show" items={TABS.map(([k, label]) => ({ key: k || "all", href: k ? `/app/live-classes?show=${k}` : "/app/live-classes", on: show === k, label, count: counts[k] }))} />
       </div>
 
       {show !== "past" && (
@@ -85,7 +85,7 @@ export default async function TeacherLivePage({ searchParams }: PageProps<"/teac
           {upcoming.length ? (
             <LiveRows rows={upcoming} />
           ) : (
-            <EmptyState icon="🎥" title="No upcoming live classes" hint="Schedule one to get started." action={<Link href="/live-classes/new" className={heroPrimary}>+ Schedule</Link>} />
+            <EmptyState icon="🎥" title="No upcoming live classes" hint="Schedule one to get started." action={<Link href="/app/live-classes/new" className={heroPrimary}>+ Schedule</Link>} />
           )}
         </Panel>
       )}

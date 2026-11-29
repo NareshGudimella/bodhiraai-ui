@@ -30,7 +30,7 @@ export function QuizRunner({ quiz }: { quiz: Quiz }) {
         return;
       }
       if (result.celebration) setCelebration({ attemptId: result.attemptId, data: result.celebration });
-      else router.push(`/quizzes/results/${result.attemptId}`);
+      else router.push(`/app/tests/results/${result.attemptId}`);
     });
   }, [attempt, answers, router]);
 
@@ -62,7 +62,7 @@ export function QuizRunner({ quiz }: { quiz: Quiz }) {
         const { attempt: a, quiz: q } = await startQuiz(quiz.id);
         setAttempt({ id: a.id, questions: q.questions ?? [] });
       } catch {
-        setError("Could not start the quiz. Try again.");
+        setError("Could not start the test. Try again.");
       }
     });
   }
@@ -91,12 +91,12 @@ export function QuizRunner({ quiz }: { quiz: Quiz }) {
             ))}
           </dl>
           <ul className="mt-5 space-y-1.5 text-sm text-ink-2">
-            <li>⏱ The timer starts when you begin and the quiz submits itself when time runs out.</li>
+            <li>⏱ The timer starts when you begin and the test submits itself when time runs out.</li>
             <li>✅ Answer every question to submit.</li>
           </ul>
           {error && <p role="alert" className="mt-4 rounded-lg bg-danger-light px-3 py-2 text-sm text-danger">{error}</p>}
           <button type="button" onClick={begin} disabled={pending} className={`${buttonClass} mt-6 w-full py-3 text-base sm:w-auto sm:px-8`}>
-            {pending ? "Starting…" : "Start quiz →"}
+            {pending ? "Starting…" : "Start test →"}
           </button>
         </div>
       </section>
@@ -178,7 +178,7 @@ export function QuizRunner({ quiz }: { quiz: Quiz }) {
       {error && <p role="alert" className="mt-4 rounded-lg bg-danger-light px-3 py-2 text-sm text-danger">{error}</p>}
       <div className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl bg-card p-4 shadow-card ring-1 ring-line">
         <button type="submit" disabled={pending || answered < total} className={`${buttonClass} py-2.5 sm:px-6`}>
-          {pending ? "Submitting…" : "Submit quiz →"}
+          {pending ? "Submitting…" : "Submit test →"}
         </button>
         <span className="text-sm text-ink-3">
           {answered < total ? `Answer ${total - answered} more ${total - answered === 1 ? "question" : "questions"} to submit.` : "All answered. Ready to submit!"}
@@ -232,10 +232,10 @@ function CelebrationPanel({ attemptId, data }: { attemptId: string | number; dat
           </ul>
         )}
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link href={`/quizzes/results/${attemptId}`} className={buttonClass}>
+          <Link href={`/app/tests/results/${attemptId}`} className={buttonClass}>
             See result
           </Link>
-          <Link href="/badges" className={secondaryButtonClass}>
+          <Link href="/app/badges" className={secondaryButtonClass}>
             My badges
           </Link>
         </div>

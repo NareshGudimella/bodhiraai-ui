@@ -24,7 +24,7 @@ export default async function ContentSubjectPage({ params, searchParams }: PageP
     superApi.syllabi().catch(() => []),
     superApi.boards().catch(() => []),
   ]);
-  canonical(id, s.url_slug, "/subjects");
+  canonical(id, s.url_slug, "/app/subjects");
 
   const syllabus = syllabi.find((y) => y.id === s.syllabus_id);
   const board = syllabus ? boards.find((b) => b.code.toLowerCase() === syllabus.board.toLowerCase()) : undefined;
@@ -36,13 +36,13 @@ export default async function ContentSubjectPage({ params, searchParams }: PageP
   const readiness = ordered.length ? Math.round((published / ordered.length) * 100) : null;
   const accent = s.color || "var(--primary)";
   const tile: CSSProperties = { background: `color-mix(in srgb, ${accent} 18%, var(--card))`, color: accent };
-  const here = `/subjects/${s.url_slug ?? s.id}`;
-  const libraryFilter = (q: Record<string, string>) => `/subjects?${new URLSearchParams(q)}`;
+  const here = `/app/subjects/${s.url_slug ?? s.id}`;
+  const libraryFilter = (q: Record<string, string>) => `/app/subjects?${new URLSearchParams(q)}`;
 
   const stats: [string, string | number, string][] = [
     ["Chapters", ordered.length, `${published} published · ${ordered.length - published} draft`],
     ["Lessons", lessons, ordered.length ? `≈ ${(lessons / ordered.length).toFixed(1)} per chapter` : "add a chapter first"],
-    ["Quizzes", quizzes, s.school_id ? "by the institution's teachers" : "on this subject"],
+    ["Tests", quizzes, s.school_id ? "by the institution's teachers" : "on this subject"],
   ];
   const nextPosition = (ordered.at(-1)?.sort_order ?? 0) + 1;
   const details: [string, ReactNode][] = [
@@ -55,7 +55,7 @@ export default async function ContentSubjectPage({ params, searchParams }: PageP
   return (
     <div className="space-y-6">
       <nav aria-label="Path" className="flex flex-wrap items-center gap-1.5 text-sm text-ink-3">
-        <Link href="/subjects" className="hover:text-ink hover:underline">Subjects</Link>
+        <Link href="/app/subjects" className="hover:text-ink hover:underline">Subjects</Link>
         {board && (
           <>
             <span aria-hidden>›</span>
@@ -148,7 +148,7 @@ export default async function ContentSubjectPage({ params, searchParams }: PageP
                   <li key={c.id} className="group relative flex items-start gap-4 px-5 py-4 transition hover:bg-primary-light/40">
                     <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg text-sm font-semibold tabular-nums" style={tile}>{n}</span>
                     <div className="min-w-0 flex-1">
-                      <Link href={`/chapters/${c.url_slug ?? c.id}`} className="font-medium text-ink after:absolute after:inset-0 group-hover:underline">
+                      <Link href={`/app/chapters/${c.url_slug ?? c.id}`} className="font-medium text-ink after:absolute after:inset-0 group-hover:underline">
                         {c.title}
                       </Link>
                       {c.description && <p className="mt-0.5 line-clamp-2 text-[13px] text-ink-2">{c.description}</p>}

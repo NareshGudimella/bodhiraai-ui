@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { areaRoles, GUEST_ONLY, homeFor, PROTECTED_PREFIXES, ROLE_HOME, type Role } from '@/lib/roles';
-import { cleanPath, internalPath, isAppPath } from '@/lib/routes';
+import { cleanPath, internalPath, isAppPath, prefixedPath, renamedPath } from '@/lib/routes';
 import { proxySecretHeader } from './lib/proxy-secret';
 import { fetchSelf } from './lib/self-fetch';
 import { siteUrl } from './lib/site-url';
@@ -43,11 +43,17 @@ export async function proxy(req: NextRequest) {
   // Legacy's shared URLs (/account/settings, /chat/…, /notifications/…/read) to the clean ones.
   const legacy = legacyCleanUrl(path);
   if (legacy) return go(legacy);
+  // not in legacy (2026-11-29): renamed addresses (/app/tests → /app/tests).
+  const renamed = renamedPath(path);
+  if (renamed) return go(renamed);
 
   // not in legacy (2026-11-29): the old role-prefixed URLs (/super/plans, /teacher/classes/5, …)
   // move to clean ones (/plans, /classes/5), so bookmarks and emailed links keep working.
   const clean = cleanPath(path);
   if (clean && clean !== path) return go(clean);
+  // Clean URLs from before the /app prefix (/dashboard, /classes/5).
+  const prefixed = prefixedPath(path);
+  if (prefixed) return go(prefixed);
 
   const under = (p: string) => path === p || path.startsWith(`${p}/`);
   const guestPage = GUEST_ONLY.some((p) => under(p));

@@ -10,7 +10,7 @@ import { plural } from "../../parts";
 export default async function StudentAssignmentPage({ params }: PageProps<"/student/assignments/[id]">) {
   const { id } = await params;
   const { assignment: a, status, submission } = await studentApi.assignment(id);
-  canonical(id, a.slug, "/assignments");
+  canonical(id, a.slug, "/app/assignments");
   const s = ASSIGNMENT_STATUS[status] ?? ASSIGNMENT_STATUS.pending;
   const left = submission ? "" : daysMessage(daysDiff(a.due_date));
   // Legacy `/media/...` paths resolve against the legacy files; signed links pass through.
@@ -21,7 +21,7 @@ export default async function StudentAssignmentPage({ params }: PageProps<"/stud
 
   return (
     <div className="space-y-6">
-      <Trail items={[{ href: "/assignments", label: "Assignments" }, { label: a.title }]} />
+      <Trail items={[{ href: "/app/assignments", label: "Assignments" }, { label: a.title }]} />
       <PageHero
         eyebrow={a.subject ?? "Assignment"}
         title={a.title}

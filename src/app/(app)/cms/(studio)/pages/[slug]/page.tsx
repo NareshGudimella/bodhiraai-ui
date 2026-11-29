@@ -30,7 +30,7 @@ export default async function EditCmsPage({ params }: PageProps<"/cms/pages/[slu
   const schema = page.schema == null || page.schema === "" ? null : JSON.stringify(page.schema);
   return (
     <div className="space-y-6">
-      <Trail items={[{ href: "/website/pages", label: "Pages" }, { label: page.name }]} />
+      <Trail items={[{ href: "/app/website/pages", label: "Pages" }, { label: page.name }]} />
       <PageHero
         eyebrow="Page"
         icon={page.is_system ? "🔒" : "📄"}

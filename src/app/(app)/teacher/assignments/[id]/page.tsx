@@ -20,7 +20,7 @@ const TABS = [["", "All"], ["grade", "To grade"], ["graded", "Graded"], ["missin
 export default async function AssignmentPage({ params, searchParams }: PageProps<"/teacher/assignments/[id]">) {
   const { id } = await params;
   const { assignment: a, roster } = await teacherApi.assignment(id);
-  canonical(id, a.slug, "/assignments");
+  canonical(id, a.slug, "/app/assignments");
   const sp = await searchParams;
   const show = TABS.some(([k]) => k && k === sp.show) ? (sp.show as string) : "";
   const subs = new Map(a.submissions.map((s) => [s.id, s]));
@@ -36,11 +36,11 @@ export default async function AssignmentPage({ params, searchParams }: PageProps
   // Legacy `/media/...` paths resolve against the legacy files; signed links pass through.
   const attachment = mediaUrl(a.attachment_url);
   const classLabel = `Grade ${a.klass.grade} - ${a.klass.section}`;
-  const here = `/assignments/${a.slug ?? a.id}`;
+  const here = `/app/assignments/${a.slug ?? a.id}`;
 
   return (
     <div className="space-y-6">
-      <Trail items={[{ href: "/assignments", label: "Assignments" }, { label: classLabel }, { label: a.title }]} />
+      <Trail items={[{ href: "/app/assignments", label: "Assignments" }, { label: classLabel }, { label: a.title }]} />
       <PageHero
         icon="📝"
         eyebrow="Assignment"

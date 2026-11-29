@@ -9,7 +9,7 @@ import { api, ApiError } from './api';
  * a `catch` of pages and Server Actions; anything else falls through.
  */
 export function paywallOn402(e: unknown): void {
-  if (e instanceof ApiError && e.status === 402) redirect('/paywall');
+  if (e instanceof ApiError && e.status === 402) redirect('/app/paywall');
 }
 
 /**

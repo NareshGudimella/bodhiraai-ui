@@ -10,7 +10,7 @@ import { L } from "@/lib/input-limits";
 import type { Branch } from "@/lib/super-api";
 
 /** `defaultYear`: legacy class-form default, e.g. 2026-27 (computed on the server). Opens in a ModalButton; success redirects to the new class. */
-export function CreateClassForm({ teachers, defaultYear, branches = [] }: { teachers: { id: number; name: string }[]; defaultYear: string; branches?: Branch[] }) {
+export function CreateClassForm({ teachers, defaultYear, branches = [], defaultGrade }: { teachers: { id: number; name: string }[]; defaultYear: string; branches?: Branch[]; defaultGrade?: string }) {
   const [state, action, pending] = useActionState(createClass, undefined);
   useCloseOnSuccess(state);
   const close = useModalClose();
@@ -19,8 +19,8 @@ export function CreateClassForm({ teachers, defaultYear, branches = [] }: { teac
   return (
     <form action={action} className="space-y-4" key={JSON.stringify(v)}>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Grade" error={e.grade}><input name="grade" required autoFocus maxLength={L.grade} defaultValue={v.grade} placeholder="e.g. 9" className={inputClass} /></Field>
-        <Field label="Section" error={e.section}><input name="section" required maxLength={L.section} defaultValue={v.section} placeholder="e.g. A" className={inputClass} /></Field>
+        <Field label="Grade" error={e.grade}><input name="grade" required autoFocus={!defaultGrade} maxLength={L.grade} defaultValue={v.grade ?? defaultGrade} placeholder="e.g. 9" className={inputClass} /></Field>
+        <Field label="Section" error={e.section}><input name="section" required autoFocus={!!defaultGrade} maxLength={L.section} defaultValue={v.section} placeholder="e.g. A" className={inputClass} /></Field>
       </div>
       <Field label="Academic year" error={e.academic_year} hint="e.g. 2026-27">
         <input name="academic_year" maxLength={L.academicYear} defaultValue={v.academic_year ?? defaultYear} className={inputClass} />

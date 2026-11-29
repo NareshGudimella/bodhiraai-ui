@@ -33,10 +33,10 @@ export default async function ContentChapterPage({ params, searchParams }: PageP
   const status = sp.status === "published" || sp.status === "draft" ? sp.status : "";
   const adding = sp.add === "lesson";
   const { chapter, insights = EMPTY } = await contentApi.chapter(id);
-  canonical(id, chapter.url_slug, "/chapters");
+  canonical(id, chapter.url_slug, "/app/chapters");
   const subject = chapter.subject;
   const subjectRef = subject.url_slug ?? chapter.subject_id;
-  const here = `/chapters/${chapter.url_slug ?? chapter.id}`;
+  const here = `/app/chapters/${chapter.url_slug ?? chapter.id}`;
   const addHref = `${here}?add=lesson#add-lesson`;
   const lessons = chapter.lessons;
   const published = lessons.filter((l) => l.is_published).length;
@@ -61,7 +61,7 @@ export default async function ContentChapterPage({ params, searchParams }: PageP
 
   return (
     <div className="space-y-6">
-      <Trail items={[{ href: "/subjects", label: "Subjects" }, { href: `/subjects/${subjectRef}`, label: subject.name }, { label: chapter.title }]} />
+      <Trail items={[{ href: "/app/subjects", label: "Subjects" }, { href: `/app/subjects/${subjectRef}`, label: subject.name }, { label: chapter.title }]} />
 
       <PageHero
         eyebrow={`Chapter ${chapter.sort_order}${nav.total ? ` of ${nav.total}` : ""} · ${subject.name}`}
@@ -95,7 +95,7 @@ export default async function ContentChapterPage({ params, searchParams }: PageP
           { label: "Lessons", value: lessons.length, hint: lessons.length ? `${published} published · ${lessons.length - published} draft` : "add the first lesson" },
           { label: "Watch time", value: seconds ? hours(seconds) : "—", hint: seconds ? `${free} free preview${free === 1 ? "" : "s"}` : "no timed lessons" },
           { label: "Learners", value: learners.started.toLocaleString("en-IN"), hint: learners.started ? `${learners.finished} finished every lesson` : "nobody has started yet" },
-          { label: "Quizzes", value: quizzes.length, hint: quizzes.length ? plural(quizzes.reduce((n, q) => n + q.questions, 0), "question") : "none for this chapter" },
+          { label: "Tests", value: quizzes.length, hint: quizzes.length ? plural(quizzes.reduce((n, q) => n + q.questions, 0), "question") : "none for this chapter" },
         ]}
       />
 
@@ -135,7 +135,7 @@ export default async function ContentChapterPage({ params, searchParams }: PageP
                       {l.duration_sec > 0 && <span className="absolute bottom-1 right-1 rounded bg-black/70 px-1 text-[10px] font-medium tabular-nums text-white">{clock(l.duration_sec)}</span>}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <Link href={`/lessons/${l.url_slug ?? l.id}`} className={rowLinkClass}>
+                      <Link href={`/app/lessons/${l.url_slug ?? l.id}`} className={rowLinkClass}>
                         <span className="tabular-nums text-ink-3">{l.sort_order}.</span> {l.title}
                       </Link>
                       <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-3">
@@ -200,7 +200,7 @@ export default async function ContentChapterPage({ params, searchParams }: PageP
               ) : <p className="text-sm text-ink-3">No learner has opened this chapter yet.</p>}
             </Panel>
 
-            <Panel flush title="Quizzes" subtitle="Tests on this chapter" action={<Link href={`/quizzes/${subject.url_slug ?? subject.id}`} className="text-xs font-medium text-brand hover:underline">All quizzes</Link>}>
+            <Panel flush title="Tests" subtitle="Tests on this chapter" action={<Link href={`/app/tests/${subject.url_slug ?? subject.id}`} className="text-xs font-medium text-brand hover:underline">All tests</Link>}>
               {quizzes.length ? (
                 <ul className="divide-y divide-line">
                   {quizzes.map((q) => (
@@ -214,12 +214,12 @@ export default async function ContentChapterPage({ params, searchParams }: PageP
                     </li>
                   ))}
                 </ul>
-              ) : <p className="px-5 py-4 text-sm text-ink-3">No quiz for this chapter yet.</p>}
+              ) : <p className="px-5 py-4 text-sm text-ink-3">No test for this chapter yet.</p>}
             </Panel>
 
             <Panel title="Chapter details">
               <Facts items={[
-                ["Subject", <Link key="s" href={`/subjects/${subjectRef}`} className="text-brand hover:underline">{subject.name}</Link>],
+                ["Subject", <Link key="s" href={`/app/subjects/${subjectRef}`} className="text-brand hover:underline">{subject.name}</Link>],
                 ["Position", `${chapter.sort_order}${nav.total ? ` of ${nav.total}` : ""}`],
                 ["Status", chapter.is_published ? "Published" : "Draft"],
                 ["Content", byType.length ? byType.map(([t, n]) => `${n} ${TYPE[t].toLowerCase()}`).join(", ") : "Empty"],
@@ -263,7 +263,7 @@ function Meter({ label, value, of }: { label: string; value: number; of: number 
 
 function Sibling({ dir, c }: { dir: "Previous" | "Next"; c: NonNullable<ChapterInsights["chapters"]["prev"]> }) {
   return (
-    <Link href={`/chapters/${c.url_slug ?? c.id}`} className="group block rounded-xl bg-page/60 px-3 py-2.5 ring-1 ring-inset ring-line transition hover:ring-primary">
+    <Link href={`/app/chapters/${c.url_slug ?? c.id}`} className="group block rounded-xl bg-page/60 px-3 py-2.5 ring-1 ring-inset ring-line transition hover:ring-primary">
       <span className="block text-[11px] text-ink-3">{dir === "Previous" ? "← Previous" : "Next →"} · {plural(c.lessons, "lesson")}{c.is_published ? "" : " · draft"}</span>
       <span className="block truncate text-sm font-medium text-ink group-hover:underline">{c.title}</span>
     </Link>

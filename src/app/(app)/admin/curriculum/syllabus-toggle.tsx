@@ -6,11 +6,13 @@ import { StatusPill } from "@/components/kit";
 import { buttonClass, secondaryButtonClass } from "@/components/ui";
 import { toggleSyllabus } from "@/lib/admin-actions";
 
+const count = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
+
 export function SyllabusToggle({
   syllabus: s,
   subscribed,
 }: {
-  syllabus: { id: number; board: string; grade: string; name: string; description: string | null; subjects_count: number; academic_year?: string | null; term?: string | null };
+  syllabus: { id: number; board: string; grade: string; name: string; description: string | null; subjects_count: number; academic_year?: string | null; term?: string | null; subjects?: { id: number; name: string; icon: string | null; chapters: number; lessons: number }[] };
   subscribed: boolean;
 }) {
   const [state, action, pending] = useActionState(toggleSyllabus.bind(null, s.id), undefined);
@@ -27,11 +29,29 @@ export function SyllabusToggle({
           <StatusPill tone={subscribed ? "success" : "neutral"}>{subscribed ? "Subscribed" : "Not subscribed"}</StatusPill>
         </div>
         {s.description && <p className="line-clamp-2 text-[13px] leading-relaxed text-ink-2">{s.description}</p>}
+        {/* not in legacy (2026-11-29): what the syllabus brings, subject by subject. */}
+        {!!s.subjects?.length && (
+          <>
+            <ul className="flex flex-wrap gap-1.5">
+              {s.subjects.slice(0, 6).map((x) => (
+                <li key={x.id} className="inline-flex items-center gap-1 rounded-full bg-page px-2 py-0.5 text-xs text-ink-2 ring-1 ring-inset ring-line" title={`${x.chapters} chapters · ${x.lessons} lessons`}>
+                  <span aria-hidden>{x.icon ?? "📘"}</span>{x.name}<span className="text-ink-3">· {x.lessons}</span>
+                </li>
+              ))}
+              {s.subjects.length > 6 && <li className="px-1 text-xs text-ink-3">+{s.subjects.length - 6} more</li>}
+            </ul>
+            <p className="text-xs text-ink-3">
+              {count(s.subjects.reduce((n, x) => n + x.chapters, 0), "chapter")} · {count(s.subjects.reduce((n, x) => n + x.lessons, 0), "lesson")}
+            </p>
+          </>
+        )}
         <div className="mt-auto flex items-center justify-between gap-3 pt-2">
-          <span className={`rounded-md px-2 py-1 text-xs ${s.subjects_count ? "bg-page text-ink-2" : "bg-warning-light font-medium text-warning"}`}>
-            📚 {s.subjects_count ? `${s.subjects_count} ${s.subjects_count === 1 ? "subject" : "subjects"}` : "No subjects yet"}
-          </span>
-          <form action={action}>
+          {s.subjects?.length ? <span className="text-xs text-ink-3">{count(s.subjects.length, "subject")}</span> : (
+            <span className={`rounded-md px-2 py-1 text-xs ${s.subjects_count ? "bg-page text-ink-2" : "bg-warning-light font-medium text-warning"}`}>
+              📚 {s.subjects_count ? count(s.subjects_count, "subject") : "No subjects yet"}
+            </span>
+          )}
+          <form action={action} onSubmit={(e) => { if (subscribed && !confirm(`Unsubscribe from ${s.name}? Its subjects stop showing for your students and classes.`)) e.preventDefault(); }}>
             <button disabled={pending} className={`${subscribed ? secondaryButtonClass : buttonClass} px-3 py-1.5`}>
               {subscribed ? "Unsubscribe" : "Subscribe"}
             </button>

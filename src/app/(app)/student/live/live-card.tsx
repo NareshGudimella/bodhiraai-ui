@@ -30,7 +30,7 @@ export function LiveCard({ c, href, subject }: { c: LiveClass; href?: string; su
   const live = c.live_status === "live";
   return (
     <Link
-      href={href ?? `/live-classes/${c.slug ?? c.id}`}
+      href={href ?? `/app/live-classes/${c.slug ?? c.id}`}
       className={`group flex h-full items-start gap-4 rounded-2xl bg-card p-4 shadow-card ring-1 transition hover:-translate-y-0.5 hover:shadow-lg ${live ? "ring-success/40" : "ring-line"}`}
     >
       <span aria-hidden className={`grid w-14 shrink-0 rounded-xl py-1.5 text-center ring-1 ${live ? "bg-success/10 text-success ring-success/25" : "bg-primary-light text-ink ring-line"}`}>

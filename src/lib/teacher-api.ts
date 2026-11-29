@@ -1,6 +1,8 @@
 import 'server-only';
+import { apiEnvelope } from './api';
 import { load } from './load';
 import type { LiveClass } from './student-api';
+import type { ClassInsights } from './admin-api';
 import { seg } from '@/lib/api-path';
 
 /** Typed reads for /api/v1/teacher/* (legacy contract). */
@@ -118,7 +120,49 @@ export type TeacherLive = LiveClass & {
   attendees?: { user_id: number; name: string | null; joined_at: string | null }[];
 };
 
+/** not in legacy (2026-11-29): one of the teacher's classes with its numbers. */
+export type ClassOverview = {
+  id: number;
+  slug: string | null;
+  label: string;
+  grade: string;
+  section: string;
+  academic_year: string | null;
+  students_count: number;
+  is_class_teacher: boolean;
+  attendance_30d_percent: number | null;
+  marked_today: boolean;
+  avg_quiz_percent: number | null;
+  open_assignments: number;
+  pending_grading: number;
+  subjects_without_teacher: number;
+};
+
+export type TeacherStudent = ClassInsights['students'][number] & { class: { id: number; slug: string | null; label: string } };
+
+export type GradingRow = {
+  id: number;
+  status: string;
+  score: number | null;
+  feedback: string | null;
+  note: string | null;
+  file_url: string | null;
+  submitted_at: string | null;
+  graded_at: string | null;
+  late: boolean;
+  assignment: { id: number; slug: string | null; title: string; subject: string | null; due_date: string | null; max_marks: number | null; class: string | null };
+  student: { id: number; public_id: string | null; name: string; avatar: string | null };
+};
+
 export const teacherApi = {
+  overview: () => load<ClassOverview[]>('/teacher/overview'),
+  classInsights: (id: string) => load<ClassInsights>(`/teacher/classes/${seg(id)}/insights`),
+  students: () => load<TeacherStudent[]>('/teacher/students'),
+  submissions: (status: 'pending' | 'graded', page = 1) =>
+    apiEnvelope<GradingRow[]>(`/teacher/submissions?status=${status}&page=${page}`).then(({ data, meta }) => ({
+      items: data,
+      meta: meta as { current_page: number; last_page: number; total: number; pending: number; graded: number },
+    })),
   home: () =>
     load<{
       teacher: { name: string; school: string | null };
@@ -149,8 +193,8 @@ export const teacherApi = {
     load<AttendanceSheet>(`/teacher/classes/${seg(id)}/attendance${date ? `?date=${encodeURIComponent(date)}` : ''}`),
   assignments: () => load<AssignmentRow[]>('/teacher/assignments'),
   assignment: (id: string) => load<AssignmentDetail>(`/teacher/assignments/${seg(id)}`),
-  quizzes: () => load<QuizRow[]>('/teacher/quizzes'),
-  quizAnalytics: (id: string) => load<QuizAnalytics>(`/teacher/quizzes/${seg(id)}/analytics`),
+  quizzes: () => load<QuizRow[]>('/teacher/tests'),
+  quizAnalytics: (id: string) => load<QuizAnalytics>(`/teacher/tests/${seg(id)}/analytics`),
   liveClasses: () => load<TeacherLive[]>('/teacher/live-classes'),
   liveClass: (id: string) => load<TeacherLive>(`/teacher/live-classes/${seg(id)}`),
   student: (id: string) =>

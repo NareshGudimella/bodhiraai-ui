@@ -38,8 +38,8 @@ export default async function EnquiriesPage({ searchParams }: PageProps<"/super/
         <Segmented
           label="Filter by status"
           items={[
-            { key: "all", href: "/enquiries", on: !status, label: "All", count: total },
-            ...ENQUIRY_STATUSES.map((s) => ({ key: s, href: `/enquiries?status=${s}`, on: status === s, label: cap(s), count: counts[s] ?? 0 })),
+            { key: "all", href: "/app/enquiries", on: !status, label: "All", count: total },
+            ...ENQUIRY_STATUSES.map((s) => ({ key: s, href: `/app/enquiries?status=${s}`, on: status === s, label: cap(s), count: counts[s] ?? 0 })),
           ]}
         />
       </div>
@@ -74,11 +74,11 @@ export default async function EnquiriesPage({ searchParams }: PageProps<"/super/
             icon="📮"
             title={status ? `No enquiries marked ${status}` : "No enquiries yet"}
             hint={status ? "Try another status." : "They arrive from the public enquiry form."}
-            action={status && <Link href="/enquiries" className="text-sm font-medium text-brand hover:underline">Show all enquiries</Link>}
+            action={status && <Link href="/app/enquiries" className="text-sm font-medium text-brand hover:underline">Show all enquiries</Link>}
           />
         )}
       </Panel>
-      {meta.last_page > 1 && <Pagination base="/enquiries" params={params} page={meta.current_page} lastPage={meta.last_page} total={meta.total} />}
+      {meta.last_page > 1 && <Pagination base="/app/enquiries" params={params} page={meta.current_page} lastPage={meta.last_page} perPage={meta.per_page} total={meta.total} />}
     </div>
   );
 }

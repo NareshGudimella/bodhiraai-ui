@@ -9,7 +9,7 @@ import { Icon } from "@/components/site/icons";
 import { LoginForm } from "./login-form";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return publicPageMetadata("/login", "Log in", "Log in to Bodhira.ai: lessons, quizzes and progress for students, teachers, parents and schools.");
+  return publicPageMetadata("/login", "Log in", "Log in to Bodhira.ai: lessons, tests and progress for students, teachers, parents and schools.");
 }
 
 /** Legacy auth/login.blade.php. Layout: AuthShell (2026 redesign, not in legacy). */

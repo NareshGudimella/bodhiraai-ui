@@ -4,7 +4,7 @@ import { EmptyState, PageHero, Panel, Segmented, StatusPill, rowClass, rowLinkCl
 import { teacherApi } from "@/lib/teacher-api";
 import { RowArrow, plural } from "../parts";
 
-export const metadata: Metadata = { title: "Quizzes" };
+export const metadata: Metadata = { title: "Tests" };
 
 const TABS = [["", "All"], ["published", "Published"], ["draft", "Drafts"]] as const;
 
@@ -22,20 +22,20 @@ export default async function TeacherQuizzesPage({ searchParams }: PageProps<"/t
     <div className="space-y-6">
       <PageHero
         eyebrow="Teaching"
-        title="Quizzes"
-        subtitle="Quizzes you created, with attempt analytics."
+        title="Tests"
+        subtitle="Tests you created, with attempt analytics."
         stats={[
-          { label: "Quizzes", value: quizzes.length, hint: `${count("published")} published · ${count("draft")} draft` },
-          { label: "Questions", value: questions, hint: empty ? `${plural(empty, "quiz", "quizzes")} without questions` : "every quiz has questions" },
-          { label: "Attempts", value: attempts, hint: quizzes.length ? `≈ ${(attempts / quizzes.length).toFixed(1)} per quiz` : "none yet" },
+          { label: "Tests", value: quizzes.length, hint: `${count("published")} published · ${count("draft")} draft` },
+          { label: "Questions", value: questions, hint: empty ? `${plural(empty, "test", "tests")} without questions` : "every test has questions" },
+          { label: "Attempts", value: attempts, hint: quizzes.length ? `≈ ${(attempts / quizzes.length).toFixed(1)} per test` : "none yet" },
           { label: "Not attempted", value: quizzes.filter((q) => q.is_published && q.attempts_count === 0).length, hint: "published, no attempts yet" },
         ]}
       />
 
       <Panel
-        title="Your quizzes"
+        title="Your tests"
         subtitle="Open one for scores and pass rate."
-        action={<Segmented label="Quiz status" items={TABS.map(([k, label]) => ({ key: k || "all", href: k ? `/quizzes?status=${k}` : "/quizzes", on: status === k, label, count: count(k) }))} />}
+        action={<Segmented label="Test status" items={TABS.map(([k, label]) => ({ key: k || "all", href: k ? `/app/tests?status=${k}` : "/app/tests", on: status === k, label, count: count(k) }))} />}
         flush
       >
         {shown.length ? (
@@ -44,7 +44,7 @@ export default async function TeacherQuizzesPage({ searchParams }: PageProps<"/t
               <li key={q.id} className={rowClass}>
                 <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-light text-lg ring-1 ring-line">❓</span>
                 <div className="min-w-0 flex-1">
-                  <Link href={`/quizzes/${q.slug ?? q.id}`} className={rowLinkClass}>{q.title}</Link>
+                  <Link href={`/app/tests/${q.slug ?? q.id}`} className={rowLinkClass}>{q.title}</Link>
                   <p className="mt-0.5 truncate text-xs text-ink-3">{[q.subject, q.chapter].filter(Boolean).join(" · ") || "No subject"}</p>
                   <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-2">
                     <span className={q.questions_count ? "" : "font-medium text-warning"}>{q.questions_count ? plural(q.questions_count, "question") : "No questions yet"}</span>
@@ -59,7 +59,7 @@ export default async function TeacherQuizzesPage({ searchParams }: PageProps<"/t
             ))}
           </ul>
         ) : (
-          <EmptyState icon="❓" title={quizzes.length ? `No ${status === "draft" ? "draft" : "published"} quizzes` : "You haven't created any quizzes"} hint={quizzes.length ? "Try another tab." : undefined} />
+          <EmptyState icon="❓" title={quizzes.length ? `No ${status === "draft" ? "draft" : "published"} tests` : "You haven't created any tests"} hint={quizzes.length ? "Try another tab." : undefined} />
         )}
       </Panel>
     </div>

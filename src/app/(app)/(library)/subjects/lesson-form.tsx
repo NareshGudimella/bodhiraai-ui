@@ -139,7 +139,7 @@ export function LessonForm({
     setSent(null);
     const live = (form.elements.namedItem("is_published") as HTMLInputElement | null)?.checked;
     setInfo(`Processing: the video will be ready in a few minutes${live ? " and the lesson will be published automatically then" : ""}`);
-    if (edit) setTimeout(() => router.push(`/chapters/${chapterId}`), 1500);
+    if (edit) setTimeout(() => router.push(`/app/chapters/${chapterId}`), 1500);
     else {
       createdId.current = null;
       setResetKey((k) => k + 1);

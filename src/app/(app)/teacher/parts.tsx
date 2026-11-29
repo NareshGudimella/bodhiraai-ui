@@ -47,3 +47,17 @@ export const LIVE_PILL: Record<TeacherLive["live_status"], { label: string; tone
   ended: { label: "Ended", tone: "neutral" },
   cancelled: { label: "Cancelled", tone: "danger" },
 };
+
+/** A percentage or a dash, and the tone the number deserves (not in legacy, 2026-11-29). */
+export const pctText = (v: number | null | undefined) => (v == null ? "–" : `${v}%`);
+export const pctTone = (v: number | null | undefined) => (v == null ? "neutral" : v >= 75 ? "success" : v >= 50 ? "warning" : "danger") as "neutral" | "success" | "warning" | "danger";
+export const sinceText = (iso: string | null) => {
+  if (!iso) return "Never signed in";
+  const days = Math.floor((Date.now() - Date.parse(iso)) / 86_400_000);
+  return days <= 0 ? "Active today" : days === 1 ? "Active yesterday" : `Active ${days} days ago`;
+};
+
+/** A percentage pill, or a quiet dash when there's no number yet. */
+export const PctPill = ({ value, prefix = "" }: { value: number | null | undefined; prefix?: string }) =>
+  value == null ? <span className="text-xs text-ink-3">{prefix}–</span> : <StatusPill tone={pctTone(value)}>{prefix}{value}%</StatusPill>;
+export const statusText = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, " ");

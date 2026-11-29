@@ -8,7 +8,7 @@ import { Avatar, LIVE_PILL, plural } from "../../parts";
 export default async function TeacherLiveClassPage({ params }: PageProps<"/teacher/live/[id]">) {
   const { id } = await params;
   const c = await teacherApi.liveClass(id);
-  canonical(id, c.slug, "/live-classes");
+  canonical(id, c.slug, "/app/live-classes");
   const s = LIVE_PILL[c.live_status];
   const cancellable = c.live_status === "scheduled" || c.live_status === "live";
   const provider = c.provider ? c.provider.charAt(0).toUpperCase() + c.provider.slice(1) : "—";
@@ -16,7 +16,7 @@ export default async function TeacherLiveClassPage({ params }: PageProps<"/teach
 
   return (
     <div className="space-y-6">
-      <Trail items={[{ href: "/live-classes", label: "Live classes" }, { label: c.title }]} />
+      <Trail items={[{ href: "/app/live-classes", label: "Live classes" }, { label: c.title }]} />
       <PageHero
         icon="🎥"
         eyebrow="Live class"

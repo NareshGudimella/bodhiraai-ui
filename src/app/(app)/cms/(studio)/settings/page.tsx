@@ -35,7 +35,7 @@ export default async function CmsSettingsPage({ searchParams }: PageProps<"/cms/
         ]}
       />
       {groups.length > 1 && (
-        <Segmented label="Settings groups" items={groups.map(([key, g]) => ({ key, href: `/website/settings?tab=${key}`, on: key === active, label: g.label }))} />
+        <Segmented label="Settings groups" items={groups.map(([key, g]) => ({ key, href: `/app/website/settings?tab=${key}`, on: key === active, label: g.label }))} />
       )}
       {/* Keyed by the saved values: after a save (the action redirects here) the panel goes back to read-only. */}
       <SettingsPanel key={`${active}:${JSON.stringify(current)}`} group={active} label={group.label} fields={group.fields} values={current} previews={previews} />

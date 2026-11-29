@@ -8,13 +8,13 @@ export default async function AttendancePage({ params, searchParams }: PageProps
   const { id } = await params;
   const date = (await searchParams).date;
   const sheet = await teacherApi.attendance(id, typeof date === "string" ? date : undefined);
-  canonical(id, sheet.class.slug, "/classes", `/attendance${typeof date === "string" ? `?date=${encodeURIComponent(date)}` : ""}`);
+  canonical(id, sheet.class.slug, "/app/classes", `/attendance${typeof date === "string" ? `?date=${encodeURIComponent(date)}` : ""}`);
   const label = `Grade ${sheet.class.grade} - ${sheet.class.section}`;
   const marked = sheet.records.filter((r) => r.status).length;
   const day = new Date(`${sheet.date}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   return (
     <div className="space-y-6">
-      <Trail items={[{ href: "/classes", label: "Classes" }, { href: `/classes/${sheet.class.slug ?? id}`, label }, { label: "Attendance" }]} />
+      <Trail items={[{ href: "/app/classes", label: "Classes" }, { href: `/app/classes/${sheet.class.slug ?? id}`, label }, { label: "Attendance" }]} />
       <PageHero
         icon="🗓️"
         eyebrow={label}

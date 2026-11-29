@@ -82,7 +82,7 @@ export function PageForm({ page, split = false }: { page: CmsPage | null; split?
   const submit = (
     <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-4">
       <FormMessage state={state} />
-      {!page && <Link href="/website/pages" className={secondaryButtonClass}>Cancel</Link>}
+      {!page && <Link href="/app/website/pages" className={secondaryButtonClass}>Cancel</Link>}
       {onCancel && <button type="button" onClick={onCancel} className={secondaryButtonClass}>Cancel</button>}
       <button type="submit" disabled={pending} className={buttonClass}>{pending ? "Saving…" : page ? "Save settings" : "Create page"}</button>
     </div>

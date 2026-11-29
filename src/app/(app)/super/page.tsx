@@ -20,7 +20,7 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const PLAN_ORDER = ["free", "starter", "pro", "enterprise"];
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const roleName = (r: string) => ROLE_LABELS[r as Role] ?? r;
-const href = (s: { slug?: string | null; id: number }) => `/institutions/${s.slug ?? s.id}`;
+const href = (s: { slug?: string | null; id: number }) => `/app/institutions/${s.slug ?? s.id}`;
 
 export default async function SuperAdminHome() {
   const me = await requireRole(...SUPER_ONLY);
@@ -75,10 +75,10 @@ export default async function SuperAdminHome() {
           </p>
         </div>
         <nav aria-label="Quick actions" className="flex flex-wrap gap-2">
-          <Link href="/institutions/new" className={`${buttonClass} gap-1.5`}><span aria-hidden>＋</span> New institution</Link>
-          <Link href="/individual-students/new" className={actionClass}>Add individual student</Link>
-          <Link href="/staff" className={actionClass}>Staff</Link>
-          <Link href="/plans" className={actionClass}>Plans</Link>
+          <Link href="/app/institutions/new" className={`${buttonClass} gap-1.5`}><span aria-hidden>＋</span> New institution</Link>
+          <Link href="/app/individual-students/new" className={actionClass}>Add individual student</Link>
+          <Link href="/app/staff" className={actionClass}>Staff</Link>
+          <Link href="/app/plans" className={actionClass}>Plans</Link>
         </nav>
       </header>
 
@@ -113,7 +113,7 @@ export default async function SuperAdminHome() {
             value={p.lesson_views.toLocaleString("en-IN")}
             delta={trends.totals.lessons}
             spark={{ values: col("lessons"), label: "Lessons viewed per day, last 30 days" }}
-            hint={`${trends.totals.attempts.current} quiz attempts in 30 days`}
+            hint={`${trends.totals.attempts.current} test attempts in 30 days`}
             color={PLUM}
           />
         </section>
@@ -126,7 +126,7 @@ export default async function SuperAdminHome() {
             defaultActive={["users", "lessons"]}
             series={[
               { key: "users", label: "New users", color: GOLD, values: col("users") },
-              { key: "attempts", label: "Quiz attempts", color: BLUE, values: col("attempts") },
+              { key: "attempts", label: "Test attempts", color: BLUE, values: col("attempts") },
               { key: "lessons", label: "Lesson views", color: GREEN, values: col("lessons") },
               { key: "ai_messages", label: "AI messages", color: PLUM, values: col("ai_messages") },
             ]}
@@ -181,7 +181,7 @@ export default async function SuperAdminHome() {
                 <ul className="divide-y divide-line">
                   {attention.pending_approvals.items.map((u) => (
                     <li key={u.id}>
-                      <Link href={`/users?role=${encodeURIComponent(u.role)}&q=${encodeURIComponent(u.name)}`} className="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-2 hover:bg-primary-light">
+                      <Link href={`/app/users?role=${encodeURIComponent(u.role)}&q=${encodeURIComponent(u.name)}`} className="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-2 hover:bg-primary-light">
                         <span className="min-w-0"><span className="block truncate font-medium text-ink">{u.name}</span><span className="text-xs text-ink-3">{roleName(u.role)}{u.school ? ` · ${u.school}` : ""}</span></span>
                         <span className="shrink-0 text-xs text-ink-3">{ago(u.created_at)}</span>
                       </Link>
@@ -236,13 +236,13 @@ export default async function SuperAdminHome() {
         </Panel>
         <Panel title="Learning engagement" subtitle="Last 30 days, platform wide" className="md:col-span-2 lg:col-span-6">
           <div className="grid grid-cols-3 gap-3">
-            <ProgressRing label="Quiz average" caption={`${e.quiz_attempts_30d} attempts`} value={e.quiz_avg_percent_30d} color={BLUE} />
+            <ProgressRing label="Test average" caption={`${e.quiz_attempts_30d} attempts`} value={e.quiz_avg_percent_30d} color={BLUE} />
             <ProgressRing label="Attendance" caption="present or late" value={e.attendance_percent_30d} color={GREEN} />
             <ProgressRing label="AI budget used" caption="avg per user today" value={aiAvg} color={GOLD} />
           </div>
           <div className="mt-5 space-y-3 border-t border-line pt-4">
             <Meter label={`AI tokens today (limit ${e.ai_daily_limit_per_user.toLocaleString("en-IN")} per user)`} value={e.ai_tokens_today} max={Math.max(e.ai_tokens_today, e.ai_daily_limit_per_user)} />
-            <p className="text-xs text-ink-3">{e.ai_messages_today} AI messages today. <Link href="/ai-usage" className="font-medium text-ink underline-offset-2 hover:underline">AI usage details</Link></p>
+            <p className="text-xs text-ink-3">{e.ai_messages_today} AI messages today. <Link href="/app/ai-usage" className="font-medium text-ink underline-offset-2 hover:underline">AI usage details</Link></p>
           </div>
         </Panel>
 
@@ -251,7 +251,7 @@ export default async function SuperAdminHome() {
           title="Largest institutions"
           subtitle="By number of users"
           className="md:col-span-2 lg:col-span-8"
-          action={<Link href="/institutions" className="shrink-0 text-xs font-medium text-ink-2 hover:text-ink hover:underline">View all</Link>}
+          action={<Link href="/app/institutions" className="shrink-0 text-xs font-medium text-ink-2 hover:text-ink hover:underline">View all</Link>}
         >
           {top_schools.length ? (
             <div className="-mx-5 overflow-x-auto">
@@ -283,7 +283,7 @@ export default async function SuperAdminHome() {
 
         <Panel title="Recent activity" subtitle="Newest first" className="md:col-span-2 lg:col-span-4">
           <div className="space-y-4 text-sm">
-            <Link href="/enquiries" className="flex items-center justify-between gap-3 rounded-lg bg-primary-light px-3 py-2.5 ring-1 ring-line hover:ring-primary">
+            <Link href="/app/enquiries" className="flex items-center justify-between gap-3 rounded-lg bg-primary-light px-3 py-2.5 ring-1 ring-line hover:ring-primary">
               <span><span className="block text-xs text-ink-2">New leads, last 7 days</span><span className="text-xs text-ink-3">{recent.leads_7d.demo_requests} demo requests · {recent.leads_7d.contacts} contacts</span></span>
               <span className="text-2xl font-semibold tabular-nums text-ink">{recent.leads_7d.total}</span>
             </Link>

@@ -14,7 +14,7 @@ export default async function NewDirectStudentPage() {
   const [{ individual }, { syllabi }] = await Promise.all([billingApi.pricing(), superApi.schoolFormOptions()]);
   return (
     <div className="max-w-2xl space-y-6">
-      <Trail items={[{ href: "/individual-students", label: "Individual students" }, { label: "Add student" }]} />
+      <Trail items={[{ href: "/app/individual-students", label: "Individual students" }, { label: "Add student" }]} />
       <FormHeader eyebrow="Bodhira Direct" title="Add student" subtitle="An individual student, outside any institution. They start the same trial as self sign-up." />
       <Panel><DirectStudentForm plans={individual} syllabi={syllabi} /></Panel>
     </div>

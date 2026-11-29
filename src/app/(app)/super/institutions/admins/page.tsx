@@ -13,7 +13,7 @@ export default async function InstitutionAdminsRedirect({ searchParams }: PagePr
   const id = typeof raw === "string" && /^\d+$/.test(raw) ? raw : null;
   if (id) {
     const school = await superApi.school(id).then((r) => r.school).catch(() => null);
-    if (school) redirect(`/institutions/${school.slug ?? school.id}?tab=admins`);
+    if (school) redirect(`/app/institutions/${school.slug ?? school.id}?tab=admins`);
   }
-  redirect("/institutions");
+  redirect("/app/institutions");
 }

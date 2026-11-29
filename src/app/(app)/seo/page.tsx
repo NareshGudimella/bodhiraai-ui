@@ -23,7 +23,7 @@ export default async function SeoOverviewPage({ searchParams }: PageProps<"/seo"
   const href = (next: Record<string, string>) => {
     const p = new URLSearchParams({ ...(issue && { issue }), ...(type && { type }), ...next });
     for (const [k, v] of [...p]) if (!v) p.delete(k);
-    return p.size ? `/website/seo?${p}` : "/website/seo";
+    return p.size ? `/app/website/seo?${p}` : "/app/website/seo";
   };
   return (
     <div className="space-y-6">
@@ -31,7 +31,7 @@ export default async function SeoOverviewPage({ searchParams }: PageProps<"/seo"
         eyebrow="SEO"
         title="SEO overview"
         subtitle={`Titles up to ${limits.title} characters, descriptions up to ${limits.description}`}
-        actions={<Link href="/website/settings?tab=seo" className={heroSecondary}>⚙️ SEO settings</Link>}
+        actions={<Link href="/app/website/settings?tab=seo" className={heroSecondary}>⚙️ SEO settings</Link>}
         stats={[
           { label: "Pages", value: counts.pages },
           { label: "Posts", value: counts.posts },
@@ -85,7 +85,7 @@ export default async function SeoOverviewPage({ searchParams }: PageProps<"/seo"
                 <li key={`${i.type}-${i.id}`} className={rowClass}>
                   <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary-light text-base ring-1 ring-line">{i.type === "page" ? "📄" : "✍️"}</span>
                   <span className="min-w-0 flex-1">
-                    <Link href={`/website/${i.type === "page" ? "pages" : "posts"}/${i.slug}`} className={rowLinkClass}>{i.title}</Link>
+                    <Link href={`/app/website/${i.type === "page" ? "pages" : "posts"}/${i.slug}`} className={rowLinkClass}>{i.title}</Link>
                     <span className={`mt-0.5 block truncate text-xs ${i.meta_title ? "text-ink-3" : "font-medium text-warning"}`}>{i.meta_title ?? "No meta title"}</span>
                     <span className="mt-2 flex flex-wrap gap-1">
                       {i.issues.map((c) => (

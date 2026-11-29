@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { UiIcon } from "@/components/ui-icon";
 import { Donut } from "@/components/charts/Donut";
 import { ProgressRing } from "@/components/charts/ProgressRing";
 import { EmptyState, Panel, tintTile } from "@/components/kit";
@@ -25,7 +26,7 @@ export async function PerformanceOverview({ data }: { data: Dashboard }) {
 
   return (
     <div className="grid gap-6 [&>*]:min-w-0 lg:grid-cols-[2fr_1fr] lg:items-start">
-      <Panel title={t("Performance Overview")} subtitle={`${plural(perf.quizzes_taken, "quiz", "quizzes")} taken · ${perf.tests_passed}/${perf.tests_total} passed`}>
+      <Panel title={t("Performance Overview")} subtitle={`${plural(perf.quizzes_taken, "test", "tests")} taken · ${perf.tests_passed}/${perf.tests_total} passed`}>
         <div className="grid gap-8 [&>*]:min-w-0 md:grid-cols-2">
           <div>
             <h3 className="mb-4 text-xs font-semibold uppercase tracking-wide text-ink-3">Course completion</h3>
@@ -62,7 +63,7 @@ export async function PerformanceOverview({ data }: { data: Dashboard }) {
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-ink-3">Take a quiz to see your subject-wise scores here.</p>
+              <p className="text-sm text-ink-3">Take a test to see your subject-wise scores here.</p>
             )}
           </div>
         </div>
@@ -74,19 +75,19 @@ export async function PerformanceOverview({ data }: { data: Dashboard }) {
             <ProgressRing value={pc} label="Profile" size={84} />
             <div className="min-w-0">
               <p className="text-sm text-ink-2">{pc >= 100 ? "Your profile is complete." : "Complete your profile to unlock more features."}</p>
-              <Link href="/settings" className="mt-2 inline-block text-sm font-medium text-primary-dark hover:underline">
+              <Link href="/app/settings" className="mt-2 inline-block text-sm font-medium text-primary-dark hover:underline">
                 {pc >= 100 ? "Edit profile" : "Complete profile"} →
               </Link>
             </div>
           </div>
         </Panel>
 
-        <Panel title="Recent achievements" action={ach.length ? <Link href="/profile" className="text-sm font-medium text-primary-dark hover:underline">View all →</Link> : undefined} flush>
+        <Panel title="Recent achievements" action={ach.length ? <Link href="/app/profile" className="text-sm font-medium text-primary-dark hover:underline">View all →</Link> : undefined} flush>
           {ach.length ? (
             <ul className="divide-y divide-line">
               {ach.map((a) => (
                 <li key={a.name} className="flex items-center gap-3 px-5 py-3">
-                  <span aria-hidden className="grid size-10 place-items-center rounded-xl bg-primary-light text-xl ring-1 ring-line">{a.icon}</span>
+                  <span aria-hidden className="grid size-10 place-items-center rounded-xl bg-primary-light text-ink-2 ring-1 ring-line"><UiIcon icon={a.icon} className="size-[18px]" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-medium text-ink">{a.name}</span>
                     <span className="block text-xs text-ink-3">{a.sub}</span>
@@ -96,7 +97,7 @@ export async function PerformanceOverview({ data }: { data: Dashboard }) {
               ))}
             </ul>
           ) : (
-            <EmptyState icon="🏆" title="Start your journey!" hint="Complete lessons & quizzes to earn badges." />
+            <EmptyState icon="🏆" title="Start your journey!" hint="Complete lessons & tests to earn badges." />
           )}
         </Panel>
       </div>

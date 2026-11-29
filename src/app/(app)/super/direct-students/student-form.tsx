@@ -50,7 +50,7 @@ export function DirectStudentForm({ plans, syllabi }: { plans: { key: string; na
         </Group>
         <FormMessage state={state} />
         <div className="flex flex-wrap justify-end gap-2 border-t border-line pt-4">
-          <Link href="/individual-students" className={secondaryButtonClass}>Cancel</Link>
+          <Link href="/app/individual-students" className={secondaryButtonClass}>Cancel</Link>
           <button type="submit" disabled={pending} className={buttonClass}>{pending ? "Adding…" : "Add student"}</button>
         </div>
       </form>

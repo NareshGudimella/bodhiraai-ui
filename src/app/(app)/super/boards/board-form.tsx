@@ -50,7 +50,7 @@ export function BoardForm({ id, initial = {} }: { id?: number; initial?: Values 
         {close ? (
           <button type="button" onClick={close} className={secondaryButtonClass}>Cancel</button>
         ) : (
-          <Link href="/curriculum" className={secondaryButtonClass}>Cancel</Link>
+          <Link href="/app/curriculum" className={secondaryButtonClass}>Cancel</Link>
         )}
         <button disabled={pending} className={buttonClass}>{pending ? "Saving…" : id ? "Save board" : "Add board"}</button>
       </div>

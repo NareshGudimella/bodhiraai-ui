@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { LoginAsButton } from "@/components/login-as-button";
 import { BranchManager } from "@/components/branches/branch-manager";
 import { ProgressRing } from "@/components/charts/ProgressRing";
 import { Panel, PageHero, Segmented, StatusPill, Trail, heroPrimary, heroSecondary, type Chip } from "@/components/kit";
@@ -12,6 +13,7 @@ import { tone } from "../../format";
 import { GrantForm } from "./grant-form";
 import { InstitutionOverview } from "./overview";
 import { billingApi } from "@/lib/billing-api";
+import { setSchoolLoginAs } from "@/lib/impersonation-actions";
 import { SchoolAdmins } from "./school-admins";
 import { SchoolForm } from "../school-form";
 import { ReadOnlyPanel } from "../read-only-panel";
@@ -29,8 +31,8 @@ export default async function SuperSchoolPage({ params, searchParams }: PageProp
   // Tabs (not in legacy, 2026-11-29): Overview, Settings (the edit form), Admins, Branches.
   const tab = rawTab === "branches" || rawTab === "admins" || rawTab === "settings" ? rawTab : "overview";
   const { id } = await params;
-  const { school: s, stats } = await superApi.school(id);
-  canonical(id, s.slug, "/institutions", tab === "overview" ? "" : `?tab=${tab}`);
+  const { school: s, stats, admin_login_as: adminLoginAs } = await superApi.school(id);
+  canonical(id, s.slug, "/app/institutions", tab === "overview" ? "" : `?tab=${tab}`);
   // The API's `?school=` query takes a numeric id only (the route-binding guard rewrites path params, not queries).
   const direct = !!s.is_direct;
   const billingRole = me.role === "super_admin" || me.role === "accounts";
@@ -83,11 +85,12 @@ export default async function SuperSchoolPage({ params, searchParams }: PageProp
       <button className={heroSecondary}>{s.status === "active" ? "Deactivate" : "Activate"}</button>
     </form>
   );
-  const base = `/institutions/${s.slug ?? s.id}`;
+  const base = `/app/institutions/${s.slug ?? s.id}`;
+  const loginAdmin = me.role === "super_admin" ? admins.find((a) => a.status === "active") : undefined;
 
   return (
     <div className="space-y-6">
-      <Trail items={[{ href: "/institutions", label: "Institutions" }, { href: base, label: s.name }, ...(tab === "overview" ? [] : [{ label: cap(tab) }])]} />
+      <Trail items={[{ href: "/app/institutions", label: "Institutions" }, { href: base, label: s.name }, ...(tab === "overview" ? [] : [{ label: cap(tab) }])]} />
       <PageHero
         eyebrow={direct ? "Bodhira Direct" : "Institution"}
         title={s.name}
@@ -110,12 +113,14 @@ export default async function SuperSchoolPage({ params, searchParams }: PageProp
           ["Member since", day(s.created_at) ?? "—"],
           ...(plans ? ([["Plan expires", day(s.plan_expires_at) ?? "No expiry"]] as [string, ReactNode][]) : []),
         ]}
-        actions={plans && (
+        actions={(plans || loginAdmin) && (
           <>
-            {toggle}
-            <ModalButton label="Grant plan" title="Manual plan grant" description="Use this for offline payments (wire transfer / cheque) or to comp a plan." className={heroPrimary} size="lg">
+            {/* not in legacy (2026-11-29): sign in as the institution (its first active admin), super admins only. */}
+            {loginAdmin && <LoginAsButton id={loginAdmin.id} name={`${loginAdmin.name} (${s.name} admin)`} back={base} label="Login as institution" className="!rounded-lg !px-3 !py-2 !text-sm" />}
+            {plans && toggle}
+            {plans && <ModalButton label="Grant plan" title="Manual plan grant" description="Use this for offline payments (wire transfer / cheque) or to comp a plan." className={heroPrimary} size="lg">
               <GrantForm schoolId={s.id} plans={PLAN_KEYS} current={s.plan ?? "free"} maxBranches={s.max_branches ?? 1} />
-            </ModalButton>
+            </ModalButton>}
           </>
         )}
         stats={[
@@ -143,7 +148,7 @@ export default async function SuperSchoolPage({ params, searchParams }: PageProp
 
       {!direct && tab === "admins" ? (
         <div className="grid gap-6 [&>*]:min-w-0 xl:grid-cols-2">
-          <SchoolAdmins schoolId={s.id} admins={admins} />
+          <SchoolAdmins schoolId={s.id} admins={admins} loginAsBack={me.role === "super_admin" ? `${base}?tab=admins` : undefined} />
           {managers && (
             <Panel
               flush
@@ -162,6 +167,8 @@ export default async function SuperSchoolPage({ params, searchParams }: PageProp
                         </p>
                         <p className="truncate text-xs text-ink-2">{m.email ?? "—"}</p>
                         {m.phone && <p className="truncate text-xs text-ink-3">{m.phone}</p>}
+                        {/* not in legacy (2026-11-29): the panel only loads for super admins. */}
+                        {m.status === "active" && <div className="mt-2"><LoginAsButton id={m.id} name={`${m.name} (${s.name} branch manager)`} back={`${base}?tab=admins`} /></div>}
                       </div>
                     </li>
                   ))}
@@ -175,11 +182,14 @@ export default async function SuperSchoolPage({ params, searchParams }: PageProp
           )}
         </div>
       ) : branches && tab === "branches" ? (
-        <div className="max-w-3xl"><BranchManager schoolId={s.id} max={branches.max_branches} branches={branches.branches} /></div>
+        <BranchManager schoolId={s.id} max={branches.max_branches} branches={branches.branches} />
       ) : tab === "settings" ? (
+        <div className="space-y-6">
         <ReadOnlyPanel title="Institution settings" subtitle={plans ? "Contact, plan, limits, syllabuses and logo." : "Contact, syllabuses and logo."} rows={rows}>
           <SchoolForm schoolId={s.id} direct={direct} money={money} plans={PLAN_KEYS} prices={options.plan_prices} initial={s} syllabi={options.syllabi} selected={options.selected} logo={logo} />
         </ReadOnlyPanel>
+        {adminLoginAs !== undefined && !direct && <LoginAsSetting schoolId={s.id} on={adminLoginAs} />}
+        </div>
       ) : (
         <InstitutionOverview
           s={s}
@@ -197,5 +207,26 @@ export default async function SuperSchoolPage({ params, searchParams }: PageProp
         />
       )}
     </div>
+  );
+}
+
+/** not in legacy (2026-11-29): whether this institution's admins may "Login as" their branch managers. */
+function LoginAsSetting({ schoolId, on }: { schoolId: number; on: boolean }) {
+  return (
+    <Panel title="Login as for institution admins" subtitle="Security">
+      <div className="flex flex-wrap items-start gap-4">
+        <div className="min-w-60 flex-1 space-y-1.5 text-sm text-ink-2">
+          <p className="flex items-center gap-2">
+            <span className="font-medium text-ink">Status</span>
+            <StatusPill tone={on ? "success" : "neutral"}>{on ? "On" : "Off"}</StatusPill>
+          </p>
+          <p>When on, this institution&apos;s admins can sign in as their own branch managers from the Branches page, to see and fix what they see.</p>
+          <p className="text-xs text-ink-3">Sessions last up to 1 hour, show a banner with &ldquo;Return to my account&rdquo;, and every use is recorded in the audit log. Never other roles, other institutions or inactive accounts.</p>
+        </div>
+        <form action={setSchoolLoginAs.bind(null, schoolId, !on)}>
+          <button className={on ? heroSecondary : heroPrimary}>{on ? "Turn off" : "Turn on"}</button>
+        </form>
+      </div>
+    </Panel>
   );
 }

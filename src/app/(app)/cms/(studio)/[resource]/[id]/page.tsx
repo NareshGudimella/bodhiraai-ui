@@ -17,7 +17,7 @@ export default async function EditResourcePage({ params }: PageProps<"/cms/[reso
   const { resource, id } = await params;
   if (!RESOURCE_SLUGS.includes(resource as (typeof RESOURCE_SLUGS)[number])) notFound();
   const { row, fields, labels, toggleable } = await cmsApi.resourceRow(resource, id);
-  canonical(id, rowRef(row), `/website/${resource}`);
+  canonical(id, rowRef(row), `/app/website/${resource}`);
   const imageUrls = Object.fromEntries(
     fields.filter((f) => f.type === "image").map((f) => [f.name, typeof row[f.name] === "string" ? mediaUrl(row[f.name] as string) : null]),
   );
@@ -46,7 +46,7 @@ export default async function EditResourcePage({ params }: PageProps<"/cms/[reso
   };
   return (
     <div className="space-y-6">
-      <Trail items={[{ href: `/website/${resource}`, label: labels[1] }, { label: title }]} />
+      <Trail items={[{ href: `/app/website/${resource}`, label: labels[1] }, { label: title }]} />
       <PageHero
         eyebrow={labels[0]}
         title={title}

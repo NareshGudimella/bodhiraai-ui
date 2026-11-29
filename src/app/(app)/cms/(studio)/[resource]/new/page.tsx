@@ -15,7 +15,7 @@ export default async function NewResourcePage({ params }: PageProps<"/cms/[resou
   const { fields, labels } = await cmsApi.resource(resource);
   return (
     <div className="space-y-6">
-      <Trail items={[{ href: `/website/${resource}`, label: labels[1] }, { label: `New ${labels[0].toLowerCase()}` }]} />
+      <Trail items={[{ href: `/app/website/${resource}`, label: labels[1] }, { label: `New ${labels[0].toLowerCase()}` }]} />
       <PageHero eyebrow="Website collection" title={`New ${labels[0].toLowerCase()}`} subtitle={`Add it to ${labels[1].toLowerCase()} on the public site.`} />
       <ResourceForm slug={resource} fields={fields} row={null} imageUrls={{}} />
     </div>

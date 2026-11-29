@@ -15,7 +15,7 @@ import { ARROW, SearchForm, countOf, hrefWith, plural } from "../institutions/li
 
 export const metadata: Metadata = { title: "Individual students" };
 
-const BASE = "/individual-students";
+const BASE = "/app/individual-students";
 const subTone = (s: string) => (s === "active" ? "success" : s === "trialing" ? "warning" : "neutral") as "success" | "warning" | "neutral";
 /** Plan tabs: the latest subscription's status (API `sub`). */
 const PLAN_TABS: [string, string][] = [["", "All"], ["trialing", "On trial"], ["active", "Active plan"], ["none", "No plan"]];
@@ -52,7 +52,7 @@ export default async function DirectStudentsPage({ searchParams }: PageProps<"/s
         icon="🎒"
         title="Individual students"
         subtitle="Learners on their own, outside an institution. New ones start the same trial as self sign-up; parents can be linked from each student."
-        actions={<Link href="/individual-students/new" className={heroPrimary}>+ Add student</Link>}
+        actions={<Link href="/app/individual-students/new" className={heroPrimary}>+ Add student</Link>}
         stats={[
           { label: "Students", value: all.toLocaleString("en-IN"), hint: q ? "matching the search" : "learning on their own" },
           { label: "On trial", value: trialing.toLocaleString("en-IN"), hint: "free trial running" },
@@ -87,7 +87,7 @@ export default async function DirectStudentsPage({ searchParams }: PageProps<"/s
                 <div className="flex min-w-0 items-start gap-3 lg:w-[30%] lg:shrink-0">
                   <InstitutionAvatar name={s.name} />
                   <div className="min-w-0 flex-1">
-                    <Link href={`${BASE}/${s.id}?name=${encodeURIComponent(s.name)}`} className={rowLinkClass}>{s.name}</Link>
+                    <Link href={`${BASE}/${s.id}`} className={rowLinkClass}>{s.name}</Link>
                     <p className="truncate text-xs text-ink-2">{[s.email, s.phone].filter(Boolean).join(" · ") || s.username || <span className="text-ink-3">No contact details</span>}</p>
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                       {s.syllabus ? (
@@ -102,14 +102,14 @@ export default async function DirectStudentsPage({ searchParams }: PageProps<"/s
                 <div className="grid min-w-0 flex-1 grid-cols-2 gap-x-5 gap-y-2 sm:grid-cols-4">
                   <Figure label="Lessons done" value={s.lessons_completed ?? 0} />
                   <div className="min-w-0">
-                    <p className="text-[11px] text-ink-3">Quiz average</p>
+                    <p className="text-[11px] text-ink-3">Test average</p>
                     {s.quiz_avg !== null && s.quiz_avg !== undefined ? (
                       <p className="flex items-center gap-2">
                         <span className="text-sm font-semibold tabular-nums text-ink">{s.quiz_avg}%</span>
                         <span className="h-1.5 w-12 overflow-hidden rounded-full bg-primary-light"><span className={`block h-full rounded-full ${s.quiz_avg >= 60 ? "bg-success" : "bg-warning"}`} style={{ width: `${s.quiz_avg}%` }} /></span>
                       </p>
                     ) : <p className="text-sm text-ink-3">—</p>}
-                    <p className="text-[10px] text-ink-3">{plural(s.quiz_attempts ?? 0, "quiz", "quizzes")}</p>
+                    <p className="text-[10px] text-ink-3">{plural(s.quiz_attempts ?? 0, "test", "tests")}</p>
                   </div>
                   <Figure label="AI questions" value={s.ai_messages ?? 0} />
                   <Figure label="Parents linked" value={s.parents_count ?? 0} warn={!s.parents_count} />
@@ -135,10 +135,10 @@ export default async function DirectStudentsPage({ searchParams }: PageProps<"/s
         ) : q || sub ? (
           <EmptyState icon="🔍" title="No students match" hint="Try another plan filter or search." action={<Link href={BASE} className="text-sm font-medium text-brand hover:underline">Show all students</Link>} />
         ) : (
-          <EmptyState icon="🎒" title="No individual students yet" hint="Add one here, or they sign up themselves from the website." action={<Link href="/individual-students/new" className={heroPrimary}>+ Add student</Link>} />
+          <EmptyState icon="🎒" title="No individual students yet" hint="Add one here, or they sign up themselves from the website." action={<Link href="/app/individual-students/new" className={heroPrimary}>+ Add student</Link>} />
         )}
       </Panel>
-      {meta.last_page > 1 && <Pagination base={BASE} params={params} page={meta.current_page} lastPage={meta.last_page} total={meta.total} />}
+      {meta.last_page > 1 && <Pagination base={BASE} params={params} page={meta.current_page} lastPage={meta.last_page} perPage={meta.per_page} total={meta.total} />}
     </div>
   );
 }

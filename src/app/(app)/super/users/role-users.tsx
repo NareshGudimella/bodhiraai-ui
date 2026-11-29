@@ -93,7 +93,7 @@ export async function RoleUsers({ page, searchParams, nav }: { page: UserRolePag
       return [
         { label: "Students taught", value: n(sum("students")), hint: scope },
         { label: "Waiting to be graded", value: n(sum("to_grade")), hint: sum("to_grade") ? "submissions" : "all caught up" },
-        { label: "Published quizzes", value: n(sum("quizzes_published")), hint: `${n(sum("live_upcoming"))} live classes upcoming` },
+        { label: "Published tests", value: n(sum("quizzes_published")), hint: `${n(sum("live_upcoming"))} live classes upcoming` },
       ];
     })() : []),
   ];
@@ -108,8 +108,8 @@ export async function RoleUsers({ page, searchParams, nav }: { page: UserRolePag
         subtitle={page.subtitle}
         chips={schoolName ? [{ label: schoolName, tone: "brand" }] : undefined}
         actions={
-          page.slug === "students" ? <Link href="/individual-students" className={heroSecondary}>Individual students</Link>
-          : page.slug === "super-admins" ? <Link href="/staff" className={heroSecondary}>Staff</Link>
+          page.slug === "students" ? <Link href="/app/individual-students" className={heroSecondary}>Individual students</Link>
+          : page.slug === "super-admins" ? <Link href="/app/staff" className={heroSecondary}>Staff</Link>
           : undefined
         }
         stats={stats}
@@ -211,7 +211,7 @@ export async function RoleUsers({ page, searchParams, nav }: { page: UserRolePag
                       {page.bySchool && (
                         <td className="whitespace-nowrap">
                           {u.school ? (
-                            u.school_slug ? <Link href={`/institutions/${u.school_slug}`} className="hover:underline">{u.school}</Link> : u.school
+                            u.school_slug ? <Link href={`/app/institutions/${u.school_slug}`} className="hover:underline">{u.school}</Link> : u.school
                           ) : <span className="text-ink-3">—</span>}
                           {u.branch && <span className="block text-xs text-ink-3">{u.branch} branch</span>}
                         </td>
@@ -228,9 +228,9 @@ export async function RoleUsers({ page, searchParams, nav }: { page: UserRolePag
                           {u.quiz_avg !== null && u.quiz_avg !== undefined ? (
                             <span className="mt-1 flex items-center gap-2">
                               <span className="h-1.5 w-20 overflow-hidden rounded-full bg-primary-light"><span className={`block h-full rounded-full ${u.quiz_avg >= 60 ? "bg-success" : "bg-warning"}`} style={{ width: `${u.quiz_avg}%` }} /></span>
-                              <span className="text-[11px] tabular-nums text-ink-3">{u.quiz_avg}% · {plural(u.quiz_attempts ?? 0, "quiz", "quizzes")}</span>
+                              <span className="text-[11px] tabular-nums text-ink-3">{u.quiz_avg}% · {plural(u.quiz_attempts ?? 0, "test", "tests")}</span>
                             </span>
-                          ) : <span className="block text-[11px] text-ink-3">No quizzes yet</span>}
+                          ) : <span className="block text-[11px] text-ink-3">No tests yet</span>}
                         </td>
                       )}
                       {type === "student" && <td className={`num ${u.parents_count ? "" : "text-ink-3"}`}>{u.parents_count ?? 0}</td>}
@@ -268,7 +268,7 @@ export async function RoleUsers({ page, searchParams, nav }: { page: UserRolePag
               />
             </div>
           )}
-          {meta.last_page > 1 && <Pagination base={base} params={sp} page={meta.current_page} lastPage={meta.last_page} total={meta.total} />}
+          {meta.last_page > 1 && <Pagination base={base} params={sp} page={meta.current_page} lastPage={meta.last_page} perPage={meta.per_page} total={meta.total} />}
         </div>
 
       </div>
@@ -298,7 +298,7 @@ function TeacherRow({ u, bySchool, back }: { u: Row; bySchool: boolean; back: st
           <p className="truncate text-xs text-ink-2">{[u.email, u.phone].filter(Boolean).join(" · ") || <span className="text-ink-3">No contact details</span>}</p>
           {bySchool && u.school && (
             <p className="truncate text-xs text-ink-3">
-              {u.school_slug ? <Link href={`/institutions/${u.school_slug}`} className="hover:text-ink hover:underline">{u.school}</Link> : u.school}
+              {u.school_slug ? <Link href={`/app/institutions/${u.school_slug}`} className="hover:text-ink hover:underline">{u.school}</Link> : u.school}
               {u.branch ? ` · ${u.branch} branch` : ""}
             </p>
           )}
@@ -316,7 +316,7 @@ function TeacherRow({ u, bySchool, back }: { u: Row; bySchool: boolean; back: st
         {fig("Classes", t?.classes ?? 0, u.classes_led ? `leads ${u.classes_led}` : "not a class teacher", !t?.classes)}
         {fig("Students", (t?.students ?? 0).toLocaleString("en-IN"), "in their classes")}
         {fig("Assignments", t?.assignments ?? 0, t?.to_grade ? <span className="font-medium text-warning">{t.to_grade} to grade</span> : "nothing to grade")}
-        {fig("Quizzes", t?.quizzes ?? 0, `${t?.quizzes_published ?? 0} published`)}
+        {fig("Tests", t?.quizzes ?? 0, `${t?.quizzes_published ?? 0} published`)}
         {fig("Live classes", t?.live_upcoming ?? 0, `upcoming · ${t?.live_held ?? 0} held`)}
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 lg:w-44 lg:flex-col lg:items-end lg:text-right">
@@ -345,7 +345,7 @@ function ParentRow({ u, bySchool, back }: { u: Row; bySchool: boolean; back: str
           <p className="truncate text-xs text-ink-2">{[u.email, u.phone].filter(Boolean).join(" · ") || <span className="text-ink-3">No contact details</span>}</p>
           {bySchool && u.school && (
             <p className="truncate text-xs text-ink-3">
-              {u.school_slug ? <Link href={`/institutions/${u.school_slug}`} className="hover:text-ink hover:underline">{u.school}</Link> : u.school}
+              {u.school_slug ? <Link href={`/app/institutions/${u.school_slug}`} className="hover:text-ink hover:underline">{u.school}</Link> : u.school}
             </p>
           )}
         </div>
@@ -366,9 +366,9 @@ function ParentRow({ u, bySchool, back }: { u: Row; bySchool: boolean; back: str
                   {k.quiz_avg !== null ? (
                     <span className="inline-flex items-center gap-1.5">
                       <span className="h-1.5 w-10 overflow-hidden rounded-full bg-card ring-1 ring-inset ring-line"><span className={`block h-full rounded-full ${k.quiz_avg >= 60 ? "bg-success" : "bg-warning"}`} style={{ width: `${k.quiz_avg}%` }} /></span>
-                      {k.quiz_avg}% quizzes
+                      {k.quiz_avg}% tests
                     </span>
-                  ) : <span className="text-ink-3">no quizzes</span>}
+                  ) : <span className="text-ink-3">no tests</span>}
                   <span className="text-ink-3">{k.last_login_at ? `active ${ago(utc(k.last_login_at))}` : "never signed in"}</span>
                 </p>
               </li>

@@ -179,7 +179,7 @@ export function PlanForm({ id, initial = {}, side, onCancel }: { id?: number; in
           <FormMessage state={state} />
           <div className="flex flex-wrap items-center justify-end gap-2">
             <p className="mr-auto text-xs text-ink-3">The pricing page, paywall and checkout read these.</p>
-            {onCancel ? <button type="button" onClick={onCancel} className={secondaryButtonClass}>Cancel</button> : <Link href="/plans" className={secondaryButtonClass}>Cancel</Link>}
+            {onCancel ? <button type="button" onClick={onCancel} className={secondaryButtonClass}>Cancel</button> : <Link href="/app/plans" className={secondaryButtonClass}>Cancel</Link>}
             <button disabled={pending} className={buttonClass}>{pending ? "Saving…" : id ? "Save plan" : "Create plan"}</button>
           </div>
         </div>

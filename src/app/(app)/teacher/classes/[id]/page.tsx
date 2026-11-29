@@ -13,16 +13,16 @@ const day = (iso: string | null) =>
 export default async function ClassPage({ params }: PageProps<"/teacher/classes/[id]">) {
   const { id } = await params;
   const { class: c, stats, assignments, recent_scores } = await teacherApi.class(id);
-  canonical(id, c.slug, "/classes");
+  canonical(id, c.slug, "/app/classes");
   const students = [...c.students].sort((a, b) => a.name.localeCompare(b.name));
   const label = `Grade ${c.grade} - ${c.section}`;
-  const base = `/classes/${c.slug ?? c.id}`;
+  const base = `/app/classes/${c.slug ?? c.id}`;
   const active = students.filter((s) => s.status === "active").length;
   const avgScore = recent_scores.length ? Math.round(recent_scores.reduce((n, r) => n + r.percent, 0) / recent_scores.length) : null;
 
   return (
     <div className="space-y-6">
-      <Trail items={[{ href: "/classes", label: "Classes" }, { label }]} />
+      <Trail items={[{ href: "/app/classes", label: "Classes" }, { label }]} />
       <PageHero
         icon={<span className="font-semibold">{c.grade}</span>}
         eyebrow="Class"
@@ -38,7 +38,7 @@ export default async function ClassPage({ params }: PageProps<"/teacher/classes/
         ]}
         actions={
           <>
-            <Link href={`/assignments/new?class=${encodeURIComponent(c.slug ?? String(c.id))}`} className={heroSecondary}>New assignment</Link>
+            <Link href={`/app/assignments/new?class=${encodeURIComponent(c.slug ?? String(c.id))}`} className={heroSecondary}>New assignment</Link>
             <Link href={`${base}/attendance`} className={heroPrimary}>Take attendance</Link>
           </>
         }
@@ -46,7 +46,7 @@ export default async function ClassPage({ params }: PageProps<"/teacher/classes/
           { label: "Students", value: stats.students, hint: `${active} active` },
           { label: "Subjects", value: stats.subjects, hint: stats.subjects ? "taught in this class" : "none linked" },
           { label: "Assignments", value: stats.assignments_count, hint: "set for this class" },
-          { label: "Recent quiz average", value: avgScore === null ? "—" : `${avgScore}%`, hint: recent_scores.length ? `last ${plural(recent_scores.length, "attempt")}` : "no attempts yet" },
+          { label: "Recent test average", value: avgScore === null ? "—" : `${avgScore}%`, hint: recent_scores.length ? `last ${plural(recent_scores.length, "attempt")}` : "no attempts yet" },
         ]}
         aside={<ProgressRing value={stats.attendance_percent} label="Attendance" caption="present, all time" size={76} />}
       />
@@ -85,7 +85,7 @@ export default async function ClassPage({ params }: PageProps<"/teacher/classes/
           </Panel>
           <Panel
             title="Latest assignments"
-            action={<Link href={`/assignments/new?class=${encodeURIComponent(c.slug ?? String(c.id))}`} className="text-sm font-medium text-primary-dark hover:underline">+ New</Link>}
+            action={<Link href={`/app/assignments/new?class=${encodeURIComponent(c.slug ?? String(c.id))}`} className="text-sm font-medium text-primary-dark hover:underline">+ New</Link>}
             flush
           >
             {assignments.length ? (
@@ -93,7 +93,7 @@ export default async function ClassPage({ params }: PageProps<"/teacher/classes/
                 {assignments.map((a) => (
                   <li key={a.id} className={`${rowClass} py-3`}>
                     <div className="min-w-0 flex-1">
-                      <Link href={`/assignments/${a.slug ?? a.id}`} className={`${rowLinkClass} text-sm`}>{a.title}</Link>
+                      <Link href={`/app/assignments/${a.slug ?? a.id}`} className={`${rowLinkClass} text-sm`}>{a.title}</Link>
                       <p className="text-xs text-ink-3">Due {day(a.due_date)} · {plural(a.max_marks, "mark")}</p>
                     </div>
                     {!a.is_published && <StatusPill tone="neutral">Draft</StatusPill>}
@@ -105,7 +105,7 @@ export default async function ClassPage({ params }: PageProps<"/teacher/classes/
               <EmptyState icon="📝" title="No assignments yet" hint="Set the first piece of work for this class." />
             )}
           </Panel>
-          <Panel title="Recent quiz scores" flush>
+          <Panel title="Recent test scores" flush>
             {recent_scores.length ? (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
@@ -126,7 +126,7 @@ export default async function ClassPage({ params }: PageProps<"/teacher/classes/
                 </table>
               </div>
             ) : (
-              <EmptyState icon="📊" title="No quiz attempts yet" />
+              <EmptyState icon="📊" title="No test attempts yet" />
             )}
           </Panel>
         </div>

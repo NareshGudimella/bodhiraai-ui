@@ -212,7 +212,7 @@ function HlsLesson(props: LessonVideoProps) {
       <Notice icon title={current.status === 403 || current.status === 404 ? "Video unavailable" : "Can't play this video"}>
         <p className="mt-1 text-sm text-white/80">{current.message}</p>
         {current.status === 402 ? (
-          <Link href="/paywall" className="mt-3 inline-block rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-brand">
+          <Link href="/app/paywall" className="mt-3 inline-block rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-brand">
             Choose a plan
           </Link>
         ) : current.status !== 403 && current.status !== 404 ? (

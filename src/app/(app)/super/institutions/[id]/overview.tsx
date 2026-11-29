@@ -35,7 +35,7 @@ export function InstitutionOverview({ s, stats, row, syllabi, admins, managers, 
   const direct = !!s.is_direct;
   const plans = money && !direct;
   const location = [s.address, s.city, s.state, s.country].filter(Boolean).join(", ");
-  const users = (role: string) => (canUsers ? `/users/${role}?school_id=${s.id}` : null);
+  const users = (role: string) => (canUsers ? `/app/users/${role}?school_id=${s.id}` : null);
 
   // Setup checklist with the place to fix each item.
   const checks: [string, boolean, ReactNode][] = direct ? [] : [
@@ -49,7 +49,7 @@ export function InstitutionOverview({ s, stats, row, syllabi, admins, managers, 
   const done = checks.filter(([, ok]) => ok).length;
 
   const people: [string, number, string | null, string?][] = [
-    ["Students", stats.students, direct ? "/individual-students" : users("students"), plans && s.max_students ? `of ${s.max_students.toLocaleString("en-IN")} seats` : undefined],
+    ["Students", stats.students, direct ? "/app/individual-students" : users("students"), plans && s.max_students ? `of ${s.max_students.toLocaleString("en-IN")} seats` : undefined],
     ["Teachers", stats.teachers, direct ? null : users("teachers"), plans && s.max_teachers ? `of ${s.max_teachers.toLocaleString("en-IN")} seats` : undefined],
     ["Parents", stats.parents, users("parents")],
     ...(direct ? [] : ([["Institution admins", admins, `${base}?tab=admins`]] as [string, number, string][])),
@@ -102,7 +102,7 @@ export function InstitutionOverview({ s, stats, row, syllabi, admins, managers, 
             <div className="mt-5 border-t border-line pt-4">
               <p className="mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-ink-3">
                 <span>Recent payments</span>
-                <Link href="/payments" className="normal-case tracking-normal text-brand hover:underline">All payments</Link>
+                <Link href="/app/payments" className="normal-case tracking-normal text-brand hover:underline">All payments</Link>
               </p>
               {payments.length ? (
                 <ul className="space-y-2 text-sm">
@@ -147,7 +147,7 @@ export function InstitutionOverview({ s, stats, row, syllabi, admins, managers, 
       <Panel title="Learning" subtitle={`${plural(stats.classes, "class", "classes")} · ${plural(stats.subjects, "subject")}`}>
         <div className="flex items-center justify-around gap-4">
           <ProgressRing value={stats.attendance_percent} label="Attendance" size={84} />
-          <ProgressRing value={stats.avg_quiz_percent} label="Quiz average" size={84} color="var(--success)" />
+          <ProgressRing value={stats.avg_quiz_percent} label="Test average" size={84} color="var(--success)" />
         </div>
         <div className="mt-5 border-t border-line pt-4">
           <p className="mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-ink-3">

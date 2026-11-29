@@ -32,18 +32,18 @@ export const ROLE_LABELS: Record<Role, string> = {
  * role’s own page; legacy sent students to /student, teachers to /teacher, …).
  */
 export const ROLE_HOME: Record<Role, string> = {
-  student: '/dashboard',
-  teacher: '/dashboard',
-  parent: '/dashboard',
-  admin: '/dashboard',
-  super_admin: '/dashboard',
+  student: '/app/dashboard',
+  teacher: '/app/dashboard',
+  parent: '/app/dashboard',
+  admin: '/app/dashboard',
+  super_admin: '/app/dashboard',
   // 2026-11-29 (not in legacy): courses only; the website belongs to the CMS Manager (Web Studio login).
-  content_manager: '/subjects',
-  cms_manager: '/website',
-  sales: '/institutions',
-  accounts: '/institutions',
-  seo: '/website/seo',
-  branch_manager: '/dashboard',
+  content_manager: '/app/subjects',
+  cms_manager: '/app/website',
+  sales: '/app/institutions',
+  accounts: '/app/institutions',
+  seo: '/app/website/seo',
+  branch_manager: '/app/dashboard',
 };
 
 /** Role groups shared by the area table below and the pages' `requireRole()` (not in legacy). */
@@ -91,11 +91,13 @@ export const ROLE_AREAS: Record<string, Role[]> = {
   '/cms/demos': LEADS,
   '/cms/contacts': LEADS,
   '/cms/subscribers': LEADS,
-  '/seo': ['super_admin', 'seo'],
+  '/seo': ['super_admin', 'cms_manager', 'seo'],
+  '/account': ['cms_manager', 'seo', 'content_manager'],
   '/super': STAFF_ALL,
   '/super/users': SUPER_ONLY,
   '/super/ai': SUPER_ONLY,
   '/super/health': SUPER_ONLY,
+  '/super/video-processing': ['super_admin', 'content_manager'],
   '/super/integrations': SUPER_ONLY,
   '/super/mail-settings': SUPER_ONLY,
   '/super/staff': SUPER_ONLY,
@@ -111,6 +113,7 @@ export const ROLE_AREAS: Record<string, Role[]> = {
   '/admin/billing': ADMIN_ONLY,
   '/admin/branches': ADMIN_ONLY,
   '/admin/curriculum': ADMIN_ONLY,
+  '/admin/admins': ADMIN_ONLY,
   '/checkout': ['student'],
   '/invoices': ['student'],
 };

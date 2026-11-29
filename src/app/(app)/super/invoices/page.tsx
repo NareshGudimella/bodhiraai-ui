@@ -13,7 +13,7 @@ import { ListHead, StatusToolbar, cap, plural, relDays, statusTone } from "../bi
 
 export const metadata: Metadata = { title: "Invoices" };
 
-const BASE = "/invoices";
+const BASE = "/app/invoices";
 const STATUSES: [string, string][] = [["paid", "Paid"], ["pending", "Pending"], ["failed", "Failed"], ["refunded", "Refunded"]];
 const COLS = "lg:grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1.2fr)_1rem]";
 
@@ -74,8 +74,8 @@ export default async function InvoicesPage({ searchParams }: PageProps<"/super/i
         chips={q ? [{ label: `Search: “${q}”`, tone: "outline" }] : undefined}
         actions={
           <>
-            <Link href="/subscriptions" className={heroSecondary}>Subscriptions</Link>
-            <Link href="/revenue" className={heroSecondary}>Revenue</Link>
+            <Link href="/app/subscriptions" className={heroSecondary}>Subscriptions</Link>
+            <Link href="/app/revenue" className={heroSecondary}>Revenue</Link>
           </>
         }
         stats={[
@@ -109,7 +109,7 @@ export default async function InvoicesPage({ searchParams }: PageProps<"/super/i
                   <div className="col-span-2 flex min-w-0 items-center gap-3 lg:col-span-1">
                     <InstitutionAvatar name={r.student.name} size="sm" />
                     <div className="min-w-0">
-                      <Link href={`/individual-students/${r.student.id}?name=${encodeURIComponent(r.student.name)}`} className={`${rowLinkClass} block truncate text-sm`}>{r.student.name}</Link>
+                      <Link href={`/app/individual-students/${r.student.id}?name=${encodeURIComponent(r.student.name)}`} className={`${rowLinkClass} block truncate text-sm`}>{r.student.name}</Link>
                       <p className="truncate text-xs text-ink-2">{r.student.email ?? <span className="text-ink-3">No email</span>}</p>
                     </div>
                   </div>
@@ -131,10 +131,10 @@ export default async function InvoicesPage({ searchParams }: PageProps<"/super/i
         ) : q || status ? (
           <EmptyState icon="🔍" title={`No ${label ? `${label} ` : ""}invoices${q ? ` match “${q}”` : ""}`} hint="Try another status or search." action={<Link href={BASE} className="text-sm font-medium text-brand hover:underline">Show all invoices</Link>} />
         ) : (
-          <EmptyState icon="🧾" title="No invoices yet" hint="An invoice is issued each time an individual student pays for a plan at checkout." action={<Link href="/subscriptions" className={heroSecondary}>Subscriptions</Link>} />
+          <EmptyState icon="🧾" title="No invoices yet" hint="An invoice is issued each time an individual student pays for a plan at checkout." action={<Link href="/app/subscriptions" className={heroSecondary}>Subscriptions</Link>} />
         )}
       </Panel>
-      {meta.last_page > 1 && <Pagination base={BASE} params={params} page={meta.current_page} lastPage={meta.last_page} total={meta.total} />}
+      {meta.last_page > 1 && <Pagination base={BASE} params={params} page={meta.current_page} lastPage={meta.last_page} perPage={meta.per_page} total={meta.total} />}
     </div>
   );
 }

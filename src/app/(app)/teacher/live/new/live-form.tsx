@@ -96,7 +96,7 @@ export function LiveForm({
         footer={
           <>
             <p className="mr-auto text-xs text-ink-3">Students in the audience get a notification.</p>
-            <Link href="/live-classes" className={secondaryButtonClass}>Cancel</Link>
+            <Link href="/app/live-classes" className={secondaryButtonClass}>Cancel</Link>
             <button type="submit" disabled={pending} className={buttonClass}>{pending ? "Scheduling…" : "Schedule"}</button>
           </>
         }

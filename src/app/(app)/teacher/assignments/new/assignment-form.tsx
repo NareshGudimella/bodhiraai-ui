@@ -80,7 +80,7 @@ export function AssignmentForm({
         footer={
           <>
             <p className="mr-auto text-xs text-ink-3">Students in the class are notified when you publish.</p>
-            <Link href="/assignments" className={secondaryButtonClass}>Cancel</Link>
+            <Link href="/app/assignments" className={secondaryButtonClass}>Cancel</Link>
             <button type="submit" disabled={pending} className={buttonClass}>
               {pending ? "Publishing…" : "Publish to class"}
             </button>

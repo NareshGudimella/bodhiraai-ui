@@ -71,7 +71,7 @@ export function Chat({
       setMessages((m) => [...m, ...result.messages]);
       setTokens(result.tokens);
       // A new conversation gets its own URL and appears in the list.
-      if (!sessionId) router.replace(`/ai-tutor/${result.sessionId}`);
+      if (!sessionId) router.replace(`/app/ai-tutor/${result.sessionId}`);
       else router.refresh();
     });
   }

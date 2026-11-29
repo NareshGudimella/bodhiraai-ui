@@ -6,16 +6,16 @@ import { Icon } from "./icons";
 import { BTN_FOCUS, BTN_FOCUS_DARK, FOCUS_BUTTON, badge } from "./kit-content-ui";
 import { CheckList } from "./page-kit";
 import { btn, cx, eyebrowClass } from "./ui";
-import { maxYearlySavingPct, yearlySavingPct } from "@/lib/plan-savings";
+import { featureMatrix, maxYearlySavingPct, yearlySavingPct } from "@/lib/plan-savings";
 
 type Cycle = "monthly" | "yearly";
 
 const INR = new Intl.NumberFormat("en-IN");
 
-const STUDENT_TAGLINE = "Full access to Bodhira.ai's courses, quizzes and AI doubt solver.";
-const STUDENT_FEATURES = ["Unlimited access to all courses", "Live classes", "AI doubt solver", "Practice quizzes"];
+const STUDENT_TAGLINE = "Full access to Bodhira.ai's courses, tests and AI doubt solver.";
+const STUDENT_FEATURES = ["Unlimited access to all courses", "AI doubt solver", "Practice tests"];
 const SCHOOL_TAGLINE = "For schools that want every student on Bodhira.ai with admin tooling.";
-const SCHOOL_FEATURES = ["Unlimited teacher + student seats", "Class & syllabus management", "Live classes & assignments", "Analytics dashboard"];
+const SCHOOL_FEATURES = ["Unlimited teacher + student seats", "Class & syllabus management", "Assignments & tests", "Analytics dashboard"];
 
 /** Muted text on a plan card: maroon-tinted cream on the featured (dark) card. */
 const muted = (dark: boolean) => (dark ? "text-[rgba(255,244,230,.72)]" : "text-muted");
@@ -50,12 +50,19 @@ function PlanCard({ plan, cycle, audience }: { plan: PricePlan; cycle: Cycle; au
         <span className="text-[length:clamp(40px,2vw_+_24px,50px)] leading-none font-extrabold tracking-[-.04em]">{INR.format(amount)}</span>
         <span className={cx("text-[15px] font-semibold", muted(dark))}>/{cycle === "yearly" ? "year" : "month"}</span>
       </p>
-      <div className="mt-3 min-h-[30px]">
+      <p className={cx("mt-1 mb-0 min-h-[22px] font-sans text-[13.5px] leading-[1.5] tabular-nums", muted(dark))}>
+        {cycle === "yearly"
+          ? plan.yearly_price > 0 && <>₹{INR.format(Math.round(plan.yearly_price / 12))}/month, billed ₹{INR.format(plan.yearly_price)} once a year</>
+          : plan.yearly_price > 0 && <>or ₹{INR.format(plan.yearly_price)}/year{yearlySavingPct(plan) > 0 && <> (save {yearlySavingPct(plan)}%)</>}</>}
+        {student && amount > 0 && <><br />About ₹{INR.format(Math.ceil(amount / (cycle === "yearly" ? 365 : 30)))} a day</>}
+      </p>
+      <div className="mt-3 flex min-h-[30px] flex-wrap gap-2">
         {saving > 0 && <span className={badge(dark ? "successDark" : "success")}>Save {saving}% vs monthly</span>}
         {student && plan.trial_days > 0 && (
           <span className={badge(dark ? "successDark" : "success")}><Icon name="sparkles" size={13} /> {plan.trial_days}-day free trial, no card needed</span>
         )}
       </div>
+      {plan.description && <p className={cx("mt-5 mb-0 font-sans text-[14.5px] leading-[1.6]", dark ? "text-[rgba(255,244,230,.9)]" : "text-body")}>{plan.description}</p>}
       <hr className={cx("my-6 h-px border-0 opacity-25", dark ? "bg-[rgba(255,255,255,.14)]" : "bg-line-2")} />
       <p className={cx("mt-0 mb-4 font-sans text-[12px] leading-[1.65] font-extrabold tracking-[.1em] uppercase", muted(dark))}>What&rsquo;s included</p>
       <CheckList items={features} className="mb-8 flex-1 content-start" dark={dark} />
@@ -65,13 +72,16 @@ function PlanCard({ plan, cycle, audience }: { plan: PricePlan; cycle: Cycle; au
           className={btn(dark ? "gold" : "maroon", "lg", cx("w-full", dark ? BTN_FOCUS_DARK : BTN_FOCUS))}
           data-key={plan.key}
         >
-          Get Started <Icon name="arrowRight" size={18} />
+          {plan.trial_days > 0 ? `Start ${plan.trial_days}-day free trial` : "Get Started"} <Icon name="arrowRight" size={18} />
         </a>
       ) : (
         <a href="/contact" className={btn(dark ? "gold" : "ghost", "lg", cx("w-full", dark ? BTN_FOCUS_DARK : BTN_FOCUS))}>
           Talk to Sales <Icon name="arrowRight" size={18} />
         </a>
       )}
+      <p className={cx("mt-3 mb-0 text-center font-sans text-[12.5px] leading-[1.5]", muted(dark))}>
+        {student ? "Cancel anytime · Secure checkout · GST invoice" : "Every class, teacher and parent · GST invoice"}
+      </p>
     </article>
   );
 }
@@ -108,7 +118,61 @@ function Group({ id, title, sub, plans, cycle, audience }: { id: string; title: 
       >
         {plans.map((plan, i) => <PlanCard key={plan.id ?? i} plan={plan} cycle={cycle} audience={audience} />)}
       </div>
+      {plans.length > 1 && <Compare plans={plans} cycle={cycle} title={`Compare ${audience} plans`} />}
     </section>
+  );
+}
+
+/** Side-by-side table under a plan group (not in legacy, 2026-11-29): prices, trial and every feature line. */
+function Compare({ plans, cycle, title }: { plans: PricePlan[]; cycle: Cycle; title: string }) {
+  const rows = featureMatrix(plans);
+  // Plans whose lists share no line (each written on its own) would read as "missing everything else".
+  if (!rows.some((r) => r.has.filter(Boolean).length > 1)) return null;
+  const cell = "border-t border-line-2 px-2 py-3 text-center sm:px-4";
+  const yes = <Icon name="check" size={18} className="mx-auto text-[#1f7a4d]" />;
+  const no = <span className="text-muted" aria-label="Not included">–</span>;
+  return (
+    <details className="group mx-auto mt-12 max-w-[960px] rounded-lg border border-line bg-white shadow-sm" open>
+      <summary className={cx("flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-6 py-4 font-sans text-[17px] font-extrabold text-ink", FOCUS_BUTTON)}>
+        {title}
+        <Icon name="chevronDown" size={18} className="transition group-open:rotate-180" />
+      </summary>
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse font-sans text-[13px] sm:text-[14.5px] text-body">
+          <thead>
+            <tr>
+              <th scope="col" className="px-4 py-3 text-left text-[12px] sm:px-6 font-extrabold tracking-[.1em] text-muted uppercase">Feature</th>
+              {plans.map((p) => (
+                <th key={p.id} scope="col" className="px-2 py-3 text-center font-extrabold text-ink sm:px-4">
+                  {p.name}
+                  {p.is_featured && <span className="mt-1 block text-[11px] font-bold tracking-[.08em] text-maroon uppercase">Most popular</span>}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row" className="border-t border-line-2 px-4 py-3 text-left sm:px-6 font-semibold">Price ({cycle === "yearly" ? "per year" : "per month"})</th>
+              {plans.map((p) => <td key={p.id} className={cx(cell, "font-bold text-ink tabular-nums")}>₹{INR.format(cycle === "yearly" ? p.yearly_price : p.monthly_price)}</td>)}
+            </tr>
+            <tr>
+              <th scope="row" className="border-t border-line-2 px-4 py-3 text-left sm:px-6 font-semibold">Yearly saving</th>
+              {plans.map((p) => <td key={p.id} className={cell}>{yearlySavingPct(p) ? `${yearlySavingPct(p)}%` : no}</td>)}
+            </tr>
+            <tr>
+              <th scope="row" className="border-t border-line-2 px-4 py-3 text-left sm:px-6 font-semibold">Free trial</th>
+              {plans.map((p) => <td key={p.id} className={cell}>{p.trial_days ? `${p.trial_days} days` : no}</td>)}
+            </tr>
+            {rows.map((r) => (
+              <tr key={r.feature}>
+                <th scope="row" className="border-t border-line-2 px-4 py-3 text-left sm:px-6 font-normal">{r.feature}</th>
+                {r.has.map((h, i) => <td key={plans[i].id} className={cell}>{h ? <>{yes}<span className="sr-only">Included</span></> : no}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
   );
 }
 

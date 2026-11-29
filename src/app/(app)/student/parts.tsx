@@ -39,7 +39,7 @@ export function SubjectCard({ s }: { s: Subject }) {
   const pct = c?.percent ?? 0;
   return (
     <Link
-      href={`/subjects/${s.url_slug ?? s.id}`}
+      href={`/app/subjects/${s.url_slug ?? s.id}`}
       className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-card p-5 shadow-card ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-lg"
     >
       <span aria-hidden className="pointer-events-none absolute inset-0" style={{ background: `linear-gradient(150deg, color-mix(in srgb, ${accent} 12%, transparent) 0%, transparent 45%)` }} />

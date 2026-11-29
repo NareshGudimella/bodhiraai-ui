@@ -21,7 +21,7 @@ export default async function EditBoardPage({ params }: PageProps<"/super/boards
   const type = BOARD_TYPES.find(([t]) => t === board.type)?.[1] ?? board.type;
   return (
     <div className="space-y-6">
-      <Trail items={[{ href: "/curriculum", label: "Curriculum" }, { href: boardPath(board.code), label: board.code }, { label: "Settings" }]} />
+      <Trail items={[{ href: "/app/curriculum", label: "Curriculum" }, { href: boardPath(board.code), label: board.code }, { label: "Settings" }]} />
       <PageHero
         eyebrow="Board"
         title={board.name}

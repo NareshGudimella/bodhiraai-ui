@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
+import { SearchField } from "@/components/list-tools";
 import Form from "next/form";
 import Link from "next/link";
 import { toParams } from "@/components/list-tools";
-import { inputClass } from "@/components/form";
 import { Empty, PageHeader, buttonClass, secondaryButtonClass } from "@/components/ui";
 import { BOARD_TYPES, GRID_GRADES, boardLabel } from "@/lib/boards";
 import { requireRole } from "@/lib/dal";
-import { L } from "@/lib/input-limits";
 import { CONTENT } from "@/lib/roles";
 import { superApi, type Board } from "@/lib/super-api";
 import { BoardCard, StartBoardCard, librarySubjects, type Row } from "./board-card";
@@ -44,7 +43,7 @@ export default async function CurriculumPage({ searchParams }: PageProps<"/super
     const p = new URLSearchParams();
     if (qRaw) p.set("q", qRaw);
     if (t) p.set("type", t);
-    return `/curriculum${p.size ? `?${p}` : ""}`;
+    return `/app/curriculum${p.size ? `?${p}` : ""}`;
   };
   const tabs: [string, string, number][] = [["", "All", searched.length], ...BOARD_TYPES.map(([t, l]): [string, string, number] => [t, l, searched.filter(({ b }) => b.type === t).length])];
 
@@ -55,8 +54,8 @@ export default async function CurriculumPage({ searchParams }: PageProps<"/super
         subtitle={`Boards, classes 1–${GRID_GRADES.length} and their syllabuses, by academic year and term.`}
         action={
           <>
-            <Link href="/curriculum/boards/new" className={secondaryButtonClass}>Add board</Link>
-            <Link href="/curriculum/new" className={buttonClass}>New syllabus</Link>
+            <Link href="/app/curriculum/boards/new" className={secondaryButtonClass}>Add board</Link>
+            <Link href="/app/curriculum/new" className={buttonClass}>New syllabus</Link>
           </>
         }
       />
@@ -84,18 +83,9 @@ export default async function CurriculumPage({ searchParams }: PageProps<"/super
             </Link>
           ))}
         </nav>
-        <Form action="/curriculum" role="search" className="flex w-full items-center gap-2 sm:w-80">
+        <Form action="/app/curriculum" role="search" className="flex w-full items-center gap-2 sm:w-80">
           {type && <input type="hidden" name="type" value={type} />}
-          <input
-            type="search"
-            name="q"
-            defaultValue={qRaw}
-            maxLength={L.search}
-            placeholder="Search board, state, class, year or term"
-            aria-label="Search the curriculum"
-            className={`${inputClass} py-1.5 text-sm`}
-          />
-          {qRaw && <Link href={type ? `/curriculum?type=${type}` : "/curriculum"} className="shrink-0 text-sm text-ink-3 hover:text-ink hover:underline">Clear</Link>}
+          <SearchField value={qRaw} placeholder="Search board, state, class, year or term" label="Search the curriculum" clearHref={type ? `/app/curriculum?type=${type}` : "/app/curriculum"} />
         </Form>
       </div>
 

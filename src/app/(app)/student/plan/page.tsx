@@ -10,7 +10,9 @@ import { isActive } from "./active";
 export const metadata: Metadata = { title: "My Plan" };
 
 /** Legacy StudentController::plan + student/plan.blade.php: the current plan and all individual plans. */
-export default async function StudentPlanPage() {
+export default async function StudentPlanPage({ searchParams }: PageProps<"/student/plan">) {
+  // not in legacy (2026-11-29): arriving from a Premium feature (?upgrade=ai|pdf) explains why.
+  const { upgrade } = await searchParams;
   const user = await getCurrentUser();
 
   // Legacy hides "My Plan" from school students: their access comes from the school.
@@ -69,7 +71,12 @@ export default async function StudentPlanPage() {
         </Panel>
       )}
 
-      <div>
+      {(upgrade === "pdf" || upgrade === "ai") && (
+        <p role="status" className="rounded-xl bg-primary-light px-4 py-3 text-sm text-ink ring-1 ring-primary/30">
+          ✦ {upgrade === "pdf" ? "Downloading PDFs, like your report card," : "The AI tutor"} is part of <strong>Individual Premium</strong>. Upgrade below to unlock it.
+        </p>
+      )}
+      <div id="plans" className="scroll-mt-20">
         <PlanCards plans={plans} currentKey={currentKey} initialCycle={cycle} />
       </div>
       <p className="text-center text-xs text-ink-3">

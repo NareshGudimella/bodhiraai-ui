@@ -34,7 +34,7 @@ export async function updateChapter(chapterId: number | string, _: FormState, fo
 
 export async function deleteChapter(chapterId: number | string, subjectId: number | string) {
   await api(`/content/chapters/${seg(chapterId)}`, { method: 'DELETE' });
-  redirect(`/subjects/${subjectId}`);
+  redirect(`/app/subjects/${subjectId}`);
 }
 
 const LESSON_FIELDS = ['title', 'type', 'content_url', 'content_body', 'thumbnail', 'thumbnail_data', 'duration_sec', 'is_free', 'is_published'];
@@ -72,7 +72,7 @@ export async function updateLesson(lessonId: number, chapterId: number | string,
   } catch (e) {
     return failure(e, 'Could not save the lesson.', keep(form));
   }
-  redirect(`/chapters/${chapterId}`);
+  redirect(`/app/chapters/${chapterId}`);
 }
 
 /**
@@ -124,7 +124,7 @@ export async function startLessonVideoUpload(lessonId: number, file: { filename:
 
 export async function deleteLesson(lessonId: number, chapterId: number | string) {
   await api(`/content/lessons/${seg(lessonId)}`, { method: 'DELETE' });
-  redirect(`/chapters/${chapterId}`);
+  redirect(`/app/chapters/${chapterId}`);
 }
 
 const QUIZ_FIELDS = ['title', 'description', 'subject_id', 'chapter_id', 'duration_min', 'pass_marks'];
@@ -132,16 +132,16 @@ const QUIZ_FIELDS = ['title', 'description', 'subject_id', 'chapter_id', 'durati
 export async function createQuiz(_: FormState, form: FormData): Promise<FormState> {
   let ref: string | number;
   try {
-    const r = await api<{ id: number; slug?: string }>('/content/quizzes', { body: pick(form, QUIZ_FIELDS.filter((f) => f !== 'chapter_id')) });
+    const r = await api<{ id: number; slug?: string }>('/content/tests', { body: pick(form, QUIZ_FIELDS.filter((f) => f !== 'chapter_id')) });
     ref = r.slug ?? r.id;
   } catch (e) {
     return failure(e, 'Could not create the quiz.', form);
   }
-  redirect(`/quizzes/${ref}`);
+  redirect(`/app/tests/${ref}`);
 }
 
 export async function updateQuiz(quizId: number, _: FormState, form: FormData) {
-  const r = await mutate(`/content/quizzes/${seg(quizId)}`, 'PATCH', pick(form, [...QUIZ_FIELDS, 'is_published']), form);
+  const r = await mutate(`/content/tests/${seg(quizId)}`, 'PATCH', pick(form, [...QUIZ_FIELDS, 'is_published']), form);
   // not in legacy (2026-11-29): a refused publish lists its reasons under Status; say so instead of the generic text.
   return r?.ok === false && r.errors?.is_published?.length ? { ...r, message: 'Not published yet: complete the checklist above.' } : r;
 }
@@ -151,7 +151,7 @@ export async function addQuestion(quizId: number, _: FormState, form: FormData) 
     ...pick(form, ['body', 'type', 'marks', 'correct_answer', 'explanation']),
     options: form.getAll('options[]').filter((v): v is string => typeof v === 'string'),
   };
-  return mutate(`/content/quizzes/${seg(quizId)}/questions`, 'POST', body, form);
+  return mutate(`/content/tests/${seg(quizId)}/questions`, 'POST', body, form);
 }
 
 export async function deleteQuestion(questionId: number) {

@@ -1,6 +1,6 @@
 'use server';
 
-import { refresh } from 'next/cache';
+import { refresh, updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { api, apiEnvelope } from './api';
 import { failure, forwardForm, type FormState } from './action-result';
@@ -59,7 +59,7 @@ export async function createSchool(_: FormState, form: FormData): Promise<FormSt
       await setFlash(`Institution created, but its admin login was not: ${why} Add the admin under Institution Admins.`);
     }
   }
-  redirect(`/institutions/${ref}`);
+  redirect(`/app/institutions/${ref}`);
 }
 
 export async function updateSchool(id: number, _: FormState, form: FormData): Promise<FormState> {
@@ -126,7 +126,7 @@ export async function saveSyllabus(id: number | null, _: FormState, form: FormDa
   }
   // The save answers only id + slug; the web URL needs the stored board, class, year and term.
   const s = await api<{ syllabus: Syllabus }>(`/super/syllabi/${idSeg(saved.id)}`).catch(() => null);
-  redirect(s ? syllabusPath(s.syllabus) : `/curriculum/${saved.slug ?? saved.id}`);
+  redirect(s ? syllabusPath(s.syllabus) : `/app/curriculum/${saved.slug ?? saved.id}`);
 }
 
 /** not in legacy: add or edit a board (the code is fixed once created). */
@@ -137,12 +137,12 @@ export async function saveBoard(id: number | null, _: FormState, form: FormData)
   } catch (e) {
     return failure(e, 'Could not save the board.', form);
   }
-  redirect('/curriculum');
+  redirect('/app/curriculum');
 }
 
 export async function deleteSyllabus(id: number) {
   await api(`/super/syllabi/${idSeg(id)}`, { method: 'DELETE' });
-  redirect('/curriculum');
+  redirect('/app/curriculum');
 }
 
 async function mutate(path: string, method: string, body?: object, form?: FormData): Promise<FormState> {
@@ -179,15 +179,18 @@ export async function savePlan(id: number | null, _: FormState, form: FormData):
   } catch (e) {
     return failure(e, 'Could not save the plan.', form);
   }
-  redirect('/plans');
+  updateTag('pricing');
+  redirect('/app/plans');
 }
 
 export async function togglePlan(id: number) {
   await mutate(`/super/plans/${idSeg(id)}/toggle`, 'POST');
+  updateTag('pricing');
 }
 
 export async function deletePlan(id: number) {
   await mutate(`/super/plans/${idSeg(id)}`, 'DELETE');
+  updateTag('pricing');
 }
 
 export async function setEnquiryStatus(id: number, _: FormState, form: FormData) {
@@ -210,7 +213,7 @@ export async function saveMailSettings(_: FormState, form: FormData): Promise<Fo
     return withoutPassword(failure(e, 'Could not save the mail settings.', form));
   }
   await setFlash('Mail settings saved.');
-  redirect('/system/email');
+  redirect('/app/system/email');
 }
 
 export async function sendTestMail(_: FormState, form: FormData): Promise<FormState> {
@@ -293,7 +296,7 @@ export async function saveStaff(id: number | null, _: FormState, form: FormData)
     return s && { ...s, values: { ...s.values, password: '' } };
   }
   await setFlash(id ? 'Staff account updated.' : 'Staff account created.');
-  redirect('/staff');
+  redirect('/app/staff');
 }
 
 export async function toggleStaff(id: number) {
@@ -312,5 +315,5 @@ export async function createDirectStudent(_: FormState, form: FormData): Promise
     return s && { ...s, values: { ...s.values, password: '' } };
   }
   await setFlash('Student added with a trial subscription.');
-  redirect('/individual-students');
+  redirect('/app/individual-students');
 }

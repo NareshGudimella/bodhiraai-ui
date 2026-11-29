@@ -19,7 +19,7 @@ export function BillingResult({ status }: { status: "success" | "cancelled" }) {
         <Suspense>
           <SignedIn />
         </Suspense>
-        <Link href="/billing" className={`${heroPrimary} mt-6 inline-block`}>
+        <Link href="/app/billing" className={`${heroPrimary} mt-6 inline-block`}>
           Back to Billing
         </Link>
       </div>

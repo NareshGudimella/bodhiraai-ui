@@ -26,7 +26,7 @@ export async function sendChatMessage(
 export async function startChat(start: 'with-teacher' | 'with-parent', studentId: number) {
   await getCurrentUser(); // signed in (redirects to /login otherwise)
   const { id, public_id } = await api<{ id: number; public_id?: string }>(`/chat/${seg(start)}/${idSeg(studentId)}`, { method: 'POST' });
-  redirect(`/messages/${public_id ?? id}`);
+  redirect(`/app/messages/${public_id ?? id}`);
 }
 
 export async function markNotificationRead(id: string, href: string | null) {

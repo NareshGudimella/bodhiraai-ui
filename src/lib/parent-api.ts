@@ -1,3 +1,5 @@
+import type { StudentInsights } from './admin-api';
+import type { MyClass } from './student-api';
 import 'server-only';
 import { load } from './load';
 import { seg } from '@/lib/api-path';
@@ -71,6 +73,9 @@ export const parentApi = {
       progress: { subject: string; started: number; completed: number }[];
       overall_avg: number;
     }>(`/parent/children/${seg(id)}/performance`),
+  /** not in legacy (2026-11-29): the child's learning summary and class, teachers. */
+  progress: (id: string) => load<StudentInsights | null>(`/parent/children/${seg(id)}/progress`),
+  classes: (id: string) => load<MyClass[]>(`/parent/children/${seg(id)}/class`),
   assignments: (id: string) =>
     load<{
       student: Student;

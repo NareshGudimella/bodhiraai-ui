@@ -15,7 +15,7 @@ export default async function NewAssignmentPage({ searchParams }: PageProps<"/te
   const subjects = classId ? (await teacherApi.class(match?.slug ?? classId)).class.subjects : [];
   return (
     <div className="space-y-6">
-      <Trail items={[{ href: "/assignments", label: "Assignments" }, { label: "New assignment" }]} />
+      <Trail items={[{ href: "/app/assignments", label: "Assignments" }, { label: "New assignment" }]} />
       <PageHero icon="📝" eyebrow="Assignments" title="New assignment" subtitle="Set work for one of your classes. It is published straight away." />
       <AssignmentForm classes={classes} classId={classId} subjects={subjects} />
     </div>

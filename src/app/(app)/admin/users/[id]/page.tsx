@@ -1,96 +1,10 @@
-import type { ReactNode } from "react";
-import { Avatar } from "@/components/avatar";
-import { ModalButton } from "@/components/kit-dialog";
-import { EmptyState, PageHero, Panel, Trail, heroPrimary, type Chip } from "@/components/kit";
-import { unlinkUser } from "@/lib/admin-actions";
+import { notFound, permanentRedirect } from "next/navigation";
 import { adminApi } from "@/lib/admin-api";
-import { getCurrentUser } from "@/lib/dal";
-import { ROLE_LABELS, type Role } from "@/lib/roles";
-import { canonical } from "@/lib/canonical";
-import { plural } from "../../admin-kit";
-import { LinkForm } from "./link-form";
-import { ProfilePanel } from "./profile-panel";
+import { personHref } from "@/lib/people";
 
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const muted = (s: string) => <span className="text-ink-3">{s}</span>;
-
-export default async function EditUserPage({ params }: PageProps<"/admin/users/[id]">) {
-  const { id } = await params;
-  const me = await getCurrentUser();
-  const [u, { links, linkable }, branches] = await Promise.all([adminApi.user(id), adminApi.links(id), adminApi.branchOptions(me.role)]);
-  canonical(id, u.public_id, "/users");
-  const linksTo = u.role === "parent" ? "Children" : u.role === "student" ? "Parents" : null;
-  const other = u.role === "parent" ? ["child", "children"] : ["parent", "parents"];
-  const roleLabel = ROLE_LABELS[u.role as Role] ?? u.role;
-  const active = u.status === "active";
-  const branchName = u.branch?.name ?? branches.find((b) => b.id === u.branch_id)?.name;
-
-  const chips: Chip[] = [
-    { label: roleLabel, tone: "brand" },
-    { label: cap(u.status), tone: active ? "success" : "warning" },
-    ...(u.grade ? [{ label: `Grade ${u.grade}`, tone: "neutral" as const }] : []),
-    ...(branches.length ? [{ label: branchName ?? "Whole institution", tone: "outline" as const }] : []),
-  ];
-  const rows: [string, ReactNode][] = [
-    ["Full name", u.name],
-    ["Role", roleLabel],
-    ["Email", u.email ?? muted("Not set")],
-    ["Phone", u.phone ?? muted("Not set")],
-    ["Username", u.username ?? muted("Not set")],
-    ["Grade", u.grade ?? muted("Not set")],
-    ["Gender", u.gender ? cap(u.gender) : muted("Not set")],
-    ["Date of birth", u.dob ?? muted("Not set")],
-    ...(branches.length ? [["Branch", branchName ?? "Whole institution"] as [string, ReactNode]] : []),
-    ["Password", muted("Hidden. Edit to set a new one.")],
-  ];
-  const addLink = linksTo && linkable.length > 0 && (
-    <ModalButton label={`+ Link ${other[0]}`} title={`Link a ${other[0]}`} description={`Connect ${u.name} with a ${u.role === "parent" ? "student" : "parent"} account.`} className={heroPrimary}>
-      <LinkForm userId={u.id} otherKey={u.role === "parent" ? "student_id" : "parent_id"} options={linkable} />
-    </ModalButton>
-  );
-
-  return (
-    <div className="space-y-6">
-      <Trail items={[{ href: "/users", label: "Users" }, { href: u.role ? `/users?role=${u.role}` : undefined, label: roleLabel }, { label: u.name }]} />
-      <PageHero
-        eyebrow={roleLabel}
-        title={u.name}
-        subtitle={u.email ?? u.phone ?? undefined}
-        icon={<Avatar name={u.name} src={u.avatar} size={56} />}
-        chips={chips}
-        actions={addLink || undefined}
-        stats={linksTo ? [
-          { label: linksTo, value: links.length, hint: links.length ? "linked accounts" : `no ${other[1]} linked yet` },
-          { label: "Can be linked", value: linkable.length, hint: linkable.length ? `${other[1]} not linked yet` : "everyone is linked" },
-        ] : undefined}
-      />
-
-      <div className={`grid gap-6 [&>*]:min-w-0 ${linksTo ? "xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]" : "max-w-3xl"}`}>
-        <ProfilePanel userId={u.id} initial={u} branches={branches} rows={rows} />
-        {linksTo && (
-          <Panel title={linksTo} subtitle={links.length ? plural(links.length, other[0], other[1]) + " linked" : undefined} flush>
-            {links.length ? (
-              <ul className="divide-y divide-line">
-                {links.map((l) => (
-                  <li key={l.id} className="flex items-center gap-4 px-5 py-3">
-                    <Avatar name={l.name} size={36} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium text-ink">{l.name}</span>
-                      <span className="block text-xs capitalize text-ink-3">{l.pivot.relation ? `${l.pivot.relation} · ` : ""}{l.role}</span>
-                    </span>
-                    <form action={unlinkUser.bind(null, u.id, l.id)} className="relative z-10">
-                      <button className="rounded-lg px-2.5 py-1 text-xs font-medium text-ink-2 ring-1 ring-line transition hover:bg-danger-light hover:text-danger">Unlink</button>
-                    </form>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <EmptyState icon="🔗" title={`No ${other[1]} linked yet`} hint={linkable.length ? undefined : "Everyone who could be linked already is."} />
-            )}
-            {links.length > 0 && !linkable.length && <p className="border-t border-line px-5 py-3 text-xs text-ink-3">Everyone who could be linked already is.</p>}
-          </Panel>
-        )}
-      </div>
-    </div>
-  );
+/** Moved 2026-11-29: profiles live in their section (/app/teachers/<id>, …). */
+export default async function Page({ params }: PageProps<"/admin/users/[id]">) {
+  const u = await adminApi.user((await params).id).catch(() => null);
+  if (!u) notFound();
+  permanentRedirect(personHref(u.role, u.public_id ?? u.id));
 }

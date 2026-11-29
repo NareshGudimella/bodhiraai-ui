@@ -26,12 +26,12 @@ export default async function CurriculumBoardPage({ params }: PageProps<"/super/
   return (
     <>
       <PageHeader
-        back={{ href: "/curriculum", label: "Curriculum" }}
+        back={{ href: "/app/curriculum", label: "Curriculum" }}
         title={board.name}
         subtitle={<>{board.code}{typeLabel ? ` · ${typeLabel} board` : ""}{board.state ? ` · ${board.state}` : ""} {!board.is_active && <Pill>Inactive</Pill>}</>}
         action={
           <>
-            <Link href={`/curriculum/boards/${board.id}`} className={secondaryButtonClass}>Edit board</Link>
+            <Link href={`/app/curriculum/boards/${board.id}`} className={secondaryButtonClass}>Edit board</Link>
             {board.is_active && <Link href={newSyllabusHref(board.code)} className={buttonClass}>New syllabus</Link>}
           </>
         }

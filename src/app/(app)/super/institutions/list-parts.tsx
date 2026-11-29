@@ -1,6 +1,6 @@
 import Form from "next/form";
+import { SearchField } from "@/components/list-tools";
 import type { ReactNode } from "react";
-import { L } from "@/lib/input-limits";
 
 /**
  * not in legacy layout: small pieces shared by the redesigned super lists (institutions, users, staff,
@@ -32,7 +32,6 @@ export const hrefWith = (base: string, params: URLSearchParams, next: Record<str
   return `${base}${p.size ? `?${p}` : ""}`;
 };
 
-const SEARCH = "M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17";
 
 /** Search box (GET form) that keeps the other filters as hidden fields; `children` adds more controls. */
 export function SearchForm({ action, value, placeholder, label, keep = {}, children }: {
@@ -41,15 +40,10 @@ export function SearchForm({ action, value, placeholder, label, keep = {}, child
   return (
     <Form action={action} role="search" className="flex min-w-52 flex-1 flex-wrap items-center gap-2">
       {Object.entries(keep).map(([k, v]) => v && <input key={k} type="hidden" name={k} value={v} />)}
-      <span className="relative min-w-52 flex-1">
-        <svg aria-hidden viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-3">
-          <path d={SEARCH} />
-        </svg>
-        <input
-          type="search" name="q" defaultValue={value} maxLength={L.search} placeholder={placeholder} aria-label={label}
-          className="w-full rounded-lg border border-line bg-card py-2 pl-9 pr-3 text-sm text-ink outline-none transition placeholder:text-ink-3 focus:border-primary-dark focus:bg-card focus:ring-2 focus:ring-primary/40"
-        />
-      </span>
+      <SearchField value={value} placeholder={placeholder} label={label} clearHref={(() => {
+        const p = new URLSearchParams(Object.entries(keep).filter(([, v]) => v));
+        return p.size ? `${action}?${p}` : action;
+      })()} />
       {children}
     </Form>
   );

@@ -204,7 +204,7 @@ export function RosterRow({ classId, student }: { classId: number; student: Rost
           </span>
         )}
         <span className="min-w-0">
-          <Link href={`/students/${student.public_id ?? student.id}`} className={rowLinkClass}>
+          <Link href={`/app/students/${student.public_id ?? student.id}`} className={rowLinkClass}>
             {student.name}
           </Link>
           <span className="block truncate text-xs text-ink-3">

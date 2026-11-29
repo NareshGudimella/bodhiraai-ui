@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Inter } from "next/font/google";
 import { APPEARANCE_SCRIPT } from "@/lib/appearance";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Inter for the dashboards (2026-11-29, was Geist); the marketing site keeps its own fonts.
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
+  axes: ["opsz"], // optical size: display-cut headings, text-cut body
 });
 
 const geistMono = Geist_Mono({
@@ -22,7 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
       // The appearance script sets data-theme / data-cards before hydration.
       suppressHydrationWarning
     >

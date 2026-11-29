@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { UiIcon } from "@/components/ui-icon";
 import Link from "next/link";
 import { PageHero, StatusPill } from "@/components/kit";
 import { ProgressRing } from "@/components/charts/ProgressRing";
@@ -17,7 +18,7 @@ export default async function IntegrationsPage() {
   const [items, mail] = await Promise.all([superApi.integrations(), superApi.mailSettings().catch(() => null)]);
   const mailOk = !!mail && mail.source !== "none" && mail.mailer === "smtp";
   const tiles: Tile[] = [
-    { key: "email", icon: "✉️", name: "Email (SMTP)", ok: mailOk, status: mailOk ? "Configured" : mail?.source === "none" ? "Not saved" : `${mail?.mailer ?? "log"} mailer`, powers: "Password resets and invoice emails", href: "/system/email", cta: mailOk ? "Manage" : "Set up" },
+    { key: "email", icon: "✉️", name: "Email (SMTP)", ok: mailOk, status: mailOk ? "Configured" : mail?.source === "none" ? "Not saved" : `${mail?.mailer ?? "log"} mailer`, powers: "Password resets and invoice emails", href: "/app/system/email", cta: mailOk ? "Manage" : "Set up" },
     ...PROVIDERS.map((p) => ({
       key: p,
       icon: INTEGRATIONS[p].meta.icon,
@@ -53,7 +54,7 @@ export default async function IntegrationsPage() {
           const inner = (
             <>
               <div className="flex items-start justify-between gap-2">
-                <span aria-hidden className={`grid size-10 place-items-center rounded-xl text-xl ring-1 ring-inset ${t.ok ? "bg-success/10 ring-success/20" : "bg-page ring-line"}`}>{t.icon}</span>
+                <span aria-hidden className={`grid size-10 place-items-center rounded-xl text-ink-2 ring-1 ring-inset ${t.ok ? "bg-success/10 ring-success/20" : "bg-page ring-line"}`}><UiIcon icon={t.icon} className="size-[18px]" /></span>
                 <StatusPill tone={t.ok ? "success" : "warning"}>{t.status}</StatusPill>
               </div>
               <p className="mt-3 truncate text-sm font-semibold text-ink">{t.name}</p>
@@ -73,7 +74,7 @@ export default async function IntegrationsPage() {
       ))}
 
       <p className="text-center text-xs text-ink-3">
-        Email has its own page with a test email: <Link href="/system/email" className="font-medium text-brand hover:underline">Mail settings</Link>. Live status of every service is on <Link href="/system/health" className="font-medium text-brand hover:underline">System health</Link>.
+        Email has its own page with a test email: <Link href="/app/system/email" className="font-medium text-brand hover:underline">Mail settings</Link>. Live status of every service is on <Link href="/app/system/health" className="font-medium text-brand hover:underline">System health</Link>.
       </p>
     </div>
   );

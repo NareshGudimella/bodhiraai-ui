@@ -24,7 +24,7 @@ export default async function BadgesPage({ searchParams }: PageProps<"/student/b
         icon="🏅"
         eyebrow="Achievements"
         title="My badges"
-        subtitle={b.earned_count ? `${b.earned_count} of ${b.total} earned. Keep collecting!` : "Pass quizzes and keep your streak to earn your first badge."}
+        subtitle={b.earned_count ? `${b.earned_count} of ${b.total} earned. Keep collecting!` : "Pass tests and keep your streak to earn your first badge."}
         stats={[
           { label: "Earned", value: `${b.earned_count}/${b.total}` },
           { label: "XP from badges", value: b.total_xp.toLocaleString("en-IN") },
@@ -33,7 +33,7 @@ export default async function BadgesPage({ searchParams }: PageProps<"/student/b
         aside={<ProgressRing value={b.completion_percent} label="Collection" size={76} color="var(--success)" />}
       />
 
-      <Segmented label="Filter badges" items={TABS.map((t) => ({ key: t.key, href: t.key === "all" ? "/badges" : `/badges?tab=${t.key}`, on: tab === t.key, label: t.label, count: n(t.key) }))} />
+      <Segmented label="Filter badges" items={TABS.map((t) => ({ key: t.key, href: t.key === "all" ? "/app/badges" : `/app/badges?tab=${t.key}`, on: tab === t.key, label: t.label, count: n(t.key) }))} />
 
       {shown.length ? (
         <ul className="grid gap-4 [&>*]:min-w-0 sm:grid-cols-2 lg:grid-cols-3">
@@ -63,7 +63,7 @@ export default async function BadgesPage({ searchParams }: PageProps<"/student/b
         </ul>
       ) : (
         <div className="rounded-2xl bg-card shadow-card ring-1 ring-line">
-          <EmptyState icon="🏆" title="No badges in this tab yet" hint={tab === "earned" ? "Pass a quiz to earn your first badge." : "Try another tab."} />
+          <EmptyState icon="🏆" title="No badges in this tab yet" hint={tab === "earned" ? "Pass a test to earn your first badge." : "Try another tab."} />
         </div>
       )}
     </div>

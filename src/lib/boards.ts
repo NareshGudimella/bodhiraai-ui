@@ -1,5 +1,5 @@
 // Kept apart from super-api.ts, which is server-only, so client forms can import it.
-// not in legacy (2026-11-28): boards live in the API (`/curriculum/boards`); this file holds the shared labels.
+// not in legacy (2026-11-28): boards live in the API (`/app/curriculum/boards`); this file holds the shared labels.
 
 export type BoardType = "national" | "state" | "international" | "other";
 
@@ -63,10 +63,10 @@ export const boardSeg = (code: string) => code.toLowerCase().replace(/_/g, "-");
 export const gradeSeg = (grade: string) => `class-${grade}`;
 /** `2025-26 · Semester 1` → `2025-26-semester-1`; a syllabus with no year or term is `general`. */
 export const variantSeg = (s: Pick<PathLike, "academic_year" | "term">) => urlWord([s.academic_year, s.term].filter(Boolean).join(" ")) || "general";
-export const boardPath = (code: string) => `/curriculum/${boardSeg(code)}`;
+export const boardPath = (code: string) => `/app/curriculum/${boardSeg(code)}`;
 export const classPath = (code: string, grade: string) => `${boardPath(code)}/${gradeSeg(grade)}`;
 export const syllabusPath = (s: PathLike) => `${classPath(s.board, s.grade)}/${variantSeg(s)}`;
 export const newSyllabusHref = (board: string, grade?: string) =>
-  `/curriculum/new?board=${encodeURIComponent(board)}${grade ? `&grade=${grade}` : ""}`;
+  `/app/curriculum/new?board=${encodeURIComponent(board)}${grade ? `&grade=${grade}` : ""}`;
 /** "2025-26 · Semester 1", or "General" for a syllabus not tied to a year or term. */
 export const variantLabel = (s: Pick<PathLike, "academic_year" | "term">) => [s.academic_year, s.term].filter(Boolean).join(" · ") || "General";

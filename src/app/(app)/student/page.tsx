@@ -11,7 +11,13 @@ import { SubjectGrid } from "./subjects/subject-grid";
 const QUIZ = "M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm-2.2-10a2.3 2.3 0 0 1 4.4.9c0 1.5-2.2 1.9-2.2 3.1M10 14.5h.01";
 
 export default async function StudentHome() {
-  const [data, t] = await Promise.all([studentApi.home(), getT()]);
+  const [data, t, assignments] = await Promise.all([
+    studentApi.home(),
+    getT(),
+    // not in legacy (2026-11-29): the "Coming up" strip; the page still renders without it.
+    studentApi.assignments().catch(() => []),
+  ]);
+  const coming = comingUp(assignments);
   const { student, stats, performance: perf, continue_learning, subjects, upcoming_quizzes } = data;
   const resume = continue_learning[0];
 
@@ -32,11 +38,11 @@ export default async function StudentHome() {
         ]}
         actions={
           <>
-            <Link href="/ai-tutor" className={heroSecondary}>🤖 Ask AI tutor</Link>
+            <Link href="/app/ai-tutor" className={heroSecondary}>🤖 Ask AI tutor</Link>
             {resume ? (
-              <Link href={`/lessons/${resume.lesson_slug ?? resume.lesson_id}`} className={heroPrimary}>▶ Resume learning</Link>
+              <Link href={`/app/lessons/${resume.lesson_slug ?? resume.lesson_id}`} className={heroPrimary}>▶ Resume learning</Link>
             ) : (
-              <Link href="/subjects" className={heroPrimary}>Start learning →</Link>
+              <Link href="/app/subjects" className={heroPrimary}>Start learning →</Link>
             )}
           </>
         }
@@ -53,24 +59,38 @@ export default async function StudentHome() {
             ),
           },
           { label: "Lessons", value: `${stats.lessons_completed}/${stats.lessons_total}`, hint: `${stats.completion_percent}% complete` },
-          { label: "Average score", value: `${perf.overall_score}%`, hint: `${perf.tests_passed}/${perf.tests_total} quizzes passed` },
+          { label: "Average score", value: `${perf.overall_score}%`, hint: `${perf.tests_passed}/${perf.tests_total} tests passed` },
         ]}
         aside={<ProgressRing value={stats.completion_percent} label="Course complete" size={76} />}
       />
+
+      {coming.length > 0 && (
+        <section aria-label="Coming up" className="flex flex-wrap items-center gap-2 rounded-2xl bg-card p-3 shadow-card ring-1 ring-line">
+          <span className="px-2 text-xs font-semibold uppercase tracking-[0.12em] text-ink-3">Coming up</span>
+          {coming.map((c) => (
+            <Link key={c.key} href={c.href} className={`inline-flex min-w-0 items-center gap-2 rounded-xl px-3 py-1.5 text-sm ring-1 ring-inset transition hover:bg-page ${c.late ? "ring-danger/30" : "ring-line"}`}>
+              <span aria-hidden>{c.icon}</span>
+              <span className="truncate font-medium text-ink">{c.title}</span>
+              <span className={`shrink-0 text-xs ${c.late ? "font-medium text-danger" : "text-ink-3"}`}>{c.when}</span>
+            </Link>
+          ))}
+          <Link href="/app/planner" className="ml-auto px-2 text-sm font-medium text-primary-dark hover:underline">Planner →</Link>
+        </section>
+      )}
 
       <div className="grid gap-6 [&>*]:min-w-0 lg:grid-cols-[1.6fr_1fr] lg:items-start">
         <Panel title={t("Continue Learning")} subtitle={continue_learning.length ? `${plural(continue_learning.length, "lesson")} in progress` : undefined} flush>
           {resume ? (
             <ContinueLearning items={continue_learning} />
           ) : (
-            <EmptyState icon="▶️" title="Nothing in progress yet" hint="Start a lesson and it will show up here." action={<Link href="/subjects" className={heroPrimary}>Browse subjects</Link>} />
+            <EmptyState icon="▶️" title="Nothing in progress yet" hint="Start a lesson and it will show up here." action={<Link href="/app/subjects" className={heroPrimary}>Browse subjects</Link>} />
           )}
         </Panel>
 
         <Panel
-          title={t("Upcoming Quizzes")}
-          subtitle={upcoming_quizzes.length ? plural(upcoming_quizzes.length, "quiz", "quizzes") + " to take" : undefined}
-          action={upcoming_quizzes.length ? <Link href="/quizzes" className="text-sm font-medium text-primary-dark hover:underline">All →</Link> : undefined}
+          title={t("Upcoming Tests")}
+          subtitle={upcoming_quizzes.length ? plural(upcoming_quizzes.length, "test", "tests") + " to take" : undefined}
+          action={upcoming_quizzes.length ? <Link href="/app/tests" className="text-sm font-medium text-primary-dark hover:underline">All →</Link> : undefined}
           flush
         >
           {upcoming_quizzes.length ? (
@@ -81,7 +101,7 @@ export default async function StudentHome() {
                     <Icon d={QUIZ} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <Link href={`/quizzes/${q.slug ?? q.id}`} className={`${rowLinkClass} text-sm`}>{q.title}</Link>
+                    <Link href={`/app/tests/${q.slug ?? q.id}`} className={`${rowLinkClass} text-sm`}>{q.title}</Link>
                     <p className="text-xs text-ink-3">
                       {[q.subject, plural(q.questions_count, "question"), `${q.duration_min} min`].filter(Boolean).join(" · ")}
                     </p>
@@ -91,7 +111,7 @@ export default async function StudentHome() {
               ))}
             </ul>
           ) : (
-            <EmptyState icon="🎉" title="No pending quizzes" hint="You're all caught up. Nice work!" />
+            <EmptyState icon="🎉" title="No pending tests" hint="You're all caught up. Nice work!" />
           )}
         </Panel>
       </div>
@@ -105,7 +125,7 @@ export default async function StudentHome() {
             <h2 id="your-subjects" className="text-base font-semibold text-ink">{t("Your Subjects")}</h2>
             <p className="text-xs text-ink-3">{plural(stats.subjects_count, "subject")} · {stats.completion_percent}% of lessons complete</p>
           </div>
-          <Link href="/subjects" className="text-sm font-medium text-primary-dark hover:underline">
+          <Link href="/app/subjects" className="text-sm font-medium text-primary-dark hover:underline">
             {t("See all")} →
           </Link>
         </div>
@@ -113,4 +133,18 @@ export default async function StudentHome() {
       </section>
     </div>
   );
+}
+
+/** not in legacy (2026-11-29): the next assignments due, late first (module-level so render stays pure). */
+function comingUp(assignments: Awaited<ReturnType<typeof studentApi.assignments>>) {
+  const now = Date.now();
+  const fmt = (iso: string) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }).format(new Date(iso));
+  return assignments
+    .filter((a) => !a.submission && a.due_date)
+    .map((a) => {
+      const late = new Date(a.due_date!).getTime() < now;
+      return { key: `a${a.id}`, icon: "📝", title: a.title, href: `/app/assignments/${a.slug ?? a.id}`, at: a.due_date!, late, when: late ? `overdue · ${fmt(a.due_date!)}` : `due ${fmt(a.due_date!)}` };
+    })
+    .sort((x, y) => Number(y.late) - Number(x.late) || x.at.localeCompare(y.at))
+    .slice(0, 3);
 }

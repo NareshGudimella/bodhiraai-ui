@@ -11,7 +11,7 @@ import type { contentApi } from "@/lib/content-api";
 import { QuestionForm } from "./question-form";
 import { QuizForm } from "../../quiz-form";
 
-export const metadata: Metadata = { title: "Quiz" };
+export const metadata: Metadata = { title: "Test" };
 
 const TYPE = { mcq: "Multiple choice", tf: "True / false", short: "Short answer" } as const;
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -23,7 +23,7 @@ type QuizData = Awaited<ReturnType<typeof contentApi.quiz>>;
 async function findQuiz(ref: string): Promise<QuizData | null> {
   for (const candidate of [`quiz-${ref}`, ref]) {
     try {
-      return await api<QuizData>(`/content/quizzes/${seg(candidate)}`);
+      return await api<QuizData>(`/content/tests/${seg(candidate)}`);
     } catch (e) {
       if (!(e instanceof ApiError) || e.status !== 404) throw e;
     }
@@ -37,7 +37,7 @@ export default async function QuizEditPage({ params }: PageProps<"/quizzes/[subj
   if (!found) notFound();
   const { quiz, subjects, chapters } = found;
   const here = quizPath(quiz, subjects.find((x) => x.id === quiz.subject_id));
-  if (here !== `/quizzes/${subjectParam}/${ref}`) permanentRedirect(here);
+  if (here !== `/app/tests/${subjectParam}/${ref}`) permanentRedirect(here);
   const s = (n: number | null) => (n == null ? "" : String(n));
   const subject = subjects.find((x) => x.id === quiz.subject_id);
   const chapter = chapters.find((x) => x.id === quiz.chapter_id);
@@ -51,10 +51,10 @@ export default async function QuizEditPage({ params }: PageProps<"/quizzes/[subj
 
   return (
     <div className="space-y-6">
-      <Trail items={[{ href: "/quizzes", label: "Quizzes" }, ...(subject ? [{ href: `/quizzes?subject=${subject.url_slug ?? subject.id}`, label: subject.name }] : []), { label: quiz.title }]} />
+      <Trail items={[{ href: "/app/tests", label: "Tests" }, ...(subject ? [{ href: `/app/tests?subject=${subject.url_slug ?? subject.id}`, label: subject.name }] : []), { label: quiz.title }]} />
 
       <PageHero
-        eyebrow={subject ? `Quiz · ${subject.name}` : "Quiz"}
+        eyebrow={subject ? `Test · ${subject.name}` : "Test"}
         title={quiz.title}
         subtitle={quiz.description}
         icon={subject?.icon || "❓"}
@@ -139,9 +139,9 @@ export default async function QuizEditPage({ params }: PageProps<"/quizzes/[subj
           </Panel>
 
           <Panel
-            title="Quiz settings"
+            title="Test settings"
             action={
-              <ModalButton label="Edit" title="Quiz settings" description="Title, subject, chapter, timing and status." className={heroSecondary}>
+              <ModalButton label="Edit" title="Test settings" description="Title, subject, chapter, timing and status." className={heroSecondary}>
                 <QuizForm
                   quizId={quiz.id}
                   subjects={subjects}

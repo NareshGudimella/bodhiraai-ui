@@ -90,7 +90,7 @@ export default async function SuperHealthPage() {
         accent={ok ? "var(--success)" : "var(--warning)"}
         chips={[{ label: cap(h.overall), tone: ok ? "success" : h.overall === "down" ? "danger" : "warning" }]}
         details={details}
-        actions={<a href="/system/health" className={heroSecondary}>↻ Re-run checks</a>}
+        actions={<a href="/app/system/health" className={heroSecondary}>↻ Re-run checks</a>}
         stats={[
           { label: "Checks passing", value: `${healthy}/${h.checks.length}`, hint: healthy === h.checks.length ? "all services healthy" : `${h.checks.length - healthy} need attention` },
           { label: "Slowest check", value: slowest ? `${slowest.latency_ms} ms` : "—", hint: slowest ? slowest.name : "no timed checks" },
@@ -124,7 +124,7 @@ export default async function SuperHealthPage() {
         </Panel>
 
         <Panel title="Integrations" subtitle="Provider settings from the panel (secrets are never shown)" flush
-          action={<Link href="/system/integrations" className="text-xs font-medium text-brand hover:underline">Manage</Link>}>
+          action={<Link href="/app/system/integrations" className="text-xs font-medium text-brand hover:underline">Manage</Link>}>
           {ints.length ? (
             <ul className="divide-y divide-line">
               {ints.map((i) => {
@@ -141,7 +141,7 @@ export default async function SuperHealthPage() {
                 );
               })}
               <li className="px-5 py-3 text-[11px] text-ink-3">
-                Mail is set under <Link href="/system/email" className="font-medium text-brand hover:underline">Mail settings</Link>; its status is in Service checks.
+                Mail is set under <Link href="/app/system/email" className="font-medium text-brand hover:underline">Mail settings</Link>; its status is in Service checks.
               </li>
             </ul>
           ) : <EmptyState title="Not reported" hint="This API version doesn't send integration status." />}

@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { Field, FormMessage, inputClass } from "@/components/form";
 import { useCloseOnSuccess, useModalClose } from "@/components/kit-dialog";
 import { buttonClass, secondaryButtonClass } from "@/components/ui";
-import { enrolStudent, linkSubject } from "@/lib/admin-actions";
+import { enrolStudent, linkSubject, updateClass } from "@/lib/admin-actions";
 import { L } from "@/lib/input-limits";
 
 function Actions({ pending, label, busy }: { pending: boolean; label: string; busy: string }) {
@@ -64,6 +64,49 @@ export function LinkSubjectForm({
       </Field>
       {state?.ok === false && <FormMessage state={state} />}
       <Actions pending={pending} label="Link subject" busy="Linking…" />
+    </form>
+  );
+}
+
+/** not in legacy (2026-11-29): the class teacher and academic year (grade and section stay). */
+export function EditClassForm({ classId, teachers, teacherId, year }: { classId: number; teachers: { id: number; name: string }[]; teacherId: number | null; year: string | null }) {
+  const [state, action, pending] = useActionState(updateClass.bind(null, classId), undefined);
+  useCloseOnSuccess(state);
+  const e = state?.errors ?? {};
+  const v = state?.ok === false ? (state.values ?? {}) : {};
+  return (
+    <form action={action} className="space-y-4" key={JSON.stringify(v)}>
+      <Field label="Class teacher" error={e.class_teacher_id} hint="Looks after the class: attendance and parents' first contact.">
+        <Select name="class_teacher_id" defaultValue={v.class_teacher_id ?? (teacherId ? String(teacherId) : "")} className={inputClass}>
+          <option value="">— No class teacher —</option>
+          {teachers.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+        </Select>
+      </Field>
+      <Field label="Academic year" error={e.academic_year} hint="For example 2026-27.">
+        <input name="academic_year" maxLength={9} defaultValue={v.academic_year ?? year ?? ""} className={inputClass} />
+      </Field>
+      {state?.ok === false && <FormMessage state={state} />}
+      <Actions pending={pending} label="Save" busy="Saving…" />
+    </form>
+  );
+}
+
+/** not in legacy (2026-11-29): who teaches one linked subject (linking again updates the teacher). */
+export function SubjectTeacherForm({ classId, subjectId, teachers, teacherId }: { classId: number; subjectId: number; teachers: { id: number; name: string }[]; teacherId: number | null }) {
+  const [state, action, pending] = useActionState(linkSubject.bind(null, classId), undefined);
+  useCloseOnSuccess(state);
+  const e = state?.errors ?? {};
+  return (
+    <form action={action} className="space-y-4">
+      <input type="hidden" name="subject_id" value={subjectId} />
+      <Field label="Teacher" error={e.teacher_id}>
+        <Select name="teacher_id" defaultValue={teacherId ? String(teacherId) : ""} className={inputClass}>
+          <option value="">— No teacher —</option>
+          {teachers.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+        </Select>
+      </Field>
+      {state?.ok === false && <FormMessage state={state} />}
+      <Actions pending={pending} label="Save" busy="Saving…" />
     </form>
   );
 }

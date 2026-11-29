@@ -22,7 +22,7 @@ export type Notification = {
 
 export type NotificationPage = {
   items: Notification[];
-  meta: { current_page: number; last_page: number; total: number; unread_count: number };
+  meta: { current_page: number; last_page: number; total: number; unread_count: number; categories?: Record<string, { total: number; unread: number }> };
 };
 
 export const inboxApi = {
@@ -43,8 +43,10 @@ export const inboxApi = {
     ),
   conversation: (id: string) =>
     load<{ conversation: { id: number; public_id?: string; partner: Partner | null }; messages: ChatMessage[] }>(`/chat/${seg(id)}`),
-  notifications: async (page = 1): Promise<NotificationPage> => {
-    const { data, meta } = await apiEnvelope<Notification[]>(`/me/notifications?page=${page}`);
+  /** not in legacy (2026-11-29): `unread`, `category` and the per-kind counts (`with=categories`). */
+  notifications: async (page = 1, opts: { unread?: boolean; category?: string; counts?: boolean } = {}): Promise<NotificationPage> => {
+    const q = new URLSearchParams({ page: String(page), ...(opts.unread && { filter: 'unread' }), ...(opts.category && { category: opts.category }), ...(opts.counts && { with: 'categories' }) });
+    const { data, meta } = await apiEnvelope<Notification[]>(`/me/notifications?${q}`);
     return { items: data, meta: meta as NotificationPage['meta'] };
   },
 };

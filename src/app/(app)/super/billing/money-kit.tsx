@@ -1,8 +1,8 @@
 import Form from "next/form";
+import { SearchField } from "@/components/list-tools";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Segmented } from "@/components/kit";
-import { L } from "@/lib/input-limits";
 import { mjY } from "@/lib/money";
 import { daysUntil } from "../institutions/institution-parts";
 
@@ -66,13 +66,9 @@ export function StatusToolbar({ base, statuses, status, q, counts, all, placehol
   return (
     <div className="space-y-3 rounded-2xl bg-card p-3 shadow-card ring-1 ring-line">
       <div className="flex flex-wrap items-center gap-2">
-        {placeholder ? <Form action={base} role="search" className="relative min-w-52 flex-1">
+        {placeholder ? <Form action={base} role="search" className="flex min-w-52 flex-1">
           {status && <input type="hidden" name="status" value={status} />}
-          <Icon d={SEARCH} className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" />
-          <input
-            type="search" name="q" defaultValue={q} maxLength={L.search} placeholder={placeholder} aria-label="Search"
-            className="w-full rounded-lg border border-line bg-card py-2 pl-9 pr-3 text-sm text-ink outline-none transition placeholder:text-ink-3 focus:border-primary-dark focus:bg-card focus:ring-2 focus:ring-primary/40"
-          />
+          <SearchField value={q} placeholder={placeholder} label="Search" clearHref={href(status).replace(/([?&])q=[^&]*&?/, "$1").replace(/[?&]$/, "")} />
         </Form> : null}
         <div className="max-w-full overflow-x-auto">
           <Segmented label="Status" items={[["", "All"] as [string, string], ...statuses].map(([v, label]) => ({

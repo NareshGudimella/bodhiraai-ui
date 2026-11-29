@@ -53,6 +53,6 @@ export async function requireRole(...roles: Role[]): Promise<User> {
 export async function requireStudent(): Promise<User> {
   const user = await requireRole('student');
   const { has_access } = await api<{ has_access: boolean }>('/student/access');
-  if (!has_access) redirect('/paywall');
+  if (!has_access) redirect('/app/paywall');
   return user;
 }

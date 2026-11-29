@@ -17,6 +17,12 @@ const eslintConfig = defineConfig([
       "@next/next/next-script-for-ga": "off",
     },
   },
+  {
+    // Browser globals that read like local variables: a missing `const self` type-checks
+    // (lib.dom) and only fails at runtime (2026-11-29: the admin teacher page crashed on it).
+    files: ["src/**"],
+    rules: { "no-restricted-globals": ["error", "self", "name", "status", "event", "length", "top", "parent"] },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

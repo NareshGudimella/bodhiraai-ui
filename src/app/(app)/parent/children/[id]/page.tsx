@@ -10,7 +10,7 @@ const STATUS: Record<string, string> = { completed: "Completed", in_progress: "I
 export default async function ChildPage({ params }: PageProps<"/parent/children/[id]">) {
   const { id } = await params;
   const { student, stats, recent_lessons, recent_quizzes } = await parentApi.child(id);
-  canonical(id, student.public_id, "/children");
+  canonical(id, student.public_id, "/app/children");
   return (
     <div className="space-y-6">
       <ChildHeader
@@ -25,7 +25,7 @@ export default async function ChildPage({ params }: PageProps<"/parent/children/
         }
         stats={[
           { label: "Attendance", value: `${stats.attendance_percent}%`, hint: stats.attendance_total ? `${stats.attendance_present}/${stats.attendance_total} days present` : "No days recorded yet" },
-          { label: "Quiz average", value: `${stats.avg_quiz_percent}%`, hint: stats.quizzes_attempted ? plural(stats.quizzes_attempted, "quiz", "quizzes") : "No quizzes yet" },
+          { label: "Test average", value: `${stats.avg_quiz_percent}%`, hint: stats.quizzes_attempted ? plural(stats.quizzes_attempted, "test", "tests") : "No tests yet" },
           { label: "Lessons", value: `${stats.lessons_completed}/${stats.lessons_started}`, hint: "completed / started" },
           { label: "Pending work", value: stats.pending_assignments, hint: stats.pending_assignments ? plural(stats.pending_assignments, "assignment") + " to submit" : "All caught up" },
         ]}
@@ -57,11 +57,11 @@ export default async function ChildPage({ params }: PageProps<"/parent/children/
             <EmptyState icon="📖" title="No lessons opened yet" hint="Lessons your child starts will show here." />
           )}
         </Panel>
-        <Panel title="Recent quizzes" subtitle="Latest scores, newest first." flush>
+        <Panel title="Recent tests" subtitle="Latest scores, newest first." flush>
           {recent_quizzes.length ? (
             <>
               <div className="border-b border-line px-5 pt-4 pb-2">
-                <PercentBars label="Recent quiz scores, oldest to newest" bars={recent_quizzes.toReversed().map((q, i) => ({ key: String(i), label: q.subject ?? `Quiz ${i + 1}`, value: q.percent }))} />
+                <PercentBars label="Recent test scores, oldest to newest" bars={recent_quizzes.toReversed().map((q, i) => ({ key: String(i), label: q.subject ?? `Test ${i + 1}`, value: q.percent }))} />
               </div>
               <ul className="divide-y divide-line">
                 {recent_quizzes.map((q, i) => (
@@ -76,7 +76,7 @@ export default async function ChildPage({ params }: PageProps<"/parent/children/
               </ul>
             </>
           ) : (
-            <EmptyState icon="📝" title="No quizzes taken yet" hint="Scores appear here after your child submits a quiz." />
+            <EmptyState icon="📝" title="No tests taken yet" hint="Scores appear here after your child submits a test." />
           )}
         </Panel>
       </div>

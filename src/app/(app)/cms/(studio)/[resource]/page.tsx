@@ -31,7 +31,7 @@ export default async function ResourceIndexPage({ params, searchParams }: PagePr
   const shown = rows.filter((r) => !filter || (filter === "visible") === Boolean(r.is_active));
   const one = labels[0].toLowerCase();
   const many = labels[1].toLowerCase();
-  const newButton = <Link href={`/website/${resource}/new`} className={heroPrimary}>+ New {one}</Link>;
+  const newButton = <Link href={`/app/website/${resource}/new`} className={heroPrimary}>+ New {one}</Link>;
   const cell = (f: ResourceField, row: Row) => (f.type === "boolean" ? (row[f.name] ? "Yes" : "No") : text(row[f.name]));
 
   return (
@@ -54,7 +54,7 @@ export default async function ResourceIndexPage({ params, searchParams }: PagePr
           <Segmented
             label="Visibility"
             items={[["", "All", rows.length], ["visible", "Visible", visible], ["hidden", "Hidden", rows.length - visible]].map(([v, label, n]) => ({
-              key: String(v || "all"), href: v ? `/website/${resource}?show=${v}` : `/website/${resource}`, on: filter === v, label, count: Number(n),
+              key: String(v || "all"), href: v ? `/app/website/${resource}?show=${v}` : `/app/website/${resource}`, on: filter === v, label, count: Number(n),
             }))}
           />
         )}
@@ -70,7 +70,7 @@ export default async function ResourceIndexPage({ params, searchParams }: PagePr
                     <img src={mediaUrl(img) ?? img} alt="" className="size-11 shrink-0 rounded-lg object-cover ring-1 ring-line" />
                   ) : <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-lg bg-page text-ink-3 ring-1 ring-line">🖼️</span>)}
                   <span className="min-w-0 flex-1">
-                    <Link href={`/website/${resource}/${rowRef(row) ?? row.id}`} className={`${rowLinkClass} line-clamp-1`}>{title ? text(row[title.name]) : `#${row.id}`}</Link>
+                    <Link href={`/app/website/${resource}/${rowRef(row) ?? row.id}`} className={`${rowLinkClass} line-clamp-1`}>{title ? text(row[title.name]) : `#${row.id}`}</Link>
                     {rest.length > 0 && (
                       <span className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-ink-3">
                         {rest.map((f) => (

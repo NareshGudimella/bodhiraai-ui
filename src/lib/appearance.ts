@@ -3,15 +3,19 @@ import type { CSSProperties } from "react";
 /** Settings → Appearance, stored in the browser under legacy's keys so a choice made there carries over. */
 export const THEME_KEY = "bodhira-theme";
 export const CARDS_KEY = "bodhira-cards";
+/** not in legacy (2026-11-29): the desktop sidebar collapsed to an icon rail. */
+export const SIDEBAR_KEY = "bodhira-sidebar";
 
-export type Theme = "classic" | "dark" | "light";
+/** `light` is Modern, the default (stored as legacy's "light" so a choice carries over). */
+export type Theme = "light" | "classic" | "dark";
 export type CardStyle = "plain" | "colorful";
 
 /**
- * Runs in <head> before paint (legacy layouts' inline script): saved dark/light
- * theme, and colorful cards unless the user picked plain.
+ * Runs in <head> before paint: the saved theme (Modern when none or "light"; Classic and Dark
+ * set `data-theme`), Colorful cards only when chosen (Plain is the default since 2026-11-29),
+ * and the collapsed sidebar, so nothing jumps after load.
  */
-export const APPEARANCE_SCRIPT = `try{var t=localStorage.getItem('${THEME_KEY}');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);if(localStorage.getItem('${CARDS_KEY}')!=='plain')document.documentElement.setAttribute('data-cards','colorful');}catch(e){}`;
+export const APPEARANCE_SCRIPT = `try{var d=document.documentElement,t=localStorage.getItem('${THEME_KEY}');if(t==='dark'||t==='classic')d.setAttribute('data-theme',t);if(localStorage.getItem('${CARDS_KEY}')==='colorful')d.setAttribute('data-cards','colorful');if(localStorage.getItem('${SIDEBAR_KEY}')==='collapsed')d.setAttribute('data-sidebar','collapsed');}catch(e){}`;
 
 // Legacy's per-card palette: [soft, mid, light].
 const PALETTE = [

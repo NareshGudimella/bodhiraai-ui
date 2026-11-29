@@ -8,40 +8,59 @@ import { adminCheckout, type CheckoutPayload } from "@/lib/billing-actions";
 
 const ucfirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+export type PlanOption = { key: string; name: string; tagline: string | null; features: string[]; rupees: number; featured?: boolean };
+
 /**
  * The plan options (legacy `billing.school`); a paid plan opens the gateway
  * checkout (legacy `billing.checkout`) in place.
+ * Difference from legacy (2026-11-29): the price shown is the one checkout charges.
+ * Legacy printed the rupee price divided by 100 (₹250 for Pro, charged ₹24,999).
+ * Each card also lists the plan's features, and moving down a plan asks first.
  */
-export function PlanPicker({ pricing, current }: { pricing: Record<string, number>; current: string }) {
+export function PlanPicker({ plans, current }: { plans: PlanOption[]; current: string }) {
   const [state, action, pending] = useActionState(adminCheckout, undefined);
   if (state?.payload) return <Checkout payload={state.payload} />;
   const error = state?.errors ? Object.values(state.errors)[0]?.[0] : undefined;
+  const now = plans.find((p) => p.key === current)?.rupees ?? 0;
   return (
     <>
       {error ? <p role="alert" className="mb-3 rounded-lg bg-danger-light px-3 py-2 text-sm text-danger">{error}</p> : <div className="mb-3 empty:hidden"><FormMessage state={state} /></div>}
-      <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0 lg:grid-cols-4">
-        {Object.entries(pricing).map(([key, rupees]) => {
-          const active = key === current;
+      <div className="grid gap-4 [&>*]:min-w-0 sm:grid-cols-2 xl:grid-cols-4">
+        {plans.map((p) => {
+          const active = p.key === current;
+          const up = p.rupees > now;
           return (
-            <div key={key} className={`relative flex flex-col rounded-xl p-4 ring-1 transition ${active ? "bg-primary-light/60 ring-2 ring-primary-dark" : "bg-card ring-line hover:ring-ink-3/50"}`}>
+            <div key={p.key} className={`relative flex flex-col rounded-2xl p-5 ring-1 transition ${active ? "bg-primary-light/50 ring-2 ring-primary-dark" : "bg-card ring-line hover:ring-ink-3/50"}`}>
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-3">{ucfirst(key)}</p>
-                {active && <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-semibold text-on-brand">Current</span>}
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-3">{p.name}</p>
+                {active ? <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-semibold text-on-brand">Current</span>
+                  : p.featured && <span className="rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-semibold text-success ring-1 ring-inset ring-success/25">Popular</span>}
               </div>
-              {/* Legacy prints the rupee price divided by 100 here (₹100 for Starter); kept for parity. */}
-              <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-ink">{rupees === 0 ? "Free" : `₹${Math.round(rupees / 100).toLocaleString("en-US")}`}</p>
-              <p className="text-xs text-ink-3">{rupees > 0 ? "per month" : "\u00a0"}</p>
+              <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-ink">{p.rupees === 0 ? "Free" : `₹${p.rupees.toLocaleString("en-IN")}`}</p>
+              <p className="text-xs text-ink-3">{p.rupees > 0 ? "per month" : "\u00a0"}</p>
+              {p.tagline && <p className="mt-2 text-[13px] text-ink-2">{p.tagline}</p>}
+              {p.features.length > 0 && (
+                <ul className="mt-3 space-y-1.5 text-[13px] text-ink-2">
+                  {p.features.map((f) => (
+                    <li key={f} className="flex items-start gap-2">
+                      <svg aria-hidden viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 size-3.5 shrink-0 text-success"><path d="m4.5 10.5 3.5 3.5 7.5-8" /></svg>
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div aria-hidden className="min-h-4 flex-1" />
               {active ? (
-                <p className="mt-4 rounded-lg bg-card py-2 text-center text-xs font-medium text-ink-3 ring-1 ring-inset ring-line">Current Plan</p>
+                <p className="mt-4 rounded-lg bg-card py-2 text-center text-xs font-medium text-ink-3 ring-1 ring-inset ring-line">Your current plan</p>
               ) : (
-                <form action={action} className="mt-4">
-                  <input type="hidden" name="plan" value={key} />
+                <form action={action} className="mt-4" onSubmit={(e) => { if (!up && !confirm(`Move to ${p.name}? Features and limits above it stop when you switch.`)) e.preventDefault(); }}>
+                  <input type="hidden" name="plan" value={p.key} />
                   <button
                     type="submit"
                     disabled={pending}
-                    className={`w-full rounded-lg py-2 text-xs font-semibold transition disabled:opacity-60 ${rupees === 0 ? "bg-card text-ink ring-1 ring-inset ring-line hover:bg-primary-light" : "bg-brand text-on-brand hover:bg-brand-mid"}`}
+                    className={`w-full rounded-lg py-2 text-xs font-semibold transition disabled:opacity-60 ${up ? "bg-brand text-on-brand hover:bg-brand-mid" : "bg-card text-ink ring-1 ring-inset ring-line hover:bg-primary-light"}`}
                   >
-                    {rupees === 0 ? "Switch to Free" : "Upgrade →"}
+                    {up ? `Upgrade to ${p.name} →` : p.rupees === 0 ? "Switch to Free" : `Switch to ${p.name}`}
                   </button>
                 </form>
               )}
@@ -65,8 +84,8 @@ function Checkout({ payload: p }: { payload: CheckoutPayload }) {
       order_id: p.order_id,
       name: "Bodhira.ai",
       description: "Subscription payment",
-      handler: () => router.push(`/billing/success?payment_id=${p.payment_id}`),
-      modal: { ondismiss: () => router.push("/billing/cancel") },
+      handler: () => router.push(`/app/billing/success?payment_id=${p.payment_id}`),
+      modal: { ondismiss: () => router.push("/app/billing/cancel") },
     }).open();
   };
   const label = "text-[11px] font-medium uppercase tracking-wide text-ink-3";
@@ -93,7 +112,7 @@ function Checkout({ payload: p }: { payload: CheckoutPayload }) {
         </>
       ) : null}
       {/* A full load resets the picker (legacy: a link back to the billing page). */}
-      <a href="/billing" className="mt-3 block text-center text-sm text-ink-3 hover:text-ink-2">← Cancel</a>
+      <a href="/app/billing" className="mt-3 block text-center text-sm text-ink-3 hover:text-ink-2">← Cancel</a>
     </div>
   );
 }

@@ -16,7 +16,7 @@ import { STAFF_ALL } from "@/lib/roles";
 export const metadata: Metadata = { title: "Institutions" };
 
 const STATUSES = ["active", "inactive", "suspended"] as const;
-const BASE = "/institutions";
+const BASE = "/app/institutions";
 
 export default async function SuperSchoolsPage({ searchParams }: PageProps<"/super/institutions">) {
   await requireRole(...STAFF_ALL);
@@ -54,7 +54,7 @@ export default async function SuperSchoolsPage({ searchParams }: PageProps<"/sup
         eyebrow="Platform"
         title="Institutions"
         subtitle={money ? "Every school and coaching centre on Bodhira, with its plan, seats and status." : "Every school and coaching centre on Bodhira, with its users, classes and status."}
-        actions={<Link href="/institutions/new" className={heroPrimary}>+ Add institution</Link>}
+        actions={<Link href="/app/institutions/new" className={heroPrimary}>+ Add institution</Link>}
         stats={[
           { label: "Institutions", value: all.toLocaleString("en-IN"), hint: q || plan ? "matching the search" : "on the platform" },
           { label: "Active", value: active.toLocaleString("en-IN"), hint: all ? `${Math.round((active / all) * 100)}% of all` : "none yet" },
@@ -201,11 +201,11 @@ export default async function SuperSchoolsPage({ searchParams }: PageProps<"/sup
         ) : filtered ? (
           <EmptyState icon="🔍" title="No institutions match these filters" hint="Try another status, plan or search." action={<Link href={BASE} className="text-sm font-medium text-brand hover:underline">Show all institutions</Link>} />
         ) : (
-          <EmptyState icon="🏫" title="No institutions yet" hint="Add the first school to start onboarding teachers and students." action={<Link href="/institutions/new" className={heroPrimary}>+ Add institution</Link>} />
+          <EmptyState icon="🏫" title="No institutions yet" hint="Add the first school to start onboarding teachers and students." action={<Link href="/app/institutions/new" className={heroPrimary}>+ Add institution</Link>} />
         )}
       </Panel>
       )}
-      {meta.last_page > 1 && <Pagination base={BASE} params={params} page={meta.current_page} lastPage={meta.last_page} total={meta.total} />}
+      {meta.last_page > 1 && <Pagination base={BASE} params={params} page={meta.current_page} lastPage={meta.last_page} perPage={meta.per_page} total={meta.total} />}
     </div>
   );
 }

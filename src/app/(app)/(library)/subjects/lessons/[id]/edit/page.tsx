@@ -17,13 +17,13 @@ export const metadata: Metadata = { title: "Lesson" };
 const ICON = { video: "🎬", pdf: "📄", text: "📝" } as const;
 const TYPE = { video: "Video", pdf: "PDF", text: "Text" } as const;
 const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString("en-IN")} ${n === 1 ? one : many}`;
-const lessonHref = (l: { url_slug?: string; id: number }) => `/lessons/${l.url_slug ?? l.id}`;
+const lessonHref = (l: { url_slug?: string; id: number }) => `/app/lessons/${l.url_slug ?? l.id}`;
 
 /** One lesson: read-only first with Edit (the form), its media, learners and the chapter's other lessons (layout not in legacy). */
 export default async function EditLessonPage({ params }: PageProps<"/subjects/lessons/[id]/edit">) {
   const { id } = await params;
   const { lesson } = await contentApi.lesson(id);
-  canonical(id, lesson.url_slug, "/lessons");
+  canonical(id, lesson.url_slug, "/app/lessons");
   const chapterRef = lesson.chapter.url_slug ?? lesson.chapter_id;
   const subject = lesson.chapter.subject;
   // The chapter gives the lesson's neighbours and its learner figures (not in legacy).
@@ -52,9 +52,9 @@ export default async function EditLessonPage({ params }: PageProps<"/subjects/le
     <div className="space-y-6">
       <Trail
         items={[
-          { href: "/subjects", label: "Subjects" },
-          { href: `/subjects/${subject.url_slug ?? subject.id}`, label: subject.name },
-          { href: `/chapters/${chapterRef}`, label: lesson.chapter.title },
+          { href: "/app/subjects", label: "Subjects" },
+          { href: `/app/subjects/${subject.url_slug ?? subject.id}`, label: subject.name },
+          { href: `/app/chapters/${chapterRef}`, label: lesson.chapter.title },
           { label: lesson.title },
         ]}
       />
@@ -139,7 +139,7 @@ export default async function EditLessonPage({ params }: PageProps<"/subjects/le
             </div>
           </Panel>
 
-          <Panel flush title="In this chapter" subtitle={plural(siblings.length, "lesson")} action={<Link href={`/chapters/${chapterRef}`} className="text-xs font-medium text-brand hover:underline">Open chapter</Link>}>
+          <Panel flush title="In this chapter" subtitle={plural(siblings.length, "lesson")} action={<Link href={`/app/chapters/${chapterRef}`} className="text-xs font-medium text-brand hover:underline">Open chapter</Link>}>
             <ol className="max-h-96 divide-y divide-line overflow-y-auto">
               {siblings.map((l) => {
                 const me = l.id === lesson.id;

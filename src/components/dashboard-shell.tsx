@@ -1,5 +1,4 @@
 import { Suspense, type ReactNode } from "react";
-import { logout } from "@/lib/auth-actions";
 import { returnToAccount } from "@/lib/impersonation-actions";
 import { getImpersonator } from "@/lib/session";
 import Link from "next/link";
@@ -10,6 +9,7 @@ import type { Role } from "@/lib/roles";
 import { Flash } from "./flash";
 import { Breadcrumbs, NavLinks, NavList, type NavItem } from "./nav-links";
 import { NavDrawer, NavProvider, NavToggle } from "./shell-nav";
+import { CommandMenu, ProfileMenu, SidebarCollapse } from "./app-shell";
 
 export type { NavItem };
 
@@ -59,11 +59,12 @@ export function DashboardShell({
 
 function Brand({ title }: { title: string }) {
   return (
-    <div className="flex items-center gap-3 px-5 py-5">
-      <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-base font-bold text-[#2a0e13]">B</span>
-      <span className="min-w-0 leading-tight">
-        <span className="block text-base font-semibold tracking-tight text-sidebar-strong">Bodhira</span>
-        <span className="block truncate text-xs text-primary">{title}</span>
+    <div className="brand flex items-center gap-3 px-5 pb-4 pt-5">
+      <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-base font-bold text-[#2a0e13] shadow-xs">B</span>
+      <span className="brand-text min-w-0 leading-tight">
+        <span className="block text-[15px] font-semibold tracking-tight text-sidebar-strong">Bodhira</span>
+        {/* The role badge (not in legacy, 2026-11-29). */}
+        {title && <span className="mt-1 inline-block max-w-full truncate rounded-full bg-primary/15 px-2 py-px text-[10.5px] font-semibold uppercase tracking-wide text-primary-dark">{title}</span>}
       </span>
     </div>
   );
@@ -76,6 +77,7 @@ async function Sidebar({ title, nav }: { title: ByUser<string>; nav: ByUser<NavI
     <>
       <Brand title={await resolve(title, user)} />
       <TranslatedNav items={await resolve(nav, user)} />
+      <SidebarCollapse />
     </>
   );
 }
@@ -103,32 +105,23 @@ async function Gate({ title: titleOf, nav: navOf, authorize, children }: { title
           </form>
         </div>
       )}
-      <header className={`sticky ${imp ? "top-9" : "top-0"} z-20 flex h-14 items-center justify-between gap-3 border-b border-line bg-card/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-card/80 sm:px-6`}>
+      <header className={`sticky ${imp ? "top-9" : "top-0"} z-20 flex h-14 items-center justify-between gap-3 border-b border-line bg-card/90 px-4 backdrop-blur supports-[backdrop-filter]:bg-card/75 sm:px-6`}>
         <div className="flex min-w-0 items-center gap-3">
           <NavToggle />
           <Breadcrumbs section={title} items={nav.map((i) => ({ ...i, label: t(i.label) }))} />
         </div>
         <div className="flex shrink-0 items-center gap-2">
+          {/* not in legacy (2026-11-29): ⌘K page search and a profile menu (account, appearance, sign-out). */}
+          <CommandMenu items={nav.map((i) => ({ ...i, label: t(i.label) }))} />
           <Bell user={user} />
-          <div className="flex items-center gap-2.5 sm:border-l sm:border-line sm:pl-3">
-            <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-semibold text-on-brand">
-              {user.name.trim().charAt(0).toUpperCase()}
-            </span>
-            <div className="hidden min-w-0 max-w-48 leading-tight sm:block">
-              <p className="truncate text-sm font-medium text-ink">{user.name}</p>
-              <p className="truncate text-xs text-ink-3">
-                {user.role_label}
-                {user.school ? ` · ${user.school.name}` : ""}
-                {user.branch ? ` · ${user.branch.name}` : ""}
-              </p>
-            </div>
-          </div>
-          <form action={logout}>
-            {/* Legacy layouts' "Logout" (the student layout wraps it in __()). */}
-            <button className="rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-ink-2 transition hover:bg-primary-light">
-              {t("Logout")}
-            </button>
-          </form>
+          <span aria-hidden className="mx-1 hidden h-6 w-px bg-line sm:block" />
+          <ProfileMenu
+            name={user.name}
+            role={user.role_label ?? user.role}
+            detail={[user.school?.name, user.branch?.name].filter(Boolean).join(" · ") || undefined}
+            impersonating={!!imp}
+            logoutLabel={t("Logout")}
+          />
         </div>
       </header>
       <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
@@ -163,9 +156,9 @@ async function Bell({ user }: { user: User }) {
   const unread = meta.unread_count;
   return (
     <Link
-      href="/notifications"
+      href="/app/notifications"
       aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
-      className="relative rounded-lg border border-line px-2.5 py-1.5 text-sm transition hover:bg-primary-light"
+      className="relative grid size-9 place-items-center rounded-lg text-sm transition hover:bg-primary-light"
     >
       <span aria-hidden>🔔</span>
       {unread > 0 && (

@@ -24,7 +24,7 @@ export default async function DemosPage({ searchParams }: PageProps<"/cms/demos"
         eyebrow="Leads"
         title="Demo Requests"
         subtitle="From the “Book a Demo” form"
-        actions={<a href={`/website/demos/export?type=${type}`} className={heroSecondary}>⬇ Export CSV</a>}
+        actions={<a href={`/app/website/demos/export?type=${type}`} className={heroSecondary}>⬇ Export CSV</a>}
         stats={[
           { label: "School requests", value: counts.school.toLocaleString("en-IN") },
           { label: "Student requests", value: counts.student.toLocaleString("en-IN") },
@@ -39,9 +39,9 @@ export default async function DemosPage({ searchParams }: PageProps<"/cms/demos"
           <div className="flex flex-wrap gap-2">
             <Segmented
               label="Requester type"
-              items={(["school", "student"] as const).map((t) => ({ key: t, href: `/website/demos?type=${t}`, on: type === t, label: t === "school" ? "Schools" : "Students", count: counts[t] }))}
+              items={(["school", "student"] as const).map((t) => ({ key: t, href: `/app/website/demos?type=${t}`, on: type === t, label: t === "school" ? "Schools" : "Students", count: counts[t] }))}
             />
-            <StatusTabs base="/website/demos" statuses={STATUSES} active={status} extra={`type=${type}`} counts={{ ...byStatus, "": counts[type as "school" | "student"] }} />
+            <StatusTabs base="/app/website/demos" statuses={STATUSES} active={status} extra={`type=${type}`} counts={{ ...byStatus, "": counts[type as "school" | "student"] }} />
           </div>
         }
         flush
@@ -65,7 +65,7 @@ export default async function DemosPage({ searchParams }: PageProps<"/cms/demos"
           </ul>
         ) : <EmptyState icon="📅" title={`No ${type} demo requests${status ? ` marked ${status}` : ""}`} hint={status ? "Try another tab." : "Requests from the Book a Demo form show up here."} />}
       </Panel>
-      <Pagination base="/website/demos" params={params} page={meta.current_page} lastPage={meta.last_page} total={meta.total} />
+      <Pagination base="/app/website/demos" params={params} page={meta.current_page} lastPage={meta.last_page} perPage={meta.per_page} total={meta.total} />
     </div>
   );
 }

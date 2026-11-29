@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ProgressRing } from "@/components/charts/ProgressRing";
 import { CHART_COLORS } from "@/components/charts/scale";
-import { Chips, EmptyState, PageHero, Panel, heroPrimary, heroSecondary } from "@/components/kit";
+import { Chips, EmptyState, PageHero, Panel, StatusPill, heroPrimary, heroSecondary } from "@/components/kit";
 import { startChat } from "@/lib/inbox-actions";
 import { parentApi } from "@/lib/parent-api";
 import { ChildAvatar } from "./child-avatar";
@@ -19,6 +19,20 @@ const avg = (xs: number[]) => (xs.length ? Math.round(xs.reduce((a, b) => a + b,
 
 export default async function ParentHome() {
   const { parent, children, alerts } = await parentApi.home();
+  // not in legacy (2026-11-29): work due and recent tests across every child (one call each per child).
+  const perChild = await Promise.all(
+    children.map(async (c) => {
+      const id = String(c.public_id ?? c.id);
+      const [a, d] = await Promise.all([parentApi.assignments(id).catch(() => null), parentApi.child(id).catch(() => null)]);
+      return { c, id, assignments: a?.assignments ?? [], tests: d?.recent_quizzes ?? [] };
+    }),
+  );
+  const due = perChild
+    .flatMap(({ c, id, assignments }) => assignments.filter((x) => x.status === "pending" || x.status === "missed").map((x) => ({ ...x, child: c.name, childId: id })))
+    .sort((x, y) => (x.due_date ?? "9999").localeCompare(y.due_date ?? "9999"))
+    .slice(0, 6);
+  // Each child's list is already newest first; `submitted_at` arrives formatted ("5 months ago").
+  const tests = perChild.flatMap(({ c, id, tests }) => tests.map((t) => ({ ...t, child: c.name, childId: id }))).slice(0, 6);
   // `child_id` is not in legacy; fall back to the child's name for older APIs.
   const childIdFor = (a: (typeof alerts)[number]) => {
     const kid = a.child_id === undefined ? children.find((c) => c.name === a.child) : undefined;
@@ -31,11 +45,11 @@ export default async function ParentHome() {
         eyebrow="Parent dashboard"
         title={`Hello, ${parent.name.split(" ")[0]}`}
         subtitle="How your children are doing."
-        actions={<Link href="/messages" className={heroSecondary}>💬 Messages</Link>}
+        actions={<Link href="/app/messages" className={heroSecondary}>💬 Messages</Link>}
         stats={[
           { label: "Children", value: children.length, hint: children.length ? "linked to your account" : "none linked yet" },
           { label: "Attendance", value: children.length ? `${avg(children.map((c) => c.stats.attendance_percent))}%` : "—", hint: children.length > 1 ? "average across children" : undefined },
-          { label: "Quiz average", value: children.length ? `${avg(children.map((c) => c.stats.avg_quiz_percent))}%` : "—", hint: children.length > 1 ? "average across children" : undefined },
+          { label: "Test average", value: children.length ? `${avg(children.map((c) => c.stats.avg_quiz_percent))}%` : "—", hint: children.length > 1 ? "average across children" : undefined },
           { label: "Pending work", value: pending, hint: pending ? plural(pending, "assignment") + " to submit" : "All caught up" },
         ]}
       />
@@ -51,7 +65,7 @@ export default async function ParentHome() {
                   <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg bg-danger-light ring-1 ring-inset ring-danger/20">{ALERT_ICON[a.type] ?? "⚠️"}</span>
                   <span className="min-w-0 flex-1 basis-48 text-ink-2"><strong className="font-semibold text-ink">{a.child}:</strong> {a.message}</span>
                   {id !== undefined && (
-                    <Link href={`/children/${id}${link?.path ?? ""}`} className={`${heroSecondary} shrink-0 py-1.5 text-xs`}>
+                    <Link href={`/app/children/${id}${link?.path ?? ""}`} className={`${heroSecondary} shrink-0 py-1.5 text-xs`}>
                       {link?.label ?? "View"} →
                     </Link>
                   )}
@@ -67,7 +81,7 @@ export default async function ParentHome() {
         {children.length ? (
           <ul className="grid gap-4 [&>*]:min-w-0 md:grid-cols-2">
             {children.map((c, i) => {
-              const href = `/children/${c.public_id ?? c.id}`;
+              const href = `/app/children/${c.public_id ?? c.id}`;
               const tint = CHART_COLORS[i % 4];
               const s = c.stats;
               return (
@@ -91,7 +105,7 @@ export default async function ParentHome() {
                     </div>
                     <div className="mt-5 grid grid-cols-2 items-center gap-4 sm:grid-cols-[auto_auto_minmax(0,1fr)]">
                       <ProgressRing value={s.attendance_total ? s.attendance_percent : null} label="Attendance" size={80} color="var(--success)" />
-                      <ProgressRing value={s.quizzes_attempted ? s.avg_quiz_percent : null} label="Quiz avg" size={80} color={tint} />
+                      <ProgressRing value={s.quizzes_attempted ? s.avg_quiz_percent : null} label="Test avg" size={80} color={tint} />
                       <dl className="col-span-2 grid grid-cols-2 gap-2 sm:col-span-1">
                         <div className="rounded-xl bg-card/80 px-3 py-2 ring-1 ring-line">
                           <dt className="text-[11px] font-medium text-ink-3">Lessons completed</dt>
@@ -121,6 +135,43 @@ export default async function ParentHome() {
           </Panel>
         )}
       </section>
+
+      {children.length > 0 && (
+        <div className="grid gap-6 [&>*]:min-w-0 xl:grid-cols-2">
+          <Panel title="Coming up" subtitle="Assignments still to hand in" flush>
+            {due.length ? (
+              <ul className="divide-y divide-line">
+                {due.map((a) => (
+                  <li key={`${a.childId}-${a.id}`} className="relative flex items-center gap-3 px-5 py-3 transition hover:bg-page">
+                    <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg bg-page ring-1 ring-line">📝</span>
+                    <div className="min-w-0 flex-1">
+                      <Link href={`/app/children/${a.childId}/assignments`} className="block truncate text-sm font-medium text-ink after:absolute after:inset-0 hover:underline">{a.title}</Link>
+                      <p className="truncate text-xs text-ink-3">{[children.length > 1 && a.child, a.subject].filter(Boolean).join(" · ")}</p>
+                    </div>
+                    <StatusPill tone={a.status === "missed" ? "danger" : "warning"}>{a.status === "missed" ? "Missed" : a.due_date ? `Due ${new Date(a.due_date).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" })}` : "To hand in"}</StatusPill>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="px-5 py-6 text-center text-sm text-ink-3">Nothing to hand in. 🎉</p>}
+          </Panel>
+          <Panel title="Latest test results" subtitle="Most recent first" flush>
+            {tests.length ? (
+              <ul className="divide-y divide-line">
+                {tests.map((t, i) => (
+                  <li key={i} className="flex items-center gap-3 px-5 py-3">
+                    <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg bg-page ring-1 ring-line">❓</span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-ink">{t.title ?? "Test"}</p>
+                      <p className="truncate text-xs text-ink-3">{[children.length > 1 && t.child, t.subject, t.submitted_at].filter(Boolean).join(" · ")}</p>
+                    </div>
+                    <StatusPill tone={t.percent >= 75 ? "success" : t.percent >= 50 ? "warning" : "danger"}>{t.percent}%</StatusPill>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="px-5 py-6 text-center text-sm text-ink-3">No tests taken yet.</p>}
+          </Panel>
+        </div>
+      )}
     </div>
   );
 }

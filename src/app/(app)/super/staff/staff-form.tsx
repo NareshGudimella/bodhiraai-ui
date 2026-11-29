@@ -42,7 +42,7 @@ export function StaffForm({ staff }: { staff: StaffMember | null }) {
         {onCancel ? (
           <button type="button" onClick={onCancel} className={secondaryButtonClass}>Cancel</button>
         ) : (
-          <Link href="/staff" className={secondaryButtonClass}>Cancel</Link>
+          <Link href="/app/staff" className={secondaryButtonClass}>Cancel</Link>
         )}
         <button type="submit" disabled={pending} className={buttonClass}>{pending ? "Saving…" : staff ? "Save changes" : "Create staff account"}</button>
       </div>

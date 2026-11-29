@@ -37,8 +37,8 @@ export default async function ClassesPage({ searchParams }: PageProps<"/teacher/
           <Segmented
             label="Academic year"
             items={[
-              { key: "all", href: "/classes", on: !year, label: "All years", count: classes.length },
-              ...years.map((y) => ({ key: y, href: `/classes?year=${encodeURIComponent(y)}`, on: year === y, label: y, count: classes.filter((c) => c.academic_year === y).length })),
+              { key: "all", href: "/app/classes", on: !year, label: "All years", count: classes.length },
+              ...years.map((y) => ({ key: y, href: `/app/classes?year=${encodeURIComponent(y)}`, on: year === y, label: y, count: classes.filter((c) => c.academic_year === y).length })),
             ]}
           />
         </div>
@@ -47,7 +47,7 @@ export default async function ClassesPage({ searchParams }: PageProps<"/teacher/
       {shown.length ? (
         <ul className="grid gap-4 [&>*]:min-w-0 sm:grid-cols-2 xl:grid-cols-3">
           {shown.map((c) => {
-            const href = `/classes/${c.slug ?? c.id}`;
+            const href = `/app/classes/${c.slug ?? c.id}`;
             return (
               <li key={c.id} className="group relative flex flex-col rounded-2xl bg-card p-5 shadow-card ring-1 ring-line transition hover:ring-primary">
                 <div className="flex items-start gap-3">

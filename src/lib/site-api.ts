@@ -128,6 +128,7 @@ export type PricePlan = {
   key: string;
   name: string;
   tagline: string | null;
+  description?: string | null;
   features: string[] | null;
   monthly_price: number;
   yearly_price: number;
@@ -138,7 +139,8 @@ export type PricePlan = {
 /** PricingController::show: active plans by audience. */
 export async function getPricing() {
   'use cache';
-  cacheTag('site');
-  cacheLife('minutes');
+  // Live prices (2026-11-29): plan edits clear the 'pricing' tag; other changes show within seconds.
+  cacheTag('site', 'pricing');
+  cacheLife('seconds');
   return (await get<{ individual: PricePlan[]; school: PricePlan[] }>('/pricing')).data;
 }

@@ -82,7 +82,7 @@ export function BoardCard({ board, rows }: { board: Board; rows: Row[] }) {
           <p className="mt-1 text-[11px] text-ink-3">{plural(rows.length, "syllabus", "syllabuses")} · {plural(subjects, "subject")}</p>
         </div>
         <nav aria-label={`${board.name} actions`} className="flex items-center gap-1 text-xs font-medium">
-          <Link href={`/curriculum/boards/${board.id}`} className="rounded-md px-2 py-1.5 text-ink-2 hover:bg-primary-light hover:text-ink">Edit</Link>
+          <Link href={`/app/curriculum/boards/${board.id}`} className="rounded-md px-2 py-1.5 text-ink-2 hover:bg-primary-light hover:text-ink">Edit</Link>
           {board.is_active && (
             <Link href={newSyllabusHref(board.code)} className="rounded-md bg-primary-light px-2.5 py-1.5 text-ink ring-1 ring-inset ring-line hover:bg-primary/30">+ Syllabus</Link>
           )}
@@ -130,7 +130,7 @@ export function StartBoardCard({ board }: { board: Board }) {
       {board.is_active ? (
         <Link href={newSyllabusHref(board.code)} aria-label={`Add a syllabus to ${board.name}`} className="shrink-0 rounded-md px-2 py-1 text-xs font-medium text-brand hover:bg-primary-light">+ Add</Link>
       ) : (
-        <Link href={`/curriculum/boards/${board.id}`} className="shrink-0 rounded-md px-2 py-1 text-xs text-ink-3 hover:bg-primary-light">Edit</Link>
+        <Link href={`/app/curriculum/boards/${board.id}`} className="shrink-0 rounded-md px-2 py-1 text-xs text-ink-3 hover:bg-primary-light">Edit</Link>
       )}
     </li>
   );

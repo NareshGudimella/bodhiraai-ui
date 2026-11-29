@@ -44,7 +44,7 @@ export async function createAssignment(_: FormState, form: FormData): Promise<Fo
   } catch (e) {
     return failure(e, 'Could not create the assignment.', form);
   }
-  redirect(`/assignments/${ref}`);
+  redirect(`/app/assignments/${ref}`);
 }
 
 export async function gradeSubmission(submissionId: number, _: FormState, form: FormData): Promise<FormState> {
@@ -80,7 +80,7 @@ export async function scheduleLiveClass(_: FormState, form: FormData): Promise<F
   } catch (e) {
     return failure(e, 'Could not schedule the class.', form);
   }
-  redirect(`/live-classes/${ref}`);
+  redirect(`/app/live-classes/${ref}`);
 }
 
 export async function cancelLiveClass(id: number) {

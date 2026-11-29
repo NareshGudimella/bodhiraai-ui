@@ -13,7 +13,7 @@ import { ARROW, Initials, SearchForm, Toolbar, countOf, hrefWith } from "../inst
 
 export const metadata: Metadata = { title: "Staff" };
 
-const BASE = "/staff";
+const BASE = "/app/staff";
 
 /** not in legacy: platform staff accounts (content managers, sales, accounts, SEO), created by the super admin only. */
 export default async function StaffPage({ searchParams }: PageProps<"/super/staff">) {
@@ -36,7 +36,7 @@ export default async function StaffPage({ searchParams }: PageProps<"/super/staf
         eyebrow="Platform team"
         title="Staff"
         subtitle="Bodhira's own team accounts: content, sales, accounts and SEO. Only a super admin adds them."
-        actions={<Link href="/staff/new" className={heroPrimary}>+ Add staff</Link>}
+        actions={<Link href="/app/staff/new" className={heroPrimary}>+ Add staff</Link>}
         stats={tabs.map(([r, label], i) => ({ label: r ? label : "Staff", value: byRole[i], hint: r ? (byRole[i] ? undefined : "nobody yet") : q ? "matching the search" : "team accounts" }))}
       />
 
@@ -59,7 +59,7 @@ export default async function StaffPage({ searchParams }: PageProps<"/super/staf
               <li key={u.id} className={rowClass}>
                 <Initials name={u.name} />
                 <div className="min-w-0 flex-1">
-                  <Link href={`/staff/${u.public_id}`} className={rowLinkClass}>{u.name}</Link>
+                  <Link href={`/app/staff/${u.public_id}`} className={rowLinkClass}>{u.name}</Link>
                   <p className="truncate text-xs text-ink-2">{u.email}{u.phone ? ` · ${u.phone}` : ""}</p>
                   <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-3">
                     <span className="rounded-md bg-page px-1.5 py-0.5 font-medium text-ink-2 ring-1 ring-inset ring-line">{u.role_label}</span>
@@ -67,7 +67,7 @@ export default async function StaffPage({ searchParams }: PageProps<"/super/staf
                   </p>
                 </div>
                 <StatusPill tone={tone(u.status)}><span className="capitalize">{u.status}</span></StatusPill>
-                {u.status === "active" && <LoginAsButton id={u.id} name={u.name} back="/staff" />}
+                {u.status === "active" && <LoginAsButton id={u.id} name={u.name} back="/app/staff" />}
                 <form action={toggleStaff.bind(null, u.id)} className="relative z-10">
                   <button className="rounded-md px-2 py-1 text-xs font-semibold text-brand ring-1 ring-inset ring-line transition hover:bg-primary-light">{u.status === "active" ? "Deactivate" : "Activate"}</button>
                 </form>
@@ -78,10 +78,10 @@ export default async function StaffPage({ searchParams }: PageProps<"/super/staf
         ) : filtered ? (
           <EmptyState icon="🔍" title="No staff accounts match" hint="Try another role or search." action={<Link href={BASE} className="text-sm font-medium text-brand hover:underline">Show all staff</Link>} />
         ) : (
-          <EmptyState icon="🧑‍💼" title="No staff accounts yet" hint="Add content managers, sales, accounts or SEO people to share the work." action={<Link href="/staff/new" className={heroPrimary}>+ Add staff</Link>} />
+          <EmptyState icon="🧑‍💼" title="No staff accounts yet" hint="Add content managers, sales, accounts or SEO people to share the work." action={<Link href="/app/staff/new" className={heroPrimary}>+ Add staff</Link>} />
         )}
       </Panel>
-      {meta.last_page > 1 && <Pagination base={BASE} params={params} page={meta.current_page} lastPage={meta.last_page} total={meta.total} />}
+      {meta.last_page > 1 && <Pagination base={BASE} params={params} page={meta.current_page} lastPage={meta.last_page} perPage={meta.per_page} total={meta.total} />}
     </div>
   );
 }

@@ -13,7 +13,7 @@ import { Due, ListHead, StatusToolbar, cap, plural, statusTone } from "./money-k
 
 export const metadata: Metadata = { title: "Payments" };
 
-const BASE = "/payments";
+const BASE = "/app/payments";
 const STATUSES: [string, string][] = [["paid", "Paid"], ["pending", "Pending"], ["failed", "Failed"], ["refunded", "Refunded"]];
 const COLS = "lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)_1rem]";
 const gatewayLabel = (g: string) => (g === "manual" ? "Manual grant" : cap(g));
@@ -60,8 +60,8 @@ export default async function SuperBillingPage({ searchParams }: PageProps<"/sup
         subtitle="All payments across all institutions: gateway checkouts and manual grants, with the period each one covers."
         actions={
           <>
-            <Link href="/institutions" className={heroSecondary}>Institutions</Link>
-            <Link href="/revenue" className={heroSecondary}>Revenue</Link>
+            <Link href="/app/institutions" className={heroSecondary}>Institutions</Link>
+            <Link href="/app/revenue" className={heroSecondary}>Revenue</Link>
           </>
         }
         stats={[
@@ -90,7 +90,7 @@ export default async function SuperBillingPage({ searchParams }: PageProps<"/sup
                     <InstitutionAvatar name={p.school?.name ?? "?"} />
                     <div className="min-w-0">
                       {p.school ? (
-                        <Link href={`/institutions/${p.school.slug ?? p.school.id}`} className={`${rowLinkClass} block truncate`}>{p.school.name}</Link>
+                        <Link href={`/app/institutions/${p.school.slug ?? p.school.id}`} className={`${rowLinkClass} block truncate`}>{p.school.name}</Link>
                       ) : <p className="font-medium text-ink-3">Deleted institution</p>}
                       <p className="mt-0.5 flex items-center gap-1.5"><PlanBadge plan={p.plan} /><span className="text-[11px] text-ink-3">via {gatewayLabel(p.gateway)}</span></p>
                     </div>
@@ -119,10 +119,10 @@ export default async function SuperBillingPage({ searchParams }: PageProps<"/sup
         ) : status ? (
           <EmptyState icon="🔍" title={`No ${label} payments`} hint="Try another status." action={<Link href={BASE} className="text-sm font-medium text-brand hover:underline">Show all payments</Link>} />
         ) : (
-          <EmptyState icon="💳" title="No payments yet" hint="Gateway checkouts by institution admins and manual grants appear here." action={<Link href="/institutions" className={heroSecondary}>Open institutions</Link>} />
+          <EmptyState icon="💳" title="No payments yet" hint="Gateway checkouts by institution admins and manual grants appear here." action={<Link href="/app/institutions" className={heroSecondary}>Open institutions</Link>} />
         )}
       </Panel>
-      {meta.last_page > 1 && <Pagination base={BASE} params={params} page={meta.current_page} lastPage={meta.last_page} total={meta.total} />}
+      {meta.last_page > 1 && <Pagination base={BASE} params={params} page={meta.current_page} lastPage={meta.last_page} perPage={meta.per_page} total={meta.total} />}
 
       <div className="grid gap-6 [&>*]:min-w-0 lg:grid-cols-2">
         <Panel title="By gateway" subtitle={`Payments and amounts per channel, every status${scope}`} flush>
@@ -150,7 +150,7 @@ export default async function SuperBillingPage({ searchParams }: PageProps<"/sup
         <Panel title="Manual grant" subtitle="Offline wire transfers or comp plans">
           <ol className="space-y-3 text-sm text-ink-2">
             {[
-              <>Open the school from <Link href="/institutions" className="font-semibold text-ink underline hover:text-brand-lift">Institutions</Link>.</>,
+              <>Open the school from <Link href="/app/institutions" className="font-semibold text-ink underline hover:text-brand-lift">Institutions</Link>.</>,
               <>Choose <b className="font-semibold text-ink">Grant plan</b>: pick the plan, the number of days and the amount received.</>,
               <>The grant is recorded here as a paid <b className="font-semibold text-ink">Manual grant</b> covering that period.</>,
             ].map((t, i) => (

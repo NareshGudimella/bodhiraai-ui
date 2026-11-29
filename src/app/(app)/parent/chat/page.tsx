@@ -4,5 +4,5 @@ import { ChatIndex } from "@/components/inbox/chat-index";
 export const metadata: Metadata = { title: "Messages" };
 
 export default function ParentChatPage() {
-  return <ChatIndex basePath="/messages" />;
+  return <ChatIndex basePath="/app/messages" />;
 }

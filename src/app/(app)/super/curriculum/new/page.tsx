@@ -17,7 +17,7 @@ export default async function NewSyllabusPage({ searchParams }: PageProps<"/supe
   const grade = one("grade")?.match(/^\d{1,2}$/)?.[0];
   return (
     <>
-      <PageHeader back={{ href: "/curriculum", label: "Curriculum" }} title="New syllabus" />
+      <PageHeader back={{ href: "/app/curriculum", label: "Curriculum" }} title="New syllabus" />
       <Card>{/* Keyed by the prefill: the page is reused when only ?board=&grade= change, which would keep the last form's values. */}
         <SyllabusForm key={`${board ?? ""}-${grade ?? ""}`} boards={boards} existing={existing} initial={{ board, grade }} /></Card>
     </>

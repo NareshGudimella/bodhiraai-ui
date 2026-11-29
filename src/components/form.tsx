@@ -69,7 +69,7 @@ export function Field({
 }
 
 export const inputClass =
-  "w-full rounded-lg border border-line bg-card px-3 py-2 text-ink shadow-xs outline-none transition placeholder:text-ink-3 hover:border-ink-3/60 focus:border-primary-dark focus:ring-2 focus:ring-primary/40 aria-[invalid=true]:border-danger aria-[invalid=true]:focus:ring-danger/25";
+  "w-full rounded-lg border border-line bg-card px-3 py-2 text-ink shadow-xs outline-none transition placeholder:text-ink-3 hover:border-ink-3/60 focus:border-brand/40 focus:ring-4 focus:ring-brand/10 aria-[invalid=true]:border-danger aria-[invalid=true]:focus:ring-danger/25";
 
 export function FormMessage({ state }: { state?: { ok?: boolean; message?: string } }) {
   if (!state?.message) return null;

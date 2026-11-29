@@ -12,8 +12,8 @@ const STATS = [SITE_STATS.students, SITE_STATS.parents, SITE_STATS.schools, SITE
 /** The homepage's "Why schools choose" points, shortened. */
 const POINTS: { icon: IconName; title: string; text: string }[] = [
   { icon: "play", title: "Video Lessons + Ask AI", text: "Lessons by topic, with doubts solved in every lesson." },
-  { icon: "listChecks", title: "Quizzes, Notes & Discussions", text: "Auto-graded quizzes for every chapter." },
-  { icon: "dashboard", title: "Teacher & Parent Dashboards", text: "Lessons watched, quiz scores and weak topics in real time." },
+  { icon: "listChecks", title: "Tests, Notes & Discussions", text: "Auto-graded tests for every chapter." },
+  { icon: "dashboard", title: "Teacher & Parent Dashboards", text: "Lessons watched, test scores and weak topics in real time." },
 ];
 
 /**

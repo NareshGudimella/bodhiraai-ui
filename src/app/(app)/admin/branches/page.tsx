@@ -11,7 +11,9 @@ export const metadata: Metadata = { title: "Branches" };
 /** not in legacy: the institution's branches, within the cap Bodhira sets (max_branches). */
 export default async function AdminBranchesPage() {
   await requireRole(...ADMIN_ONLY);
-  const { max_branches: max, branches } = await adminApi.branches();
+  const { max_branches: max, branches, unassigned, login_as: loginAs } = await adminApi.branches();
+  const sum = (k: "students_count" | "teachers_count" | "classes_count") => branches.reduce((n, b) => n + (b[k] ?? 0), 0);
+  const managed = branches.filter((b) => b.managers?.length).length;
   const single = max <= 1 && !branches.length;
   const active = branches.filter((b) => b.status === "active").length;
   return (
@@ -24,10 +26,10 @@ export default async function AdminBranchesPage() {
         stats={single ? undefined : [
           { label: "Branches", value: `${branches.length} / ${max}`, hint: branches.length >= max ? "limit reached" : `${max - branches.length} more allowed` },
           { label: "Active", value: active, hint: branches.length - active ? `${branches.length - active} inactive` : "all active" },
-          { label: "Users", value: branches.reduce((n, b) => n + (b.users_count ?? 0), 0), hint: "assigned to a branch" },
-          { label: "Classes", value: branches.reduce((n, b) => n + (b.classes_count ?? 0), 0), hint: "assigned to a branch" },
+          { label: "Students", value: sum("students_count").toLocaleString("en-IN"), hint: `${sum("teachers_count")} teachers in branches` },
+          { label: "Classes", value: sum("classes_count"), hint: unassigned?.classes ? `${unassigned.classes} not in a branch` : "all in a branch" },
         ]}
-        aside={single ? undefined : <ProgressRing value={max > 0 ? Math.round((branches.length / max) * 100) : null} label="Branch limit used" size={76} />}
+        aside={single ? undefined : <ProgressRing value={branches.length ? Math.round((managed / branches.length) * 100) : null} label="Have a manager" caption={`${managed} of ${branches.length} branches`} size={76} />}
       />
       {single ? (
         <Panel>
@@ -38,7 +40,7 @@ export default async function AdminBranchesPage() {
           />
         </Panel>
       ) : (
-        <BranchManager schoolId={null} max={max} branches={branches} />
+        <BranchManager schoolId={null} max={max} branches={branches} unassigned={unassigned} loginAs={loginAs} />
       )}
     </div>
   );

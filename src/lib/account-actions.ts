@@ -34,3 +34,41 @@ export async function changePassword(_: FormState, form: FormData): Promise<Form
     return state && { ...state, values: undefined };
   }
 }
+
+/** not in legacy (2026-11-29): Settings → Sessions. */
+export type Session = { id: number; device: string; current: boolean; last_used_at: string | null; created_at: string | null; expires_at: string | null };
+export async function loadSessions(): Promise<Session[]> {
+  return api<Session[]>('/auth/sessions');
+}
+
+export async function revokeSession(id: number): Promise<FormState> {
+  try {
+    await api(`/auth/sessions/${encodeURIComponent(String(id))}`, { method: 'DELETE' });
+    refresh();
+    return { ok: true, message: 'Session signed out.' };
+  } catch (e) {
+    return failure(e, 'Could not sign that session out.');
+  }
+}
+
+export async function signOutOthers(): Promise<FormState> {
+  try {
+    await api('/auth/logout-others', { method: 'POST' });
+    refresh();
+    return { ok: true, message: 'Signed out of every other session.' };
+  } catch (e) {
+    return failure(e, 'Could not sign out the other sessions.');
+  }
+}
+
+/** not in legacy (2026-11-29): Settings → Institution (admins): contact details and address. */
+export async function saveInstitution(_: FormState, form: FormData): Promise<FormState> {
+  const field = (k: string) => (typeof form.get(k) === 'string' ? (form.get(k) as string) : null);
+  try {
+    await api('/admin/school', { method: 'PATCH', body: Object.fromEntries(['email', 'phone', 'address', 'city', 'state', 'country'].map((k) => [k, field(k)])) });
+    refresh();
+    return { ok: true, message: 'Institution details saved.' };
+  } catch (e) {
+    return failure(e, 'Could not save the institution details.', form);
+  }
+}

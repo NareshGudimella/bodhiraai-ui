@@ -24,7 +24,7 @@ export default async function EditPostPage({ params }: PageProps<"/cms/posts/[sl
   const none = (k: string) => <span key={k} className="text-ink-3">Not set</span>;
   return (
     <div className="space-y-6">
-      <Trail items={[{ href: "/website/posts", label: "Posts" }, { label: post.title }]} />
+      <Trail items={[{ href: "/app/website/posts", label: "Posts" }, { label: post.title }]} />
       <PageHero
         eyebrow="Blog post"
         title={post.title}

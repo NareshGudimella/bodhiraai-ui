@@ -11,21 +11,21 @@ const TABS = [["", "All"], ["pass", "Passed"], ["fail", "Failed"]] as const;
 export default async function QuizAnalyticsPage({ params, searchParams }: PageProps<"/teacher/quizzes/[id]">) {
   const { id } = await params;
   const { quiz, stats, attempts } = await teacherApi.quizAnalytics(id);
-  canonical(id, quiz.slug, "/quizzes");
+  canonical(id, quiz.slug, "/app/tests");
   const sp = await searchParams;
   const result = sp.result === "pass" || sp.result === "fail" ? sp.result : "";
   const passed = (a: (typeof attempts)[number]) => a.score >= quiz.pass_marks;
   const count = (k: string) => attempts.filter((a) => !k || (k === "pass") === passed(a)).length;
   const shown = attempts.filter((a) => !result || (result === "pass") === passed(a));
   const bands = BANDS.map((label, i) => ({ label, value: attempts.filter((a) => Math.min(4, Math.max(0, Math.ceil(a.percent / 20) - 1)) === i).length }));
-  const here = `/quizzes/${quiz.slug ?? quiz.id}`;
+  const here = `/app/tests/${quiz.slug ?? quiz.id}`;
 
   return (
     <div className="space-y-6">
-      <Trail items={[{ href: "/quizzes", label: "Quizzes" }, ...(quiz.subject ? [{ label: quiz.subject.name }] : []), { label: quiz.title }]} />
+      <Trail items={[{ href: "/app/tests", label: "Tests" }, ...(quiz.subject ? [{ label: quiz.subject.name }] : []), { label: quiz.title }]} />
       <PageHero
         icon="❓"
-        eyebrow="Quiz analytics"
+        eyebrow="Test analytics"
         title={quiz.title}
         chips={[...(quiz.subject ? [{ label: quiz.subject.name, tone: "brand" as const }] : []), ...(quiz.chapter ? [{ label: quiz.chapter.title }] : [])]}
         details={[

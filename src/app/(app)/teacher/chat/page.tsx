@@ -36,7 +36,7 @@ export default async function TeacherChatPage() {
                   <Avatar name={c.partner?.name ?? "?"} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-2">
-                      <Link href={`/messages/${c.public_id ?? c.id}`} className={`${rowLinkClass} truncate`}>{c.partner?.name ?? "Unknown"}</Link>
+                      <Link href={`/app/messages/${c.public_id ?? c.id}`} className={`${rowLinkClass} truncate`}>{c.partner?.name ?? "Unknown"}</Link>
                       <span className="shrink-0 text-xs text-ink-3">{c.preview?.time}</span>
                     </span>
                     <span className={`block truncate text-sm ${c.unread_count ? "font-medium text-ink" : "text-ink-2"}`}>

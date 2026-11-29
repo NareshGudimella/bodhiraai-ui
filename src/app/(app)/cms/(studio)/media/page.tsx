@@ -52,10 +52,10 @@ export default async function CmsMediaPage({ searchParams }: PageProps<"/cms/med
       <div className="grid gap-6 [&>*]:min-w-0 lg:grid-cols-[15rem_minmax(0,1fr)]">
         <Panel title="Folders" className="h-fit">
           <nav aria-label="Folders" className="-mx-2 -my-1 space-y-0.5">
-            <Link href="/website/media" aria-current={!active ? "page" : undefined} className={navLink(!active)}>🗂️ All media</Link>
+            <Link href="/app/website/media" aria-current={!active ? "page" : undefined} className={navLink(!active)}>🗂️ All media</Link>
             {folders.map((f) => (
               <span key={f.id} className="flex items-center gap-1">
-                <Link href={`/website/media?folder=${f.id}`} aria-current={active?.id === f.id ? "page" : undefined} className={navLink(active?.id === f.id)}>
+                <Link href={`/app/website/media?folder=${f.id}`} aria-current={active?.id === f.id ? "page" : undefined} className={navLink(active?.id === f.id)}>
                   📁 <span className="truncate">{f.name}</span>
                 </Link>
                 <ConfirmButton action={deleteFolder.bind(null, f.id)} message={`Delete the folder "${f.name}"? Its files stay in All media.`} className="rounded px-1.5 py-1 text-xs text-ink-3 hover:bg-danger-light hover:text-danger">
@@ -94,7 +94,7 @@ export default async function CmsMediaPage({ searchParams }: PageProps<"/cms/med
           )}
         </Panel>
       </div>
-      <Pagination base="/website/media" params={params} page={meta.current_page} lastPage={meta.last_page} total={meta.total} />
+      <Pagination base="/app/website/media" params={params} page={meta.current_page} lastPage={meta.last_page} perPage={meta.per_page} total={meta.total} />
     </div>
   );
 }

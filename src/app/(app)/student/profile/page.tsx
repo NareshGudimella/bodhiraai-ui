@@ -52,25 +52,25 @@ export default async function ProfilePage() {
         actions={
           <>
             {/* A file download, not a page: a plain anchor, so Next does not prefetch the PDF. */}
-            <a href="/profile/report" className={heroPrimary}>⬇ Download Report</a>
-            <Link href="/settings" className={heroSecondary}>✏️ Edit Profile</Link>
-            {p.is_individual && <Link href="/plan" className={heroSecondary}>💳 My Plan</Link>}
+            <a href="/app/profile/report" className={heroPrimary}>⬇ Download Report</a>
+            <Link href="/app/settings" className={heroSecondary}>✏️ Edit Profile</Link>
+            {p.is_individual && <Link href="/app/plan" className={heroSecondary}>💳 My Plan</Link>}
           </>
         }
         stats={[
           { label: "XP", value: p.xp.toLocaleString("en-IN"), hint: `Level ${p.level}` },
           { label: "Day streak", value: `${p.streak_days} 🔥` },
           { label: "Lessons done", value: p.lessons_completed },
-          { label: "Quizzes taken", value: p.quizzes_attempted },
+          { label: "Tests taken", value: p.quizzes_attempted },
           { label: "Average score", value: `${p.avg_score_percent}%` },
           { label: "Badges earned", value: p.badges_count },
         ]}
       />
 
       <Panel
-        title="Test & Quiz Reports"
+        title="Test Reports"
         subtitle={p.attempts.length ? plural(p.attempts.length, "attempt") : undefined}
-        action={p.attempts.length ? <a href="/profile/report" className="text-sm font-medium text-primary-dark hover:underline">⬇ Download all (PDF)</a> : undefined}
+        action={p.attempts.length ? <a href="/app/profile/report" className="text-sm font-medium text-primary-dark hover:underline">⬇ Download all (PDF)</a> : undefined}
         flush
       >
         {p.attempts.length ? (
@@ -89,7 +89,7 @@ export default async function ProfilePage() {
               <tbody className="divide-y divide-line">
                 {p.attempts.map((a) => (
                   <tr key={a.id} className="transition hover:bg-primary-light/40">
-                    <td className="px-5 py-3 font-medium text-ink">{a.title ?? "Quiz"}</td>
+                    <td className="px-5 py-3 font-medium text-ink">{a.title ?? "Test"}</td>
                     <td className="hidden px-4 py-3 text-ink-2 sm:table-cell">{a.subject ?? "—"}</td>
                     <td className="whitespace-nowrap px-4 py-3">
                       <span className={`font-semibold tabular-nums ${a.passed ? "text-success" : "text-danger"}`}>
@@ -102,7 +102,7 @@ export default async function ProfilePage() {
                     </td>
                     <td className="hidden whitespace-nowrap px-4 py-3 text-ink-3 md:table-cell">{day(a.submitted_at)}</td>
                     <td className="px-5 py-3 text-right">
-                      <Link href={`/quizzes/results/${a.public_id ?? a.id}`} className="whitespace-nowrap font-medium text-primary-dark hover:underline">
+                      <Link href={`/app/tests/results/${a.public_id ?? a.id}`} className="whitespace-nowrap font-medium text-primary-dark hover:underline">
                         View →
                       </Link>
                     </td>
@@ -112,7 +112,7 @@ export default async function ProfilePage() {
             </table>
           </div>
         ) : (
-          <EmptyState icon="📝" title="No test reports yet" hint="Take a quiz to see your results here." />
+          <EmptyState icon="📝" title="No test reports yet" hint="Take a test to see your results here." />
         )}
       </Panel>
 
@@ -125,7 +125,7 @@ export default async function ProfilePage() {
           )}
         </Panel>
 
-        <Panel title="AI Tutor Usage" action={<Link href="/ai-tutor" className="text-sm font-medium text-primary-dark hover:underline">Open AI Doubt Solver →</Link>}>
+        <Panel title="AI Tutor Usage" action={<Link href="/app/ai-tutor" className="text-sm font-medium text-primary-dark hover:underline">Open AI Doubt Solver →</Link>}>
           <div className="grid grid-cols-2 overflow-hidden rounded-xl ring-1 ring-line">
             <div className="px-4 py-3">
               <p className="text-xs text-ink-3">Conversations</p>
@@ -164,7 +164,7 @@ export default async function ProfilePage() {
 
       <Panel
         title="Recent achievements"
-        action={<Link href="/badges" className="text-sm font-medium text-primary-dark hover:underline">All badges →</Link>}
+        action={<Link href="/app/badges" className="text-sm font-medium text-primary-dark hover:underline">All badges →</Link>}
         flush={!p.achievements.length}
       >
         {p.achievements.length ? (
@@ -180,7 +180,7 @@ export default async function ProfilePage() {
             ))}
           </ul>
         ) : (
-          <EmptyState icon="🏅" title="No badges yet" hint="Pass a quiz to earn your first badge." />
+          <EmptyState icon="🏅" title="No badges yet" hint="Pass a test to earn your first badge." />
         )}
       </Panel>
     </div>

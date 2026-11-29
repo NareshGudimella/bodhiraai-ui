@@ -3,8 +3,9 @@ import Link from "next/link";
 import { EmptyState, PageHero, heroSecondary } from "@/components/kit";
 import { adminApi } from "@/lib/admin-api";
 import { ContentBrowser } from "./content-browser";
+import { span } from "./duration";
 
-export const metadata: Metadata = { title: "Content" };
+export const metadata: Metadata = { title: "Course library" };
 
 /**
  * The Super Admin curricula the school uses (GET /admin/content):
@@ -17,17 +18,18 @@ export default async function AdminContentPage() {
   const chapters = subjects.flatMap((s) => s.chapters);
   const lessons = chapters.flatMap((c) => c.lessons);
   const videos = lessons.filter((l) => l.type === "video" && l.playback).length;
+  const seconds = lessons.reduce((n, l) => n + l.duration_sec, 0);
   return (
     <div className="space-y-6">
       <PageHero
         eyebrow="Library"
-        title="Content"
+        title="Course library"
         subtitle="Lessons from the curricula your school uses. Pick a video lesson to watch it."
-        actions={<Link href="/subjects" className={heroSecondary}>Subjects</Link>}
+        actions={<Link href="/app/subjects" className={heroSecondary}>Subjects</Link>}
         stats={[
-          { label: "Syllabuses", value: syllabi.filter((s) => s.id !== null).length },
-          { label: "Subjects", value: subjects.length },
-          { label: "Chapters", value: chapters.length },
+          { label: "Syllabuses", value: syllabi.filter((s) => s.id !== null).length, hint: "your school subscribes to" },
+          { label: "Subjects", value: subjects.length, hint: `${chapters.length} chapters` },
+          { label: "Watch time", value: seconds ? span(seconds) : "–", hint: "across all lessons" },
           { label: "Lessons", value: lessons.length, hint: `${videos} playable ${videos === 1 ? "video" : "videos"}` },
         ]}
       />

@@ -12,7 +12,7 @@ export default async function NewPostPage() {
   const { categories, tags } = await cmsApi.postOptions();
   return (
     <div className="space-y-6">
-      <Trail items={[{ href: "/website/posts", label: "Posts" }, { label: "New post" }]} />
+      <Trail items={[{ href: "/app/website/posts", label: "Posts" }, { label: "New post" }]} />
       <PageHero eyebrow="Blog" title="New post" subtitle="Write the article, then publish it now, schedule it or keep it as a draft." />
       <PostForm post={null} categories={categories} tags={tags} cover={null} />
     </div>

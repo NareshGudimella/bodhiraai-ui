@@ -88,7 +88,7 @@ export function ResourceForm({
         {aside.length > 0 && <div className="grid gap-4 [&>*]:min-w-0">{aside.map(render)}</div>}
         <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-4">
           <FormMessage state={state} />
-          {onCancel ? <button type="button" onClick={onCancel} className={secondaryButtonClass}>Cancel</button> : <Link href={`/website/${slug}`} className={secondaryButtonClass}>Cancel</Link>}
+          {onCancel ? <button type="button" onClick={onCancel} className={secondaryButtonClass}>Cancel</button> : <Link href={`/app/website/${slug}`} className={secondaryButtonClass}>Cancel</Link>}
           <button type="submit" disabled={pending} className={buttonClass}>{pending ? "Saving…" : "Save"}</button>
         </div>
       </section>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { UiIcon, iconFor } from "./ui-icon";
 import type { CSSProperties, ReactNode } from "react";
 
 /**
@@ -84,25 +85,26 @@ export function PageHero({
 }) {
   const tint = accent ?? "var(--primary)";
   const n = stats?.length ?? 0;
+  const lineIcon = iconFor(icon);
   return (
-    <header className="relative overflow-hidden rounded-2xl bg-card shadow-card ring-1 ring-line">
-      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: `linear-gradient(120deg, color-mix(in srgb, ${tint} 9%, transparent) 0%, transparent 45%)` }} />
-      <div className="relative flex flex-wrap items-start gap-5 p-6">
+    <header className="space-y-5">
+      {/* Title block, directly on the canvas (2026-11-29: was one boxed card with a stats strip). */}
+      <div className="flex flex-wrap items-start gap-4">
         {icon && (
-          <span aria-hidden className="grid size-16 shrink-0 place-items-center rounded-2xl text-3xl shadow-sm ring-1 ring-line sm:size-20 sm:text-4xl" style={{ background: `color-mix(in srgb, ${tint} 18%, var(--card))`, color: tint }}>
-            {icon}
+          <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-xl bg-card shadow-xs ring-1 ring-inset ring-line" style={{ color: tint }}>
+            {lineIcon ? <UiIcon icon={icon} className="size-5" /> : <span className="text-2xl leading-none">{icon}</span>}
           </span>
         )}
         <div className="min-w-0 flex-1 basis-64">
-          {eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-3">{eyebrow}</p>}
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink sm:text-[28px]">{title}</h1>
+          {eyebrow && <p className="text-xs font-medium text-ink-3">{eyebrow}</p>}
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">{title}</h1>
           {subtitle && <p className="mt-1 max-w-3xl text-sm leading-relaxed text-ink-2">{subtitle}</p>}
           {chips && chips.length > 0 && <div className="mt-2.5"><Chips items={chips} /></div>}
           {details && details.length > 0 && (
-            <dl className="mt-4 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2 xl:flex xl:flex-wrap">
+            <dl className="mt-3 flex flex-wrap gap-x-8 gap-y-2 text-sm">
               {details.map(([label, value]) => (
                 <div key={label} className="min-w-0">
-                  <dt className="text-[11px] font-medium uppercase tracking-wide text-ink-3">{label}</dt>
+                  <dt className="text-[11px] text-ink-3">{label}</dt>
                   <dd className="min-w-0 break-words text-ink">{value}</dd>
                 </div>
               ))}
@@ -113,18 +115,18 @@ export function PageHero({
       </div>
       {n > 0 && (
         <dl
-          className="relative grid grid-cols-2 border-t border-line lg:grid-cols-[repeat(var(--n),minmax(0,1fr))_auto]"
+          className="grid grid-cols-2 gap-3 [&>*]:min-w-0 sm:gap-4 lg:grid-cols-[repeat(var(--n),minmax(0,1fr))_auto]"
           style={{ "--n": n } as CSSProperties}
         >
-          {stats!.map((s, i) => (
-            <div key={s.label} className={`kstat px-5 py-4 sm:px-6 ${i % 2 ? "border-l border-line" : ""} ${i >= 2 ? "border-t border-line lg:border-t-0" : ""} ${i > 0 ? "lg:border-l lg:border-line" : ""}`}>
+          {stats!.map((s) => (
+            <div key={s.label} className="kstat rounded-xl bg-card px-4 py-3.5 shadow-card ring-1 ring-line">
               <dt className="text-xs font-medium text-ink-3">{s.label}</dt>
-              <dd className="mt-0.5 text-2xl font-semibold tabular-nums tracking-tight text-ink">{s.value}</dd>
-              {s.hint && <dd className="text-[11px] text-ink-3">{s.hint}</dd>}
+              <dd className="mt-1 truncate text-2xl font-semibold tabular-nums tracking-tight text-ink">{s.value}</dd>
+              {s.hint && <dd className="mt-0.5 truncate text-[11px] text-ink-3">{s.hint}</dd>}
             </div>
           ))}
           {aside ? (
-            <div className={`flex items-center justify-center px-6 py-3 ${n % 2 ? "border-l border-line" : "col-span-2"} ${n >= 2 ? "border-t border-line lg:border-t-0" : ""} lg:col-span-1 lg:border-l`}>{aside}</div>
+            <div className={`flex items-center justify-center rounded-xl bg-card px-5 py-3 shadow-card ring-1 ring-line ${n % 2 ? "" : "col-span-2 lg:col-span-1"}`}>{aside}</div>
           ) : (
             <span aria-hidden className="hidden lg:block" />
           )}
@@ -142,9 +144,9 @@ export function Panel({ title, subtitle, action, children, flush = false, classN
   return (
     <section id={id} aria-labelledby={titleId} className={`overflow-hidden rounded-2xl bg-card shadow-card ring-1 ring-line ${className}`}>
       {(title || action) && (
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3.5">
           <div className="min-w-0">
-            {title && <h2 id={titleId} className="text-base font-semibold text-ink">{title}</h2>}
+            {title && <h2 id={titleId} className="text-[15px] font-semibold text-ink">{title}</h2>}
             {subtitle && <p className="text-xs text-ink-3">{subtitle}</p>}
           </div>
           {action}
@@ -188,7 +190,7 @@ export function DetailList({ items }: { items: [string, ReactNode][] }) {
 export function EmptyState({ title, hint, action, icon = "✨" }: { title: ReactNode; hint?: ReactNode; action?: ReactNode; icon?: ReactNode }) {
   return (
     <div className="flex flex-col items-center px-6 py-14 text-center">
-      <span aria-hidden className="grid size-12 place-items-center rounded-2xl bg-primary-light text-xl ring-1 ring-line">{icon}</span>
+      <span aria-hidden className="grid size-11 place-items-center rounded-full bg-page text-ink-3 ring-1 ring-inset ring-line">{iconFor(icon) ? <UiIcon icon={icon} className="size-5" /> : <span className="text-xl">{icon}</span>}</span>
       <p className="mt-3 text-sm font-semibold text-ink">{title}</p>
       {hint && <p className="mt-1 max-w-md text-xs text-ink-3">{hint}</p>}
       {action && <div className="mt-4">{action}</div>}

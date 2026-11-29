@@ -5,13 +5,13 @@ import { CARDS_KEY, THEME_KEY, type CardStyle, type Theme } from "@/lib/appearan
 
 /** Preview colours per theme: [page, card, sidebar, line, ink, brand button]. */
 const THEMES: { value: Theme; label: string; hint: string; swatch: [string, string, string, string, string, string] }[] = [
+  { value: "light", label: "Modern", hint: "Clean neutral surfaces and a light sidebar (default)", swatch: ["#f6f7f9", "#ffffff", "#fbfbfc", "#e6e8ec", "#0f172a", "#2a0e13"] },
   { value: "classic", label: "Classic", hint: "Warm cream with the Bodhira maroon sidebar", swatch: ["#e6ddd0", "#ffffff", "#2a0e13", "#e3d5c1", "#1a0a0c", "#2a0e13"] },
-  { value: "light", label: "Light", hint: "Cool white surfaces and a white sidebar", swatch: ["#eef1f6", "#ffffff", "#ffffff", "#dfe4ec", "#0f172a", "#2a0e13"] },
   { value: "dark", label: "Dark", hint: "Easy on the eyes at night", swatch: ["#140d11", "#271a22", "#100a0d", "#3d2c34", "#f6ece0", "#e2b873"] },
 ];
 const CARDS: { value: CardStyle; label: string; hint: string; colors: string[] }[] = [
+  { value: "plain", label: "Plain", hint: "One calm tone (default)", colors: ["#a87840", "#a87840", "#a87840", "#a87840"] },
   { value: "colorful", label: "Colorful", hint: "A colour per card, with matching buttons", colors: ["#7c3aed", "#15803d", "#b45309", "#be185d"] },
-  { value: "plain", label: "Plain", hint: "One calm tone; classic maroon buttons", colors: ["#a87840", "#a87840", "#a87840", "#a87840"] },
 ];
 
 // The <html> attributes are the source of truth (set before paint, see APPEARANCE_SCRIPT).
@@ -22,7 +22,7 @@ const subscribe = (fn: () => void) => {
 };
 const readTheme = (): Theme => {
   const t = document.documentElement.getAttribute("data-theme");
-  return t === "dark" || t === "light" ? t : "classic";
+  return t === "dark" || t === "classic" ? t : "light";
 };
 const readCards = (): CardStyle =>
   document.documentElement.getAttribute("data-cards") === "colorful" ? "colorful" : "plain";
@@ -37,7 +37,7 @@ function apply(attr: "data-theme" | "data-cards", key: string, value: string, on
   listeners.forEach((fn) => fn());
 }
 
-const setTheme = (t: Theme) => apply("data-theme", THEME_KEY, t, t !== "classic");
+const setTheme = (t: Theme) => apply("data-theme", THEME_KEY, t, t !== "light");
 const setCards = (c: CardStyle) => apply("data-cards", CARDS_KEY, c, c === "colorful");
 
 const optionClass =
@@ -54,7 +54,7 @@ function ThemePreview({ swatch: [page, card, side, line, ink, button] }: { swatc
   return (
     <span aria-hidden className="flex h-24 w-full gap-1.5 p-2" style={{ background: page }}>
       <span className="flex w-1/4 flex-col gap-1 rounded-md p-1.5" style={{ background: side, boxShadow: `inset 0 0 0 1px ${line}` }}>
-        {[0, 1, 2].map((i) => <span key={i} className="h-1 rounded-full opacity-60" style={{ background: side === "#ffffff" ? ink : "#fdf4e8", width: `${80 - i * 15}%` }} />)}
+        {[0, 1, 2].map((i) => <span key={i} className="h-1 rounded-full opacity-60" style={{ background: side.toLowerCase().startsWith("#f") ? ink : "#fdf4e8", width: `${80 - i * 15}%` }} />)}
       </span>
       <span className="flex flex-1 flex-col gap-1.5">
         <span className="flex h-5 items-center justify-between rounded-md px-1.5" style={{ background: card, boxShadow: `inset 0 0 0 1px ${line}` }}>
@@ -77,8 +77,8 @@ function ThemePreview({ swatch: [page, card, side, line, ink, button] }: { swatc
 /** Settings → Appearance (legacy pmSetTheme / pmSetCards): switches instantly and is remembered in this browser. */
 export function AppearancePicker() {
   // Server render shows the defaults; the client reads the real values after hydration.
-  const theme = useSyncExternalStore(subscribe, readTheme, () => "classic" as Theme);
-  const cards = useSyncExternalStore(subscribe, readCards, () => "colorful" as CardStyle);
+  const theme = useSyncExternalStore(subscribe, readTheme, () => "light" as Theme);
+  const cards = useSyncExternalStore(subscribe, readCards, () => "plain" as CardStyle);
   return (
     <div className="space-y-6">
       <div>

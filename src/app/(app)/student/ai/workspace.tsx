@@ -3,6 +3,7 @@ import { unstable_rethrow } from "next/navigation";
 import { EmptyState, heroPrimary } from "@/components/kit";
 import { ApiError } from "@/lib/api";
 import { canonical } from "@/lib/canonical";
+import { UpgradeCard } from "../upgrade-card";
 import { studentApi } from "@/lib/student-api";
 import { Chat } from "./chat";
 import { RetryButton } from "./retry-button";
@@ -39,6 +40,15 @@ async function read(sessionId: string | undefined, fresh: boolean) {
  * those, and Next's own signals, through. not in legacy
  */
 export async function AiWorkspace({ sessionId, fresh = false }: { sessionId?: string; fresh?: boolean }) {
+  // not in legacy (2026-11-29): Individual Basic sees the tutor and an upgrade offer instead.
+  const features = await studentApi.features().catch(() => null);
+  if (features && !features.ai_tutor)
+    return (
+      <>
+        <Header locked />
+        <UpgradeCard reason="ai" icon="🤖" title="Ask the AI tutor anything" body="Get step-by-step help with any lesson, any time. The AI tutor is part of Individual Premium." perks={["Unlimited questions to the AI tutor", "Downloadable PDFs and your report card", "Priority support"]} />
+      </>
+    );
   let data: Awaited<ReturnType<typeof read>>;
   try {
     data = await read(sessionId, fresh);
@@ -60,7 +70,7 @@ export async function AiWorkspace({ sessionId, fresh = false }: { sessionId?: st
     );
   }
   const { sessions, tokens, current } = data;
-  if (sessionId && current) canonical(sessionId, current.session.public_id, "/ai-tutor");
+  if (sessionId && current) canonical(sessionId, current.session.public_id, "/app/ai-tutor");
 
   return (
     <>
@@ -74,7 +84,7 @@ export async function AiWorkspace({ sessionId, fresh = false }: { sessionId?: st
             {sessions.map((s) => (
               <li key={s.id} className="shrink-0">
                 <Link
-                  href={`/ai-tutor/${s.public_id ?? s.id}`}
+                  href={`/app/ai-tutor/${s.public_id ?? s.id}`}
                   aria-current={current?.session.id === s.id ? "page" : undefined}
                   className="block max-w-56 truncate rounded-xl bg-card px-3 py-2 text-sm text-ink-2 ring-1 ring-line transition hover:bg-primary-light/60 aria-[current=page]:bg-primary-light aria-[current=page]:font-semibold aria-[current=page]:text-ink lg:max-w-none lg:bg-transparent lg:ring-0 lg:aria-[current=page]:ring-1"
                 >
@@ -99,7 +109,7 @@ export async function AiWorkspace({ sessionId, fresh = false }: { sessionId?: st
   );
 }
 
-function Header() {
+function Header({ locked = false }: { locked?: boolean }) {
   return (
     <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div className="flex min-w-0 items-center gap-4">
@@ -109,9 +119,11 @@ function Header() {
           <p className="text-sm text-ink-2">Ask questions and get step-by-step help.</p>
         </div>
       </div>
-      <Link href="/ai-tutor/new" className={heroPrimary}>
-        + New chat
-      </Link>
+      {!locked && (
+        <Link href="/app/ai-tutor/new" className={heroPrimary}>
+          + New chat
+        </Link>
+      )}
     </header>
   );
 }

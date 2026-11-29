@@ -1,12 +1,16 @@
 import type { ReactNode } from "react";
-import { PageHero, Segmented, Trail, type HeroStat } from "@/components/kit";
+import Link from "next/link";
+import { PageHero, Segmented, Trail, heroSecondary, type HeroStat } from "@/components/kit";
 import { ChildAvatar } from "../../child-avatar";
 
 const TABS = [
   { label: "Overview", path: "" },
+  // not in legacy (2026-11-29): learning progress, and the class and its teachers.
+  { label: "Progress", path: "/progress" },
   { label: "Attendance", path: "/attendance" },
   { label: "Performance", path: "/performance" },
   { label: "Assignments", path: "/assignments" },
+  { label: "Class & teachers", path: "/class" },
 ];
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -22,10 +26,10 @@ export function ChildHeader({ id, current, student, school, stats, aside, action
   actions?: ReactNode;
 }) {
   const tab = TABS.find((t) => t.path === current)!;
-  const base = `/children/${id}`;
+  const base = `/app/children/${id}`;
   return (
     <div className="space-y-4">
-      <Trail items={[{ href: "/dashboard", label: "Dashboard" }, { href: base, label: student.name }, ...(current ? [{ label: tab.label }] : [])]} />
+      <Trail items={[{ href: "/app/dashboard", label: "Dashboard" }, { href: base, label: student.name }, ...(current ? [{ label: tab.label }] : [])]} />
       <PageHero
         eyebrow="Your child"
         title={student.name}
@@ -34,7 +38,14 @@ export function ChildHeader({ id, current, student, school, stats, aside, action
           ...(student.grade ? [{ label: `Grade ${student.grade}`, tone: "brand" as const }] : []),
           ...(school ? [{ label: school, tone: "outline" as const }] : []),
         ]}
-        actions={actions}
+        actions={
+          <>
+            {actions}
+            {/* not in legacy (2026-11-29): the report card and the teachers, from every tab. */}
+            <Link href="/app/messages" className={heroSecondary}>💬 Message a teacher</Link>
+            <a href={`${base}/report`} className={heroSecondary}>⬇ Report card</a>
+          </>
+        }
         stats={stats}
         aside={aside}
       />

@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { DetailList, Panel } from "@/components/kit";
 import { secondaryButtonClass } from "@/components/ui";
 import type { Branch } from "@/lib/super-api";
-import { UserForm, type UserValues } from "../user-form";
+import { UserForm, type UserValues } from "./user-form";
 
 /** not in legacy: the user's details read-only first; Edit opens the form (Cancel closes it unsaved). */
 export function ProfilePanel({ userId, initial, branches, rows }: { userId: number; initial: UserValues; branches: Branch[]; rows: [string, ReactNode][] }) {

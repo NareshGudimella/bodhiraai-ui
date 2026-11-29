@@ -4,7 +4,7 @@ import { EmptyState, PageHero, Panel, Segmented, rowClass, rowLinkClass } from "
 import { studentApi } from "@/lib/student-api";
 import { Icon, RowArrow, plural } from "../parts";
 
-export const metadata: Metadata = { title: "Quizzes" };
+export const metadata: Metadata = { title: "Tests" };
 
 const QUIZ = "M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm-2.2-10a2.3 2.3 0 0 1 4.4.9c0 1.5-2.2 1.9-2.2 3.1M10 14.5h.01";
 
@@ -20,8 +20,8 @@ export default async function QuizzesPage({ searchParams }: PageProps<"/student/
     <div className="space-y-6">
       <PageHero
         eyebrow="Practice"
-        title="Quizzes"
-        subtitle="Quizzes you haven't attempted yet."
+        title="Tests"
+        subtitle="Tests you haven't attempted yet."
         stats={[
           { label: "To take", value: quizzes.length, hint: quizzes.length ? undefined : "all caught up" },
           { label: "Subjects", value: subjects.length },
@@ -33,10 +33,10 @@ export default async function QuizzesPage({ searchParams }: PageProps<"/student/
         <Segmented
           label="Filter by subject"
           items={[
-            { key: "all", href: "/quizzes", on: !subject, label: "All quizzes", count: quizzes.length },
+            { key: "all", href: "/app/tests", on: !subject, label: "All tests", count: quizzes.length },
             ...subjects.map((s) => ({
               key: s,
-              href: `/quizzes?${new URLSearchParams({ subject: s })}`,
+              href: `/app/tests?${new URLSearchParams({ subject: s })}`,
               on: subject === s,
               label: s,
               count: quizzes.filter((q) => q.subject === s).length,
@@ -45,7 +45,7 @@ export default async function QuizzesPage({ searchParams }: PageProps<"/student/
         />
       )}
 
-      <Panel title={subject ?? "All quizzes"} subtitle={quizzes.length ? plural(shown.length, "quiz", "quizzes") : undefined} flush>
+      <Panel title={subject ?? "All tests"} subtitle={quizzes.length ? plural(shown.length, "test", "tests") : undefined} flush>
         {shown.length ? (
           <ul className="divide-y divide-line">
             {shown.map((q) => (
@@ -54,7 +54,7 @@ export default async function QuizzesPage({ searchParams }: PageProps<"/student/
                   <Icon d={QUIZ} className="size-5" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <Link href={`/quizzes/${q.slug ?? q.id}`} className={rowLinkClass}>{q.title}</Link>
+                  <Link href={`/app/tests/${q.slug ?? q.id}`} className={rowLinkClass}>{q.title}</Link>
                   {(q.subject || q.chapter) && <p className="text-xs text-ink-2">{[q.subject, q.chapter].filter(Boolean).join(" · ")}</p>}
                   <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-3">
                     <span>{plural(q.questions_count, "question")}</span>
@@ -68,7 +68,7 @@ export default async function QuizzesPage({ searchParams }: PageProps<"/student/
             ))}
           </ul>
         ) : (
-          <EmptyState icon="🎉" title="You're all caught up" hint="No pending quizzes. New ones will appear here." action={<Link href="/subjects" className="text-sm font-medium text-primary-dark hover:underline">Keep learning →</Link>} />
+          <EmptyState icon="🎉" title="You're all caught up" hint="No pending tests. New ones will appear here." action={<Link href="/app/subjects" className="text-sm font-medium text-primary-dark hover:underline">Keep learning →</Link>} />
         )}
       </Panel>
     </div>

@@ -46,7 +46,7 @@ async function Summary({ params, searchParams }: PageProps<"/checkout/[subscript
     if (e instanceof ApiError && (e.status === 403 || e.status === 404)) notFound();
     throw e;
   }
-  canonical(subscription, s.subscription.public_id, "/checkout", typeof cycle === "string" ? `?cycle=${encodeURIComponent(cycle)}` : "");
+  canonical(subscription, s.subscription.public_id, "/app/checkout", typeof cycle === "string" ? `?cycle=${encodeURIComponent(cycle)}` : "");
   const line = "flex justify-between gap-3 py-2.5 text-sm text-ink-2";
   return (
     <div className="space-y-5">

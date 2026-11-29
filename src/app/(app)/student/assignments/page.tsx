@@ -46,7 +46,7 @@ export default async function StudentAssignmentsPage({ searchParams }: PageProps
             label="Filter assignments"
             items={TABS.map((t) => ({
               key: t.key,
-              href: t.key === "all" ? "/assignments" : `/assignments?tab=${t.key}`,
+              href: t.key === "all" ? "/app/assignments" : `/app/assignments?tab=${t.key}`,
               on: tab === t.key,
               label: t.label,
               count: t.key === "all" ? rows.length : count(t.key),
@@ -64,7 +64,7 @@ export default async function StudentAssignmentsPage({ searchParams }: PageProps
                   return (
                     <li key={a.id} className={rowClass}>
                       <div className="min-w-0 flex-1">
-                        <Link href={`/assignments/${a.slug ?? a.id}`} className={rowLinkClass}>{a.title}</Link>
+                        <Link href={`/app/assignments/${a.slug ?? a.id}`} className={rowLinkClass}>{a.title}</Link>
                         <p className="mt-0.5 text-xs text-ink-2">
                           {[a.subject, a.due_date && `📅 Due ${mj(a.due_date)}`, `⭐ ${plural(a.max_marks, "mark")}`].filter(Boolean).join(" · ")}
                         </p>
@@ -92,7 +92,7 @@ export default async function StudentAssignmentsPage({ searchParams }: PageProps
               <p className="font-semibold text-ink">Need help with your assignments?</p>
               <p className="text-sm text-ink-2">Use the AI Doubt Solver to get step-by-step help instantly.</p>
             </div>
-            <Link href="/ai-tutor" className={`${heroPrimary} relative`}>🤖 Ask AI Doubt Solver →</Link>
+            <Link href="/app/ai-tutor" className={`${heroPrimary} relative`}>🤖 Ask AI Doubt Solver →</Link>
           </div>
         </>
       ) : (

@@ -7,7 +7,7 @@ import type { Dashboard } from "@/lib/student-api";
 import { DOC, Icon, Meter, PLAY, RowArrow } from "./parts";
 
 const SHOWN = 5;
-const href = (c: Dashboard["continue_learning"][number]) => `/lessons/${c.lesson_slug ?? c.lesson_id}`;
+const href = (c: Dashboard["continue_learning"][number]) => `/app/lessons/${c.lesson_slug ?? c.lesson_id}`;
 
 /**
  * Continue learning: the latest lesson as a "pick up" card, then rows up to five in all, then

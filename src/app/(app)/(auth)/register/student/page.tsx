@@ -106,7 +106,7 @@ async function Body({ searchParams }: Pick<PageProps<"/register/student">, "sear
         ) : (
           <PanelBox label="WHAT YOU GET">
             <Item icon="bookOpen" text="Full chapter library" note="per syllabus" />
-            <Item icon="listChecks" text="Quizzes & progress" note="tracked" />
+            <Item icon="listChecks" text="Tests & progress" note="tracked" />
             <Item icon="sparkles" text="AI doubt solver" note="(Premium)" />
             <Item icon="shield" text="No card needed" note="for trial" />
           </PanelBox>

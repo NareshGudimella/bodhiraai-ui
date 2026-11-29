@@ -50,7 +50,7 @@ export default async function SyllabusPage({ params }: PageProps<"/super/curricu
   return (
     <div className="space-y-6">
       <nav aria-label="Curriculum path" className="flex flex-wrap items-center gap-1.5 text-sm text-ink-3">
-        <Link href="/curriculum" className="hover:text-ink hover:underline">Curriculum</Link>
+        <Link href="/app/curriculum" className="hover:text-ink hover:underline">Curriculum</Link>
         <span aria-hidden>›</span>
         <Link href={boardPath(board.code)} className="hover:text-ink hover:underline">{board.code}</Link>
         <span aria-hidden>›</span>

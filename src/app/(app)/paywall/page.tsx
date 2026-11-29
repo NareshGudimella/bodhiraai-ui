@@ -27,7 +27,7 @@ export default function PaywallPage() {
 async function PaywallBody() {
   const user = await getCurrentUser();
   if (user.role !== "student") redirect(homeFor(user.role));
-  if ((await studentApi.access()).has_access) redirect("/dashboard");
+  if ((await studentApi.access()).has_access) redirect("/app/dashboard");
 
   // School students are gated on their school's plan, which only the school can renew.
   if (user.school) {

@@ -11,22 +11,22 @@ const TYPE_ICON: Record<string, string> = { video: PLAY, pdf: DOC, text: DOC };
 export default async function ChapterPage({ params }: PageProps<"/student/chapters/[id]">) {
   const { id } = await params;
   const { chapter, lessons, quiz_state } = await studentApi.chapterLessons(id);
-  canonical(id, chapter.url_slug, "/chapters");
+  canonical(id, chapter.url_slug, "/app/chapters");
   const done = new Set(quiz_state.completed_ids);
   const finished = lessons.filter((l) => done.has(l.id)).length;
   const next = lessons.find((l) => !done.has(l.id));
-  const subjectHref = `/subjects/${chapter.subject_slug ?? chapter.subject_id}`;
+  const subjectHref = `/app/subjects/${chapter.subject_slug ?? chapter.subject_id}`;
 
   return (
     <div className="space-y-6">
-      <Trail items={[{ href: "/subjects", label: "Subjects" }, { href: subjectHref, label: "Chapters" }, { label: chapter.title }]} />
+      <Trail items={[{ href: "/app/subjects", label: "Subjects" }, { href: subjectHref, label: "Chapters" }, { label: chapter.title }]} />
       <PageHero
         eyebrow="Chapter"
         title={chapter.title}
         subtitle={
           !lessons.length ? undefined : finished === lessons.length ? "Every lesson done. Great work! 🎉" : `${finished} of ${plural(lessons.length, "lesson")} complete`
         }
-        actions={next ? <Link href={`/lessons/${next.url_slug ?? next.id}`} className={heroPrimary}>▶ {finished ? "Continue" : "Start"}</Link> : undefined}
+        actions={next ? <Link href={`/app/lessons/${next.url_slug ?? next.id}`} className={heroPrimary}>▶ {finished ? "Continue" : "Start"}</Link> : undefined}
         stats={[
           { label: "Lessons", value: lessons.length },
           { label: "Completed", value: finished },
@@ -34,7 +34,7 @@ export default async function ChapterPage({ params }: PageProps<"/student/chapte
         aside={<ProgressRing value={lessons.length ? Math.round((finished / lessons.length) * 100) : null} label="Chapter progress" size={76} />}
       />
 
-      <Panel title="Lessons" subtitle={lessons.length ? "In order. Finish them all to unlock the chapter quiz." : undefined} flush>
+      <Panel title="Lessons" subtitle={lessons.length ? "In order. Finish them all to unlock the chapter test." : undefined} flush>
         {lessons.length ? (
           <ol className="divide-y divide-line">
             {lessons.map((l, i) => {
@@ -49,7 +49,7 @@ export default async function ChapterPage({ params }: PageProps<"/student/chapte
                     <Icon d={isDone ? CHECK : (TYPE_ICON[l.type] ?? PLAY)} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <Link href={`/lessons/${l.url_slug ?? l.id}`} className={rowLinkClass}>
+                    <Link href={`/app/lessons/${l.url_slug ?? l.id}`} className={rowLinkClass}>
                       <span className="mr-1.5 text-ink-3 tabular-nums">{i + 1}.</span>
                       {l.title}
                     </Link>

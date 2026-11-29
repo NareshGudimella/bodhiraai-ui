@@ -10,5 +10,5 @@ export default async function QuizzesSegment({ params }: PageProps<"/quizzes/[su
   const { subject: ref } = await params;
   const { quiz, subjects } = await contentApi.quiz(ref).catch(() => ({ quiz: null, subjects: [] as Awaited<ReturnType<typeof contentApi.quiz>>["subjects"] }));
   if (quiz) permanentRedirect(quizPath(quiz, subjects.find((x) => x.id === quiz.subject_id)));
-  redirect(`/quizzes?subject=${encodeURIComponent(ref)}`);
+  redirect(`/app/tests?subject=${encodeURIComponent(ref)}`);
 }

@@ -10,4 +10,4 @@ export const shortQuizSlug = (slug?: string | null, id?: number) => {
   return short && !/^\d+$/.test(short) ? short : s;
 };
 export const quizPath = (q: { slug?: string | null; id: number }, subject?: { url_slug?: string | null; id: number } | null) =>
-  `/quizzes/${subject ? (subject.url_slug ?? String(subject.id)) : NO_SUBJECT}/${shortQuizSlug(q.slug, q.id)}`;
+  `/app/tests/${subject ? (subject.url_slug ?? String(subject.id)) : NO_SUBJECT}/${shortQuizSlug(q.slug, q.id)}`;

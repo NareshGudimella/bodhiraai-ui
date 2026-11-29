@@ -35,14 +35,14 @@ export default async function SuperAiPage() {
       />
 
       <div className="grid gap-6 [&>*]:min-w-0 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Panel title="Engagement, last 14 days" subtitle={`AI sessions next to lessons completed and quiz attempts · AI used on ${plural(activeDays, "day")}`}>
+        <Panel title="Engagement, last 14 days" subtitle={`AI sessions next to lessons completed and test attempts · AI used on ${plural(activeDays, "day")}`}>
           <AreaChart
-            label="AI sessions, lessons completed and quiz attempts by day"
+            label="AI sessions, lessons completed and test attempts by day"
             labels={engagement_14d.map((d) => d.date)}
             series={[
               { key: "sessions", label: "AI sessions", color: GOLD, values: engagement_14d.map((d) => d.sessions) },
               { key: "lessons", label: "Lessons", color: BLUE, values: engagement_14d.map((d) => d.lessons) },
-              { key: "attempts", label: "Quiz attempts", color: GREEN, values: engagement_14d.map((d) => d.attempts) },
+              { key: "attempts", label: "Test attempts", color: GREEN, values: engagement_14d.map((d) => d.attempts) },
             ]}
             height={260}
           />

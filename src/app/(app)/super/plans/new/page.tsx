@@ -10,7 +10,7 @@ export default async function NewPlanPage() {
   await requireRole(...MONEY);
   return (
     <div className="space-y-6">
-      <Trail items={[{ href: "/plans", label: "Plans & pricing" }, { label: "Add plan" }]} />
+      <Trail items={[{ href: "/app/plans", label: "Plans & pricing" }, { label: "Add plan" }]} />
       <PageHero eyebrow="Billing" title="Add plan" subtitle="Set the name, prices and features; the preview shows the card customers will see." icon="🏷️" />
       <PlanForm />
     </div>

@@ -29,7 +29,7 @@ export async function saveProgress(lessonId: number, watchedSeconds: number, com
 export async function startQuiz(quizId: number) {
   try {
     return await api<{ attempt: { id: number; status: string; started_at: string | null }; quiz: Quiz }>(
-      `/student/quizzes/${seg(quizId)}/start`,
+      `/student/tests/${seg(quizId)}/start`,
       { method: 'POST' },
     );
   } catch (e) {
@@ -54,12 +54,12 @@ export type SubmitResult =
 export async function submitQuiz(attemptId: number, answers: Record<number, string>): Promise<SubmitResult> {
   try {
     for (const [questionId, value] of Object.entries(answers)) {
-      await api(`/student/attempts/${seg(attemptId)}/answer`, {
+      await api(`/student/tests/attempts/${seg(attemptId)}/answer`, {
         body: { question_id: Number(questionId), answer: [value] },
       });
     }
     const result = await api<{ attempt_id: number; attempt_public_id?: string; percent: number; celebration: Celebration | null }>(
-      `/student/attempts/${seg(attemptId)}/submit`,
+      `/student/tests/attempts/${seg(attemptId)}/submit`,
       { method: 'POST' },
     );
     return { ok: true, attemptId: result.attempt_public_id ?? result.attempt_id, percent: result.percent, celebration: result.celebration };

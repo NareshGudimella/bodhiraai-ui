@@ -14,7 +14,7 @@ export async function ChapterQuiz({ state }: { state: QuizState }) {
   const percent = attempt && attempt.total_marks > 0 ? Math.round((attempt.score / attempt.total_marks) * 100) : 0;
   return (
     <section
-      aria-label="Chapter quiz"
+      aria-label="Chapter test"
       className={`relative overflow-hidden rounded-2xl p-5 ${open ? "bg-card shadow-card ring-1 ring-line" : "border border-dashed border-line bg-page"}`}
     >
       {open && <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(120deg,color-mix(in_srgb,var(--primary)_14%,transparent),transparent_60%)]" />}
@@ -23,21 +23,21 @@ export async function ChapterQuiz({ state }: { state: QuizState }) {
           {attempt ? (attempt.passed ? "🏆" : "📊") : all_completed ? "📝" : "🔒"}
         </span>
         <div className="min-w-0 flex-1 basis-56">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-3">Chapter quiz</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-3">Chapter test</p>
           <p className="font-semibold text-ink">{quiz.title}</p>
           <p className="text-sm text-ink-2">
             {attempt
               ? `You scored ${attempt.score}/${attempt.total_marks} (${percent}%)`
               : all_completed
                 ? `${plural(quiz.questions_count, "question")} · ${quiz.duration_min} min`
-                : "Finish every lesson in this chapter to unlock the quiz."}
+                : "Finish every lesson in this chapter to unlock the test."}
           </p>
         </div>
         {attempt && <StatusPill tone={attempt.passed ? "success" : "warning"}>{attempt.passed ? "Passed" : "Not passed yet"}</StatusPill>}
         {attempt ? (
-          <Link href={`/quizzes/results/${attempt.public_id ?? attempt.id}`} className={heroSecondary}>View result</Link>
+          <Link href={`/app/tests/results/${attempt.public_id ?? attempt.id}`} className={heroSecondary}>View result</Link>
         ) : all_completed ? (
-          <Link href={`/quizzes/${quiz.slug ?? quiz.id}`} className={heroPrimary}>{t("Take Quiz")} →</Link>
+          <Link href={`/app/tests/${quiz.slug ?? quiz.id}`} className={heroPrimary}>{t("Take Test")} →</Link>
         ) : (
           <StatusPill tone="neutral">Locked</StatusPill>
         )}

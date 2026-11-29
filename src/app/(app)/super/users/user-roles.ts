@@ -31,13 +31,13 @@ export const USER_ROLE_PAGES: UserRolePage[] = [
     icon: "🏛️",
     bySchool: true,
     direct: false,
-    path: "/institutions/admins",
+    path: "/app/institutions/admins",
   },
   { slug: "super-admins", roles: [{ key: "super_admin", label: "Super admins" }], title: "Super admins", singular: "super admin", subtitle: "Bodhira accounts with full platform access.", icon: "🛡️", bySchool: false, direct: false },
 ];
 
 export const userRolePage = (slug: string) => USER_ROLE_PAGES.find((p) => p.slug === slug);
-export const rolePagePath = (p: UserRolePage) => p.path ?? `/users/${p.slug}`;
-/** Old `/users?role=<role>` links: the page that now lists that role (staff roles live on /super/staff). */
+export const rolePagePath = (p: UserRolePage) => p.path ?? `/app/users/${p.slug}`;
+/** Old `/app/users?role=<role>` links: the page that now lists that role (staff roles live on /super/staff). */
 export const pageForRole = (role: string) =>
   USER_ROLE_PAGES.find((p) => p.roles.some((r) => r.key === role))?.slug ?? (["content_manager", "cms_manager", "sales", "accounts", "seo"].includes(role) ? null : "students");

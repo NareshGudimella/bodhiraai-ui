@@ -64,7 +64,7 @@ export function QuizForm({ quizId, subjects, chapters, initial = {}, readiness =
       <FormMessage state={state} />
       <div className="flex justify-end gap-2 border-t border-line pt-4">
         {close && <button type="button" onClick={close} className={secondaryButtonClass}>Cancel</button>}
-        <button disabled={pending} className={buttonClass}>{pending ? "Saving…" : quizId ? "Save quiz" : "Create quiz"}</button>
+        <button disabled={pending} className={buttonClass}>{pending ? "Saving…" : quizId ? "Save test" : "Create test"}</button>
       </div>
     </form>
   );

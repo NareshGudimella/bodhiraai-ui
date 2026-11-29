@@ -26,7 +26,7 @@ export default async function ContactsPage({ searchParams }: PageProps<"/cms/con
         actions={
           // A route handler that answers with a file: a full request, not a client navigation.
           // eslint-disable-next-line @next/next/no-html-link-for-pages
-          <a href="/website/contacts/export" className={heroSecondary}>⬇ Export CSV</a>
+          <a href="/app/website/contacts/export" className={heroSecondary}>⬇ Export CSV</a>
         }
         stats={[
           { label: "Messages", value: all.toLocaleString("en-IN") },
@@ -38,7 +38,7 @@ export default async function ContactsPage({ searchParams }: PageProps<"/cms/con
       <Panel
         title={status ? `${status.charAt(0).toUpperCase()}${status.slice(1)} messages` : "All messages"}
         subtitle={plural(meta.total, "message")}
-        action={<StatusTabs base="/website/contacts" statuses={STATUSES} active={status} counts={{ ...counts, "": all }} />}
+        action={<StatusTabs base="/app/website/contacts" statuses={STATUSES} active={status} counts={{ ...counts, "": all }} />}
         flush
       >
         {messages.length ? (
@@ -55,7 +55,7 @@ export default async function ContactsPage({ searchParams }: PageProps<"/cms/con
           </ul>
         ) : <EmptyState icon="📥" title={`No messages${status ? ` marked ${status}` : ""}`} hint={status ? "Try another tab." : "Messages from the contact form show up here."} />}
       </Panel>
-      <Pagination base="/website/contacts" params={params} page={meta.current_page} lastPage={meta.last_page} total={meta.total} />
+      <Pagination base="/app/website/contacts" params={params} page={meta.current_page} lastPage={meta.last_page} perPage={meta.per_page} total={meta.total} />
     </div>
   );
 }

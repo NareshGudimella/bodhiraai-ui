@@ -63,13 +63,15 @@ const ROLE_LABELS: Record<string, string> = { student: "Student", teacher: "Teac
  * role is chosen on create and locked on edit (a disabled select plus a hidden
  * field carrying the current role), and the username is not editable.
  */
-export function UserForm({ userId, initial, branches = [], onCancel }: { userId: number | null; initial: UserValues; branches?: Branch[]; onCancel?: () => void }) {
+export function UserForm({ userId, initial, branches = [], onCancel, allowed }: { userId: number | null; initial: UserValues; branches?: Branch[]; onCancel?: () => void; allowed?: string[] }) {
   const [state, action, pending] = useActionState(saveUser.bind(null, userId), undefined);
   const e = state?.errors ?? {};
   const v = { ...initial, ...(state?.values ?? {}) } as Record<string, string | number | null | undefined>;
   const [role, setRole] = useState(String(v.role ?? "student"));
   // not in legacy: branches. Branch Manager needs one; teachers and students may have one (blank = whole institution).
-  const roles = branches.length ? ["student", "teacher", "parent", "branch_manager"] : ["student", "teacher", "parent"];
+  const all = branches.length ? ["student", "teacher", "parent", "branch_manager"] : ["student", "teacher", "parent"];
+  // not in legacy (2026-11-29): a section's form offers only its roles.
+  const roles = allowed ? all.filter((r) => allowed.includes(r)) : all;
   const branchable = branches.length > 0 && ["branch_manager", "teacher", "student"].includes(role);
   return (
       <form action={action} className="space-y-6" key={JSON.stringify(state?.values ?? null)}>
@@ -104,9 +106,12 @@ export function UserForm({ userId, initial, branches = [], onCancel }: { userId:
           <Field label="Username" error={e.username} hint={userId ? "Set when the account is created." : "Blank: auto for students."}>
             <input name={userId ? undefined : "username"} maxLength={L.username} pattern={USERNAME_PATTERN} title="Letters, digits, . _ and -" autoComplete="off" defaultValue={v.username ?? ""} disabled={!!userId} className={inputClass} />
           </Field>
-          <Field label="Grade" error={e.grade}>
-            <input name="grade" maxLength={L.grade} defaultValue={v.grade ?? ""} className={inputClass} />
-          </Field>
+          {/* not in legacy (2026-11-29): grade is a student's; left out, it isn't sent, so nothing is cleared. */}
+          {role === "student" && (
+            <Field label="Grade" error={e.grade}>
+              <input name="grade" maxLength={L.grade} defaultValue={v.grade ?? ""} className={inputClass} />
+            </Field>
+          )}
           <Field label="Gender" error={e.gender}>
             <Select name="gender" defaultValue={v.gender ?? ""} className={inputClass}>
               <option value="">—</option>

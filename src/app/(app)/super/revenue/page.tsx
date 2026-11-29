@@ -79,9 +79,9 @@ export default async function SuperRevenuePage() {
         subtitle="Recurring revenue from institution and individual plans, what was actually collected, and the revenue at risk."
         actions={
           <>
-            <Link href="/plans" className={heroSecondary}>Plans & pricing</Link>
-            <Link href="/invoices" className={heroSecondary}>Invoices</Link>
-            <Link href="/payments" className={heroSecondary}>Payments</Link>
+            <Link href="/app/plans" className={heroSecondary}>Plans & pricing</Link>
+            <Link href="/app/invoices" className={heroSecondary}>Invoices</Link>
+            <Link href="/app/payments" className={heroSecondary}>Payments</Link>
           </>
         }
         stats={[
@@ -202,7 +202,7 @@ export default async function SuperRevenuePage() {
                   return (
                     <li key={`l${s.id}`} className="flex items-center gap-3 px-5 py-3">
                       <div className="min-w-0 flex-1">
-                        <Link href={`/institutions/${s.slug ?? s.id}`} className="block truncate text-sm font-medium text-ink hover:underline">{s.name}</Link>
+                        <Link href={`/app/institutions/${s.slug ?? s.id}`} className="block truncate text-sm font-medium text-ink hover:underline">{s.name}</Link>
                         <p className="text-[11px] text-ink-3">{cap(s.plan)} · ended {s.plan_expires_at} ({ago} {ago === 1 ? "day" : "days"} ago)</p>
                       </div>
                       <div className="text-right">
@@ -217,7 +217,7 @@ export default async function SuperRevenuePage() {
                   return (
                     <li key={`e${s.id}`} className="flex items-center gap-3 px-5 py-3">
                       <div className="min-w-0 flex-1">
-                        <Link href={`/institutions/${s.slug ?? s.id}`} className="block truncate text-sm font-medium text-ink hover:underline">{s.name}</Link>
+                        <Link href={`/app/institutions/${s.slug ?? s.id}`} className="block truncate text-sm font-medium text-ink hover:underline">{s.name}</Link>
                         <p className="text-[11px] text-ink-3">{cap(s.plan)} · ends {s.plan_expires_at.slice(0, 10)}</p>
                       </div>
                       <StatusPill tone={left <= 7 ? "danger" : "warning"}>{left}d left</StatusPill>

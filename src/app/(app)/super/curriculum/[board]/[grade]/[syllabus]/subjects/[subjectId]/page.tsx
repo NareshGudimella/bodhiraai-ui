@@ -29,7 +29,7 @@ export default async function SyllabusSubjectPage({ params }: PageProps<"/super/
         title={`${subject.icon ?? ""} ${subject.name}`.trim()}
         action={
           <div className="flex flex-wrap items-center gap-4">
-            <Link href={`/subjects/${subject.url_slug ?? subject.id}`} className="text-sm text-primary underline">Open in the content library</Link>
+            <Link href={`/app/subjects/${subject.url_slug ?? subject.id}`} className="text-sm text-primary underline">Open in the content library</Link>
             <ModalButton label="+ Add chapter" title="Add chapter" description={`To ${subject.name}.`} className={buttonClass}>
               <SyllabusChapterForm syllabusId={syllabus.id} subjectId={subject.id} />
             </ModalButton>
@@ -42,7 +42,7 @@ export default async function SyllabusSubjectPage({ params }: PageProps<"/super/
           <ol className="space-y-2">
             {chapters.map((c, i) => (
               <li key={c.id}>
-                <Link href={`/chapters/${c.url_slug ?? c.id}`} className="block">
+                <Link href={`/app/chapters/${c.url_slug ?? c.id}`} className="block">
                   <Card className="ccard flex items-center justify-between gap-3 p-3 pl-4 transition hover:ring-primary" style={cardTone(i)}>
                     <span className="min-w-0">
                       <span className="block font-medium text-ink">{c.title}</span>

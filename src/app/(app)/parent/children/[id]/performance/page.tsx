@@ -22,7 +22,7 @@ const Bar = ({ value, className }: { value: number; className: string }) => (
 export default async function ChildPerformancePage({ params }: PageProps<"/parent/children/[id]/performance">) {
   const { id } = await params;
   const p = await parentApi.performance(id);
-  canonical(id, p.student.public_id, "/children", "/performance");
+  canonical(id, p.student.public_id, "/app/children", "/performance");
   // Legacy "Needs attention": weak subjects first, then fair ones.
   const weak = p.by_subject.filter((s) => s.rating === "weak");
   const fair = p.by_subject.filter((s) => s.rating === "fair");
@@ -36,22 +36,22 @@ export default async function ChildPerformancePage({ params }: PageProps<"/paren
         current="/performance"
         student={p.student}
         stats={[
-          { label: "Quiz average", value: `${p.overall_avg}%`, hint: attempts ? plural(attempts, "attempt") : "No quizzes yet" },
-          { label: "Subjects", value: p.by_subject.length, hint: "with quiz scores" },
+          { label: "Test average", value: `${p.overall_avg}%`, hint: attempts ? plural(attempts, "attempt") : "No tests yet" },
+          { label: "Subjects", value: p.by_subject.length, hint: "with test scores" },
           { label: "Lessons done", value: `${completed}/${started}`, hint: "completed / started" },
           { label: "Needs attention", value: weak.length + fair.length, hint: weak.length ? `${plural(weak.length, "weak subject")}` : "No weak subjects" },
         ]}
-        aside={<ProgressRing value={attempts ? p.overall_avg : null} label="Overall quiz average" size={76} />}
+        aside={<ProgressRing value={attempts ? p.overall_avg : null} label="Overall test average" size={76} />}
       />
 
       {p.by_subject.length > 0 && (
-        <Panel title="Average by subject" subtitle="Quiz average per subject, in percent.">
-          <PercentBars label="Quiz average by subject" bars={p.by_subject.map((s) => ({ key: String(s.subject_id), label: s.subject, value: s.avg_percent, color: COLOR[s.rating] }))} />
+        <Panel title="Average by subject" subtitle="Test average per subject, in percent.">
+          <PercentBars label="Test average by subject" bars={p.by_subject.map((s) => ({ key: String(s.subject_id), label: s.subject, value: s.avg_percent, color: COLOR[s.rating] }))} />
         </Panel>
       )}
 
       <div className="grid gap-6 [&>*]:min-w-0 lg:grid-cols-3">
-        <Panel title="Quiz scores by subject" flush className="lg:col-span-2">
+        <Panel title="Test scores by subject" flush className="lg:col-span-2">
           {p.by_subject.length ? (
             <ul className="divide-y divide-line">
               {p.by_subject.map((s) => (
@@ -69,7 +69,7 @@ export default async function ChildPerformancePage({ params }: PageProps<"/paren
               ))}
             </ul>
           ) : (
-            <EmptyState icon="📝" title="No quizzes taken yet" hint="Subject scores appear after the first quiz." />
+            <EmptyState icon="📝" title="No tests taken yet" hint="Subject scores appear after the first test." />
           )}
         </Panel>
 
@@ -85,10 +85,10 @@ export default async function ChildPerformancePage({ params }: PageProps<"/paren
             </ul>
           ) : (
             <p className="rounded-xl bg-success/10 px-3.5 py-3 text-sm text-success ring-1 ring-inset ring-success/20">
-              {p.overall_avg > 0 ? "Great job! No weak areas detected." : "No quiz data available yet."}
+              {p.overall_avg > 0 ? "Great job! No weak areas detected." : "No test data available yet."}
             </p>
           )}
-          <Link href="/messages" className={`${heroPrimary} mt-4 block text-center`}>💬 Message Teacher</Link>
+          <Link href="/app/messages" className={`${heroPrimary} mt-4 block text-center`}>💬 Message Teacher</Link>
         </Panel>
       </div>
 

@@ -64,7 +64,7 @@ export default async function CmsMenusPage({ searchParams }: PageProps<"/cms/men
           subtitle={`${plural(items.length + children, "item")}, in display order.`}
           flush
           action={menus.length > 1 && (
-            <Segmented label="Menus" items={menus.map((m) => ({ key: m.key, href: `/website/menus?menu=${m.key}`, on: active.key === m.key, label: m.name }))} />
+            <Segmented label="Menus" items={menus.map((m) => ({ key: m.key, href: `/app/website/menus?menu=${m.key}`, on: active.key === m.key, label: m.name }))} />
           )}
         >
           {items.length ? (

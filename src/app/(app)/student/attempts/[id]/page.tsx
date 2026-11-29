@@ -10,7 +10,7 @@ import { plural } from "../../parts";
 export default async function AttemptResultPage({ params }: PageProps<"/student/attempts/[id]">) {
   const { id } = await params;
   const a = await studentApi.attempt(id);
-  canonical(id, a.public_id, "/quizzes/results");
+  canonical(id, a.public_id, "/app/tests/results");
   const subjectId = a.quiz.subject?.url_slug ?? a.quiz.subject?.id;
 
   const correctCount = a.answers.filter((x) => x.is_correct).length;
@@ -18,18 +18,18 @@ export default async function AttemptResultPage({ params }: PageProps<"/student/
 
   return (
     <div className="space-y-6">
-      <Trail items={[{ href: "/quizzes", label: "Quizzes" }, { label: a.quiz.title }, { label: "Result" }]} />
+      <Trail items={[{ href: "/app/tests", label: "Tests" }, { label: a.quiz.title }, { label: "Result" }]} />
       <PageHero
         accent={tone}
         icon={a.passed ? "🏆" : "📊"}
-        eyebrow={[a.quiz.subject?.name, a.quiz.chapter?.title].filter(Boolean).join(" · ") || "Quiz result"}
+        eyebrow={[a.quiz.subject?.name, a.quiz.chapter?.title].filter(Boolean).join(" · ") || "Test result"}
         title={a.passed ? "You passed. Great work!" : "Almost there. Keep going!"}
         subtitle={a.passed ? a.quiz.title : `${a.quiz.title}: you need ${a.quiz.pass_marks}/${a.total_marks} to pass. Review the answers below.`}
         chips={[{ label: a.passed ? "Passed" : "Not passed yet", tone: a.passed ? "success" : "warning" }]}
         actions={
           <>
-            <Link href={`/quizzes/${a.quiz.slug ?? a.quiz.id}`} className={heroSecondary}>🔁 Try again</Link>
-            {subjectId && <Link href={`/subjects/${subjectId}`} className={heroPrimary}>Back to {a.quiz.subject?.name}</Link>}
+            <Link href={`/app/tests/${a.quiz.slug ?? a.quiz.id}`} className={heroSecondary}>🔁 Try again</Link>
+            {subjectId && <Link href={`/app/subjects/${subjectId}`} className={heroPrimary}>Back to {a.quiz.subject?.name}</Link>}
           </>
         }
         stats={[
@@ -104,8 +104,8 @@ export default async function AttemptResultPage({ params }: PageProps<"/student/
       </Panel>
 
       <div className="flex flex-wrap gap-3">
-        <Link href="/quizzes" className={secondaryButtonClass}>← Back to quizzes</Link>
-        <Link href={`/quizzes/${a.quiz.slug ?? a.quiz.id}`} className={buttonClass}>🔁 Try again</Link>
+        <Link href="/app/tests" className={secondaryButtonClass}>← Back to tests</Link>
+        <Link href={`/app/tests/${a.quiz.slug ?? a.quiz.id}`} className={buttonClass}>🔁 Try again</Link>
       </div>
     </div>
   );

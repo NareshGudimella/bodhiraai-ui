@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { UiIcon } from "./ui-icon";
 import { usePathname, useSearchParams } from "next/navigation";
 
 /** `group` starts a labelled section in the sidebar (desktop) when it changes. */
@@ -25,10 +26,10 @@ export function activeHref(items: NavItem[], path: string, search: URLSearchPara
     const [p, q = ""] = href.split("?");
     return { path: p, query: new URLSearchParams(q) };
   };
-  const sorted = (a: URLSearchParams) => [...a].sort().map(([k, v]) => `${k}=${v}`).join("&");
   const exact = items.find((i) => {
     const h = split(i.href);
-    return [...h.query].length > 0 && h.path === path && sorted(h.query) === sorted(search);
+    // The item's own parameters must match; others (page, q) may ride along.
+    return [...h.query].length > 0 && h.path === path && [...h.query].every(([k, v]) => search.get(k) === v);
   });
   if (exact) return exact.href;
   return items
@@ -52,7 +53,7 @@ export function NavList({ items, active }: { items: NavItem[]; active?: string }
     <nav aria-label="Main" className="flex flex-col gap-0.5 px-3 pb-6 pt-2">
       {items.map((item, i) => [
         item.group && item.group !== items[i - 1]?.group && (
-          <p key={`g-${item.group}`} className="mb-1 mt-4 border-t border-sidebar-line px-3 pt-4 text-[10.5px] font-semibold uppercase tracking-[.16em] text-sidebar-ink/55 first:mt-1 first:border-t-0 first:pt-0">
+          <p key={`g-${item.group}`} className="nav-group mb-1 mt-5 px-3 text-[10.5px] font-semibold uppercase tracking-[.14em] text-sidebar-ink/60 first:mt-1">
             {item.group}
           </p>
         ),
@@ -60,10 +61,11 @@ export function NavList({ items, active }: { items: NavItem[]; active?: string }
           key={item.href}
           href={item.href}
           aria-current={item.href === active ? "page" : undefined}
-          className="group relative flex items-center gap-3 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm text-sidebar-ink/85 transition-colors hover:bg-sidebar-hover hover:text-sidebar-strong aria-[current=page]:bg-sidebar-hover aria-[current=page]:font-semibold aria-[current=page]:text-sidebar-strong aria-[current=page]:before:absolute aria-[current=page]:before:inset-y-1.5 aria-[current=page]:before:-left-3 aria-[current=page]:before:w-1 aria-[current=page]:before:rounded-r aria-[current=page]:before:bg-primary focus-visible:outline-primary"
+          title={item.label}
+          className="nav-link group relative flex items-center gap-3 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm text-sidebar-ink transition-colors hover:bg-sidebar-hover hover:text-sidebar-strong aria-[current=page]:bg-sidebar-hover aria-[current=page]:font-semibold aria-[current=page]:text-sidebar-strong aria-[current=page]:before:absolute aria-[current=page]:before:inset-y-1.5 aria-[current=page]:before:-left-3 aria-[current=page]:before:w-[3px] aria-[current=page]:before:rounded-r aria-[current=page]:before:bg-brand focus-visible:outline-primary"
         >
-          {item.icon && <span aria-hidden className="w-5 shrink-0 text-center text-base leading-none">{item.icon}</span>}
-          {item.label}
+          {item.icon && <span aria-hidden className="grid w-5 shrink-0 place-items-center text-base leading-none text-sidebar-ink/80 group-hover:text-sidebar-strong group-aria-[current=page]:text-brand"><UiIcon icon={item.icon} className="size-[18px]" /></span>}
+          <span className="nav-label truncate">{item.label}</span>
         </Link>,
       ])}
     </nav>
@@ -83,7 +85,7 @@ export function Breadcrumbs({ items, section }: { items: NavItem[]; section: str
   const last = rest.at(-1);
   // A record's slug / public_id (or old numeric id) reads "Details", as the numeric id did. Fixed route words and the
   // CMS pages and posts, which were always addressed by slug, keep their text.
-  const isRoute = ROUTE_WORDS.has(last ?? "") || item?.href === "/website/pages" || item?.href === "/website/posts";
+  const isRoute = ROUTE_WORDS.has(last ?? "") || item?.href === "/app/website/pages" || item?.href === "/app/website/posts";
   const tail = last ? (isRoute ? last.replace(/[-_]/g, " ") : "Details") : undefined;
   return (
     <nav aria-label="Breadcrumb" className="min-w-0">

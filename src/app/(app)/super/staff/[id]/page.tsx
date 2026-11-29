@@ -12,11 +12,11 @@ export default async function EditStaffPage({ params }: PageProps<"/super/staff/
   await requireRole(...SUPER_ONLY);
   const { id } = await params;
   const u = await superApi.staffMember(id);
-  canonical(id, u.public_id, "/staff");
+  canonical(id, u.public_id, "/app/staff");
   const muted = (s: string) => <span className="text-ink-3">{s}</span>;
   return (
     <div className="space-y-6">
-      <Trail items={[{ href: "/staff", label: "Staff" }, { label: u.name }]} />
+      <Trail items={[{ href: "/app/staff", label: "Staff" }, { label: u.name }]} />
       <PageHero
         eyebrow="Staff account"
         title={u.name}

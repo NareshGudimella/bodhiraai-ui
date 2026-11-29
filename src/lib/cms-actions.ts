@@ -78,7 +78,7 @@ export async function cmsLogin(_: FormState, form: FormData): Promise<FormState>
     return { ok: false, message: 'Could not reach the server. Try again.', values: { identifier } };
   }
   // Not in legacy: each role's own home (the SEO role has its own panel).
-  redirect(role === 'seo' ? '/website/seo' : '/website');
+  redirect(role === 'seo' ? '/app/website/seo' : '/app/website');
 }
 
 // ---- Collections -------------------------------------------------------
@@ -102,7 +102,7 @@ export async function saveResource(
   } catch (e) {
     return failure(e, 'Could not save.', form);
   }
-  redirect(`/website/${slug}`);
+  redirect(`/app/website/${slug}`);
 }
 
 export async function toggleResource(slug: string, id: number) {
@@ -138,7 +138,7 @@ export async function deletePage(slug: string) {
   const { data, message } = await apiEnvelope<{ deleted: boolean }>(`/cms/pages/${seg(slug)}`, { method: 'DELETE' });
   await setFlash(message);
   updateTag('site');
-  if (data.deleted) redirect('/website/pages');
+  if (data.deleted) redirect('/app/website/pages');
   refresh();
 }
 
@@ -187,7 +187,7 @@ export async function savePost(slug: string | null, _: FormState, form: FormData
   } catch (e) {
     return failure(e, 'Could not save the post.', form);
   }
-  redirect('/website/posts');
+  redirect('/app/website/posts');
 }
 
 export async function deletePost(slug: string) {
@@ -281,7 +281,7 @@ export async function saveSettings(group: string, fields: string[], imageFields:
   } catch (e) {
     return failure(e, 'Could not save the settings.', form);
   }
-  redirect(`/website/settings?tab=${group}`);
+  redirect(`/app/website/settings?tab=${group}`);
 }
 
 // ---- Leads -------------------------------------------------------------

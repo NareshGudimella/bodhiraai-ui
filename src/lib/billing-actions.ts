@@ -46,7 +46,7 @@ export async function registerStudent(_: FormState, form: FormData): Promise<For
     await setSession(data.token, 'student');
     await setFlash(message);
     target = data.checkout
-      ? `/checkout/${data.checkout.subscription_public_id ?? data.checkout.subscription_id}?cycle=${data.checkout.cycle}`
+      ? `/app/checkout/${data.checkout.subscription_public_id ?? data.checkout.subscription_id}?cycle=${data.checkout.cycle}`
       : '/student';
   } catch (e) {
     return failure(e, 'Could not create your account.', withoutPasswords(form));
@@ -66,7 +66,7 @@ export async function paywallCheckout(_: FormState, form: FormData): Promise<For
       { body: pick(form, ['plan', 'cycle']) },
     );
     await setFlash(message);
-    if (data.checkout) target = `/checkout/${data.checkout.subscription_public_id ?? data.checkout.subscription_id}?cycle=${data.checkout.cycle}`;
+    if (data.checkout) target = `/app/checkout/${data.checkout.subscription_public_id ?? data.checkout.subscription_id}?cycle=${data.checkout.cycle}`;
   } catch (e) {
     return failure(e, 'Could not start that plan.');
   }
@@ -85,7 +85,7 @@ export async function completeCheckout(subscriptionId: number, _: FormState, for
   } catch (e) {
     return failure(e, 'Payment could not be completed.');
   }
-  redirect(`/checkout/success/${invoiceRef}`);
+  redirect(`/app/checkout/success/${invoiceRef}`);
 }
 
 export type CheckoutPayload = {

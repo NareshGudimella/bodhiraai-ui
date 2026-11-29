@@ -12,13 +12,13 @@ export default async function EditPlanPage({ params }: PageProps<"/super/plans/[
   await requireRole(...MONEY);
   const { id } = await params;
   const [p, rev] = await Promise.all([superApi.plan(id), superApi.revenue()]);
-  canonical(id, p.slug, "/plans");
+  canonical(id, p.slug, "/app/plans");
   const u = usageOf(p, rev);
   const school = p.audience === "school";
   const off = saving(p);
   return (
     <div className="space-y-6">
-      <Trail items={[{ href: "/plans", label: "Plans & pricing" }, { label: p.name }]} />
+      <Trail items={[{ href: "/app/plans", label: "Plans & pricing" }, { label: p.name }]} />
       <PageHero
         eyebrow={school ? "Institution plan" : "Individual plan"}
         title={p.name}
@@ -60,7 +60,7 @@ export default async function EditPlanPage({ params }: PageProps<"/super/plans/[
               <div><dt className="text-ink-3">{school ? "Lapsed" : "On trial"}</dt><dd className={`text-base font-semibold tabular-nums ${school && u.lapsed ? "text-danger" : "text-ink"}`}>{(school ? u.lapsed : u.trialing).toLocaleString("en-IN")}</dd></div>
             </dl>
             <p className="mt-3 border-t border-line pt-3 text-ink-3">
-              <Link href={school ? "/institutions" : "/subscriptions"} className="font-medium text-brand hover:underline">{school ? "View institutions" : "View subscriptions"}</Link>
+              <Link href={school ? "/app/institutions" : "/app/subscriptions"} className="font-medium text-brand hover:underline">{school ? "View institutions" : "View subscriptions"}</Link>
             </p>
           </div>
         }

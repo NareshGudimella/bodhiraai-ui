@@ -24,7 +24,7 @@ export default async function AssignmentsPage({ searchParams }: PageProps<"/teac
         eyebrow="Teaching"
         title="Assignments"
         subtitle="Work you set for your classes, with what has been handed in."
-        actions={<Link href="/assignments/new" className={heroPrimary}>+ New assignment</Link>}
+        actions={<Link href="/app/assignments/new" className={heroPrimary}>+ New assignment</Link>}
         stats={[
           { label: "Assignments", value: rows.length, hint: `${count("open")} open · ${count("past")} past due` },
           { label: "Open", value: count("open"), hint: "accepting submissions" },
@@ -36,7 +36,7 @@ export default async function AssignmentsPage({ searchParams }: PageProps<"/teac
       <Panel
         title="All assignments"
         subtitle="Newest first. Open one to review and grade submissions."
-        action={<Segmented label="Assignment status" items={TABS.map(([k, label]) => ({ key: k || "all", href: k ? `?status=${k}` : "/assignments", on: status === k, label, count: count(k) }))} />}
+        action={<Segmented label="Assignment status" items={TABS.map(([k, label]) => ({ key: k || "all", href: k ? `?status=${k}` : "/app/assignments", on: status === k, label, count: count(k) }))} />}
         flush
       >
         {shown.length ? (
@@ -45,7 +45,7 @@ export default async function AssignmentsPage({ searchParams }: PageProps<"/teac
               <li key={a.id} className={rowClass}>
                 <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-light text-lg ring-1 ring-line">📝</span>
                 <div className="min-w-0 flex-1">
-                  <Link href={`/assignments/${a.slug ?? a.id}`} className={rowLinkClass}>{a.title}</Link>
+                  <Link href={`/app/assignments/${a.slug ?? a.id}`} className={rowLinkClass}>{a.title}</Link>
                   <p className="mt-0.5 truncate text-xs text-ink-3">{[a.class, a.subject].filter(Boolean).join(" · ") || "No class"}</p>
                   <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-2">
                     <span>Due {dueText(a.due_date)}</span>
@@ -65,7 +65,7 @@ export default async function AssignmentsPage({ searchParams }: PageProps<"/teac
             icon="📝"
             title={rows.length ? `No ${status === "open" ? "open" : "past-due"} assignments` : "No assignments yet"}
             hint={rows.length ? "Try another tab." : "Create one and the class is notified."}
-            action={!rows.length && <Link href="/assignments/new" className={heroPrimary}>+ New assignment</Link>}
+            action={!rows.length && <Link href="/app/assignments/new" className={heroPrimary}>+ New assignment</Link>}
           />
         )}
       </Panel>

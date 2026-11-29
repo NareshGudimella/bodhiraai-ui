@@ -2,7 +2,42 @@
 
 /* Brand tokens ported from the legacy design system
    (bodhiraai.com/public_html/assets/app-web/styles.css). */
+/* Modern (default, 2026-11-29): a soft neutral canvas, white cards, hairline
+   borders, slate text and the Bodhira maroon/gold as the accent. Classic (the
+   warm original) and Dark override these below; see Settings → Appearance. */
 :root {
+  --primary: #c49560;
+  --primary-dark: #a87840;
+  --primary-light: #f4f4f5;
+  --brand: #2a0e13;
+  --brand-mid: #3d1520;
+  --brand-lift: #52202e;
+  --bg: #ffffff;
+  --card: #ffffff;
+  --page-bg: #f6f7f9;
+  --text: #0f172a;
+  --text-2: #475569;
+  --text-3: #64748b;
+  --border: #e6e8ec;
+  --success: #15803d;
+  --danger: #dc2626;
+  --danger-light: #fef2f2;
+  --warning: #b45309;
+  --warning-light: #fffbeb;
+  --elev-1: 0 1px 2px rgb(15 23 42 / 0.05);
+  --elev-2: 0 1px 2px rgb(15 23 42 / 0.04), 0 2px 6px -1px rgb(15 23 42 / 0.06);
+  --on-brand: #fdf4e8;
+  --sidebar: #fbfbfc;
+  --sidebar-ink: #475569;
+  --sidebar-strong: #0f172a;
+  --sidebar-hover: #f0f1f4;
+  --sidebar-line: #eceef2;
+}
+.app-sidebar { box-shadow: 1px 0 0 var(--border); }
+html:is([data-theme="classic"], [data-theme="dark"]) .app-sidebar { box-shadow: none; }
+
+/* Classic: the warm cream and maroon look the dashboards had until 2026-11-29. */
+html[data-theme="classic"] {
   --primary: #c49560;
   --primary-dark: #a87840;
   --primary-light: #fdf4e8;
@@ -21,7 +56,6 @@
   --danger-light: #fef2f2;
   --warning: #92400e;
   --warning-light: #fef3c7;
-  /* Elevation and shape, used through the shadow-card / rounded-card utilities. */
   --elev-1: 0 1px 2px rgb(42 14 19 / 0.06);
   /* Cards: a tight contact shadow plus a soft lift, so white surfaces read clearly on the page. */
   --elev-2: 0 1px 2px rgb(42 14 19 / 0.06), 0 8px 24px -8px rgb(42 14 19 / 0.16);
@@ -61,27 +95,11 @@ html[data-theme="dark"] {
   --success: #4ade80;
   --danger: #f87171;
   --sidebar: #100a0d;
+  --sidebar-ink: #e8dcd2;
+  --sidebar-strong: #ffffff;
   --sidebar-hover: #2a1820;
   --sidebar-line: rgb(255 255 255 / 0.08);
 }
-/* Light: cool neutral surfaces and a white sidebar; the brand stays for buttons and links. */
-html[data-theme="light"] {
-  --bg: #ffffff;
-  --card: #ffffff;
-  --page-bg: #eef1f6;
-  --text: #0f172a;
-  --text-2: #475569;
-  --text-3: #64748b;
-  --border: #dfe4ec;
-  --primary-light: #f4efe8;
-  --elev-2: 0 1px 2px rgb(15 23 42 / 0.05), 0 8px 24px -10px rgb(15 23 42 / 0.14);
-  --sidebar: #ffffff;
-  --sidebar-ink: #334155;
-  --sidebar-strong: #0f172a;
-  --sidebar-hover: #f1f5f9;
-  --sidebar-line: #e2e8f0;
-}
-html[data-theme="light"] .app-sidebar { box-shadow: 1px 0 0 var(--border); }
 
 /* Card style (legacy pmSetCards). Cards built with cardTone() carry their own
    palette in --cc-*; only html[data-cards="colorful"] uses it, otherwise every
@@ -189,7 +207,8 @@ html[data-theme="dark"] :is(.kstat, .shadow-card):nth-child(6n + 6) { --k: #2dd4
   --shadow-xs: var(--elev-1);
   --shadow-card: var(--elev-2);
   --radius-card: 0.75rem;
-  --font-sans: var(--font-geist-sans);
+  --radius-2xl: 0.875rem;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
@@ -200,6 +219,9 @@ body {
 
 /* One focus ring for every interactive element (inputs add their own field ring). */
 @layer base {
+  h1, h2, h3 { letter-spacing: -0.015em; }
+  /* Inter as designed (no stylistic sets); optical sizing gives headings the display cut. */
+  body { font-optical-sizing: auto; text-rendering: optimizeLegibility; }
   :where(a, button, summary, [tabindex]):focus-visible {
     outline: 2px solid var(--primary-dark);
     outline-offset: 2px;
@@ -216,17 +238,20 @@ body {
 @layer components {
   .data-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.875rem; text-align: left; }
   .data-table th {
-    padding: 0.625rem 1rem;
-    background: color-mix(in srgb, var(--page-bg) 35%, var(--card));
+    position: sticky; top: 0; z-index: 1;
+    padding: 0.625rem 0.75rem;
+    background: color-mix(in srgb, var(--page-bg) 55%, var(--card));
     border-bottom: 1px solid var(--border);
-    color: var(--text-2);
-    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
+    color: var(--text-3);
+    font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap;
   }
-  .data-table td { padding: 0.75rem 1rem; border-top: 1px solid var(--border); color: var(--text-2); vertical-align: middle; }
+  .data-table td { padding: 0.75rem 0.75rem; border-top: 1px solid var(--border); color: var(--text-2); vertical-align: middle; }
   .data-table tbody tr:first-child td { border-top: 0; }
-  .data-table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--page-bg) 22%, transparent); }
-  .data-table tbody tr:hover td { background: color-mix(in srgb, var(--primary-light) 70%, transparent); }
+  .data-table tbody tr { transition: background-color 0.12s; }
+  .data-table tbody tr:hover td { background: color-mix(in srgb, var(--page-bg) 70%, transparent); }
   .data-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .data-table :is(th, td):first-child { padding-left: 1.25rem; }
+  .data-table :is(th, td):last-child { padding-right: 1.25rem; }
   .data-table td:first-child { color: var(--text); }
 }
 
@@ -265,4 +290,28 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%235c1a26' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 1rem center;
+}
+
+/* Collapsed sidebar (not in legacy, 2026-11-29): an icon rail on desktop; the mobile drawer is unchanged. */
+@media (min-width: 768px) {
+  .app-sidebar { transition: width 0.18s ease; }
+  html[data-sidebar="collapsed"] .app-sidebar { width: 4.25rem; }
+  html[data-sidebar="collapsed"] .app-sidebar :is(.nav-label, .nav-group, .brand-text) { display: none; }
+  html[data-sidebar="collapsed"] .app-sidebar .brand { justify-content: center; padding-inline: 0; }
+  html[data-sidebar="collapsed"] .app-sidebar nav { padding-inline: 0.625rem; }
+  html[data-sidebar="collapsed"] .app-sidebar :is(.nav-link, .sidebar-collapse) { justify-content: center; padding-inline: 0; }
+  html[data-sidebar="collapsed"] .app-sidebar .nav-link + .nav-group { display: block; height: 1px; margin: 0.5rem 0.75rem; padding: 0; overflow: hidden; background: var(--sidebar-line); font-size: 0; }
+}
+
+/* Legibility floor for the dashboards (2026-11-29): the smallest arbitrary sizes step up one notch
+   (unlayered, so they win over the utilities). The marketing site has its own stylesheet. */
+.text-\[10px\] { font-size: 11px; }
+.text-\[10\.5px\] { font-size: 11px; }
+.text-\[11px\] { font-size: 12px; }
+
+/* not in legacy (2026-11-29): printing a page that marks a .print-area (receipts) prints only that. */
+@media print {
+  body:has(.print-area) * { visibility: hidden; }
+  body:has(.print-area) .print-area, body:has(.print-area) .print-area * { visibility: visible; }
+  body:has(.print-area) .print-area { position: absolute; inset: 0 auto auto 0; width: 100%; }
 }

@@ -13,12 +13,17 @@ import type { Role } from './roles';
  */
 export type RouteRule = { clean: string; internal: string; roles?: readonly Role[] };
 
+/** Every signed-in page lives under this prefix (2026-11-29): the public site keeps the rest of the paths. */
+export const APP_PREFIX = '/app';
+/** Sign-in pages stay outside the prefix, with the other guest pages. */
+const UNPREFIXED = new Set(['/website/login']);
+
 const SUPER: Role[] = ['super_admin'];
 const STAFF: Role[] = ['super_admin', 'sales', 'accounts'];
 const LIBRARY: Role[] = ['super_admin', 'content_manager'];
 const ADMINS: Role[] = ['admin', 'branch_manager'];
 
-export const ROUTES: RouteRule[] = [
+const RULES: RouteRule[] = [
   // Every role's own pages, one URL each.
   { clean: '/dashboard', internal: '/super', roles: SUPER },
   { clean: '/dashboard', internal: '/admin', roles: ADMINS },
@@ -30,26 +35,32 @@ export const ROUTES: RouteRule[] = [
   { clean: '/settings', internal: '/teacher/settings', roles: ['teacher'] },
   { clean: '/settings', internal: '/student/settings', roles: ['student'] },
   { clean: '/settings', internal: '/parent/settings', roles: ['parent'] },
+  // not in legacy (2026-11-29): the website and content roles' own account settings.
+  { clean: '/settings', internal: '/account', roles: ['cms_manager', 'seo', 'content_manager'] },
   { clean: '/notifications*', internal: '/teacher/notifications*', roles: ['teacher'] },
   { clean: '/notifications*', internal: '/student/notifications*', roles: ['student'] },
   { clean: '/notifications*', internal: '/parent/notifications*', roles: ['parent'] },
   { clean: '/messages*', internal: '/teacher/chat*', roles: ['teacher'] },
   { clean: '/messages*', internal: '/parent/chat*', roles: ['parent'] },
 
-  // Learning: subjects, chapters, lessons, quizzes.
+  // Learning: subjects, chapters, lessons, tests (quizzes in the API; renamed for people 2026-11-29).
   { clean: '/subjects', internal: '/admin/subjects', roles: ADMINS },
   { clean: '/subjects*', internal: '/student/subjects*', roles: ['student'] },
   { clean: '/chapters/:id', internal: '/student/chapters/:id', roles: ['student'] },
   { clean: '/chapters/:id', internal: '/subjects/chapters/:id', roles: LIBRARY },
   { clean: '/lessons/:id', internal: '/student/lessons/:id', roles: ['student'] },
   { clean: '/lessons/:id', internal: '/subjects/lessons/:id/edit', roles: LIBRARY },
-  { clean: '/quizzes/results/:id', internal: '/student/attempts/:id', roles: ['student'] },
-  { clean: '/quizzes*', internal: '/student/quizzes*', roles: ['student'] },
-  { clean: '/quizzes*', internal: '/teacher/quizzes*', roles: ['teacher'] },
+  { clean: '/tests/results/:id', internal: '/student/attempts/:id', roles: ['student'] },
+  { clean: '/tests*', internal: '/student/quizzes*', roles: ['student'] },
+  { clean: '/tests*', internal: '/teacher/quizzes*', roles: ['teacher'] },
   { clean: '/curriculum/boards*', internal: '/super/boards*', roles: LIBRARY },
   { clean: '/curriculum*', internal: '/super/curriculum*', roles: LIBRARY },
   { clean: '/curriculum', internal: '/admin/curriculum', roles: ADMINS },
+  { clean: '/curriculum/:board', internal: '/admin/curriculum/:board', roles: ADMINS },
   { clean: '/library', internal: '/admin/content', roles: ADMINS },
+  // The content library's own pages (folders /subjects and /quizzes); after the chapter and lesson rules.
+  { clean: '/subjects*', internal: '/subjects*', roles: LIBRARY },
+  { clean: '/tests*', internal: '/quizzes*', roles: LIBRARY },
 
   // Classes and teaching.
   { clean: '/classes*', internal: '/admin/classes*', roles: ADMINS },
@@ -59,16 +70,32 @@ export const ROUTES: RouteRule[] = [
   { clean: '/live-classes*', internal: '/teacher/live*', roles: ['teacher'] },
   { clean: '/live-classes*', internal: '/student/live*', roles: ['student'] },
   { clean: '/students/:id', internal: '/teacher/students/:id', roles: ['teacher'] },
+  // not in legacy (2026-11-29): the teacher's students, attendance, grading queue and class reports.
+  { clean: '/students', internal: '/teacher/students', roles: ['teacher'] },
+  { clean: '/attendance', internal: '/teacher/attendance', roles: ['teacher'] },
+  { clean: '/grading', internal: '/teacher/grading', roles: ['teacher'] },
+  { clean: '/reports*', internal: '/teacher/reports*', roles: ['teacher'] },
 
   // Student, parent and institution admin pages.
   { clean: '/ai-tutor*', internal: '/student/ai*', roles: ['student'] },
   { clean: '/badges', internal: '/student/badges', roles: ['student'] },
+  // not in legacy (2026-11-29): the student's progress, attendance, class and planner.
+  { clean: '/progress', internal: '/student/progress', roles: ['student'] },
+  { clean: '/attendance', internal: '/student/attendance', roles: ['student'] },
+  { clean: '/my-class', internal: '/student/class', roles: ['student'] },
+  { clean: '/planner', internal: '/student/planner', roles: ['student'] },
   { clean: '/plan', internal: '/student/plan', roles: ['student'] },
   { clean: '/profile*', internal: '/student/profile*', roles: ['student'] },
   { clean: '/children*', internal: '/parent/children*', roles: ['parent'] },
   { clean: '/analytics', internal: '/admin/analytics', roles: ADMINS },
   { clean: '/branches', internal: '/admin/branches', roles: ADMINS },
   { clean: '/billing', internal: '/admin/billing', roles: ADMINS },
+  { clean: '/billing/receipts/:id', internal: '/admin/billing/receipts/:id', roles: ADMINS },
+  // People, one section per kind of account (2026-11-29); /users stays for old links (redirects).
+  { clean: '/students*', internal: '/admin/students*', roles: ADMINS },
+  { clean: '/teachers*', internal: '/admin/teachers*', roles: ADMINS },
+  { clean: '/parents*', internal: '/admin/parents*', roles: ADMINS },
+  { clean: '/admins*', internal: '/admin/admins*', roles: ADMINS },
   { clean: '/users*', internal: '/admin/users*', roles: ADMINS },
 
   // The platform (super admin and Bodhira staff).
@@ -84,14 +111,23 @@ export const ROUTES: RouteRule[] = [
   { clean: '/payments', internal: '/super/billing' },
   { clean: '/ai-usage', internal: '/super/ai' },
   { clean: '/system/health', internal: '/super/health' },
+  { clean: '/system/video-processing', internal: '/super/video-processing' },
   { clean: '/system/integrations', internal: '/super/integrations' },
   { clean: '/system/email', internal: '/super/mail-settings' },
+
+  // Checkout, the paywall and the payment gateway's return pages.
+  { clean: '/checkout*', internal: '/checkout*' },
+  { clean: '/paywall', internal: '/paywall' },
+  { clean: '/billing/success', internal: '/billing/success' },
+  { clean: '/billing/cancel', internal: '/billing/cancel' },
 
   // The website (Web Studio) and its sign-in.
   { clean: '/website/seo', internal: '/seo' },
   { clean: '/website/login', internal: '/web-admin/login' },
   { clean: '/website*', internal: '/cms*' },
 ];
+
+export const ROUTES: RouteRule[] = RULES.map((r) => (UNPREFIXED.has(r.clean) ? r : { ...r, clean: `${APP_PREFIX}${r.clean}` }));
 
 const segs = (p: string) => p.split('/').filter(Boolean);
 
@@ -138,5 +174,25 @@ export function cleanPath(path: string): string | null {
     const p = match(r.internal, path);
     if (p) return fill(r.clean, p);
   }
+  return null;
+}
+
+/**
+ * The /app URL for a clean URL from before the prefix (/dashboard, /classes/5, /subjects):
+ * bookmarks from the first clean-URL release keep working. Null when the path isn't one.
+ */
+export function prefixedPath(path: string): string | null {
+  if (path === APP_PREFIX || path.startsWith(`${APP_PREFIX}/`) || isAppPath(path)) return null;
+  const p = `${APP_PREFIX}${path}`;
+  return isAppPath(p) ? p : null;
+}
+
+/**
+ * not in legacy (2026-11-29): addresses renamed after launch ("Quizzes" became "Tests"). The
+ * old /app URL for one, or null: bookmarks and links keep working through a redirect.
+ */
+const RENAMED: [string, string][] = [[`${APP_PREFIX}/quizzes`, `${APP_PREFIX}/tests`]];
+export function renamedPath(path: string): string | null {
+  for (const [from, to] of RENAMED) if (path === from || path.startsWith(`${from}/`)) return to + path.slice(from.length);
   return null;
 }

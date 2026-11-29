@@ -24,7 +24,7 @@ export default async function CmsPagesPage({ searchParams }: PageProps<"/cms/pag
         eyebrow="Website content"
         title="Pages"
         subtitle="SEO settings and section blocks per page"
-        actions={<Link href="/website/pages/new" className={heroPrimary}>+ New page</Link>}
+        actions={<Link href="/app/website/pages/new" className={heroPrimary}>+ New page</Link>}
         stats={[
           { label: "Pages", value: pages.length, hint: `${pages.filter((p) => p.is_system).length} system` },
           { label: "Published", value: published, hint: `${pages.length - published} draft` },
@@ -40,7 +40,7 @@ export default async function CmsPagesPage({ searchParams }: PageProps<"/cms/pag
           <Segmented
             label="Page status"
             items={[["", "All", pages.length], ["published", "Published", published], ["draft", "Drafts", pages.length - published]].map(([v, label, n]) => ({
-              key: String(v || "all"), href: v ? `/website/pages?status=${v}` : "/website/pages", on: status === v, label, count: Number(n),
+              key: String(v || "all"), href: v ? `/app/website/pages?status=${v}` : "/app/website/pages", on: status === v, label, count: Number(n),
             }))}
           />
         }
@@ -51,7 +51,7 @@ export default async function CmsPagesPage({ searchParams }: PageProps<"/cms/pag
               <li key={p.id} className={rowClass}>
                 <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary-light text-base ring-1 ring-line">{p.is_system ? "🔒" : "📄"}</span>
                 <span className="min-w-0 flex-1">
-                  <Link href={`/website/pages/${p.slug}`} className={rowLinkClass}>{p.name}</Link>
+                  <Link href={`/app/website/pages/${p.slug}`} className={rowLinkClass}>{p.name}</Link>
                   <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-3">
                     <code className="text-[12px]">/{p.slug}</code>
                     <span className={p.sections_count ? "" : "font-medium text-warning"}>{p.sections_count ? plural(p.sections_count ?? 0, "section") : "No sections yet"}</span>
@@ -69,7 +69,7 @@ export default async function CmsPagesPage({ searchParams }: PageProps<"/cms/pag
         ) : pages.length ? (
           <EmptyState icon="📄" title={`No ${status === "draft" ? "draft" : "published"} pages`} hint="Try another tab." />
         ) : (
-          <EmptyState icon="📄" title="No pages yet" action={<Link href="/website/pages/new" className={heroPrimary}>+ New page</Link>} />
+          <EmptyState icon="📄" title="No pages yet" action={<Link href="/app/website/pages/new" className={heroPrimary}>+ New page</Link>} />
         )}
       </Panel>
     </div>

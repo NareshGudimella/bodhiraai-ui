@@ -18,7 +18,7 @@ export default async function ChildAttendancePage({ params, searchParams }: Page
   const { id } = await params;
   const month = (await searchParams).month;
   const a = await parentApi.attendance(id, typeof month === "string" ? month : undefined);
-  canonical(id, a.student.public_id, "/children", `/attendance${typeof month === "string" ? `?month=${encodeURIComponent(month)}` : ""}`);
+  canonical(id, a.student.public_id, "/app/children", `/attendance${typeof month === "string" ? `?month=${encodeURIComponent(month)}` : ""}`);
   const t = a.totals;
   const days = (n: number) => plural(n, "day");
   return (

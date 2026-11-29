@@ -123,6 +123,18 @@ export type SeoOverview = {
   items: { type: 'page' | 'post'; id: number; slug: string; title: string; status: string; meta_title: string | null; issues: string[] }[];
 };
 
+export type StudioOverview = {
+  collections: { label: string; href: string; total: number; hidden: number }[];
+  drafts: { pages: number; posts: number; scheduled_posts: number };
+  posts_last_30d: number;
+  post_views: number;
+  media: { files: number; bytes: number };
+  menu_items: number;
+  social_links: number;
+  seo: { pages_missing_meta: number; posts_missing_meta: number; posts_without_cover: number };
+  top_posts: { id: number; slug: string; title: string; views: number; published_at: string | null }[];
+};
+
 export const cmsApi = {
   seoOverview: () => load<SeoOverview>('/cms/seo/overview'),
   dashboard: () =>
@@ -131,7 +143,9 @@ export const cmsApi = {
       content: { label: string; value: number; href: string }[];
       recent_messages: Lead[];
       recent_posts: Post[];
-    }>('/cms'),
+      /** not in legacy (2026-11-29): `?with=overview`. */
+      overview: StudioOverview;
+    }>('/cms?with=overview'),
   resource: (slug: string) => load<ResourceMeta & { rows: Row[] }>(`/cms/${seg(slug)}`),
   resourceRow: (slug: string, id: string) => load<ResourceMeta & { row: Row }>(`/cms/${seg(slug)}/${seg(id)}`),
   pages: () => load<CmsPage[]>('/cms/pages'),

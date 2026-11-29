@@ -6,14 +6,14 @@ import { STATUS, when } from "../live-card";
 export default async function LiveClassPage({ params }: PageProps<"/student/live/[id]">) {
   const { id } = await params;
   const c = await studentApi.liveClass(id);
-  canonical(id, c.slug, "/live-classes");
+  canonical(id, c.slug, "/app/live-classes");
   const s = STATUS[c.live_status];
   // Only a live class can be joined; a scheduled one opens at its start time (legacy live/show.blade.php).
   const joinable = c.live_status === "live" && c.meeting_url;
 
   return (
     <div className="space-y-6">
-      <Trail items={[{ href: "/live-classes", label: "Live classes" }, { label: c.title }]} />
+      <Trail items={[{ href: "/app/live-classes", label: "Live classes" }, { label: c.title }]} />
       <PageHero
         icon="🎥"
         accent={c.live_status === "live" ? "var(--success)" : undefined}
@@ -28,7 +28,7 @@ export default async function LiveClassPage({ params }: PageProps<"/student/live
         ]}
         actions={
           joinable ? (
-            <a href={`/live-classes/${c.slug ?? c.id}/join`} target="_blank" rel="noopener" className={heroPrimary}>
+            <a href={`/app/live-classes/${c.slug ?? c.id}/join`} target="_blank" rel="noopener" className={heroPrimary}>
               ▶ Join now
             </a>
           ) : c.live_status === "scheduled" ? (

@@ -17,7 +17,7 @@ const askClass =
 export default async function LessonPage({ params }: PageProps<"/student/lessons/[id]">) {
   const { id } = await params;
   const { lesson, progress, siblings } = await studentApi.lesson(id);
-  canonical(id, lesson.url_slug, "/lessons");
+  canonical(id, lesson.url_slug, "/app/lessons");
   const chapterRef = lesson.chapter?.url_slug ?? lesson.chapter_id;
   const [{ quiz_state }, t] = await Promise.all([studentApi.chapterLessons(String(chapterRef)), getT()]);
 
@@ -46,9 +46,9 @@ export default async function LessonPage({ params }: PageProps<"/student/lessons
     <div className="space-y-5">
       <Trail
         items={[
-          { href: "/subjects", label: "Subjects" },
-          ...(chapter?.subject ? [{ href: `/subjects/${chapter.subject.url_slug ?? chapter.subject.id}`, label: chapter.subject.name }] : []),
-          { href: `/chapters/${chapterRef}`, label: chapter?.title ?? "Chapter" },
+          { href: "/app/subjects", label: "Subjects" },
+          ...(chapter?.subject ? [{ href: `/app/subjects/${chapter.subject.url_slug ?? chapter.subject.id}`, label: chapter.subject.name }] : []),
+          { href: `/app/chapters/${chapterRef}`, label: chapter?.title ?? "Chapter" },
           { label: lesson.title },
         ]}
       />
@@ -97,7 +97,7 @@ export default async function LessonPage({ params }: PageProps<"/student/lessons
           {(prev || next) && (
             <nav aria-label="Lesson navigation" className="flex flex-wrap gap-3">
               {prev && (
-                <Link href={`/lessons/${prev.url_slug ?? prev.id}`} className={navClass}>
+                <Link href={`/app/lessons/${prev.url_slug ?? prev.id}`} className={navClass}>
                   <Icon d="M12.5 5l-5 5 5 5" className="size-4 text-ink-3 transition group-hover:-translate-x-0.5 group-hover:text-ink" />
                   <span className="min-w-0">
                     <span className="block text-[11px] font-medium uppercase tracking-wide text-ink-3">Previous</span>
@@ -106,7 +106,7 @@ export default async function LessonPage({ params }: PageProps<"/student/lessons
                 </Link>
               )}
               {next && (
-                <Link href={`/lessons/${next.url_slug ?? next.id}`} className={`${navClass} justify-end text-right`}>
+                <Link href={`/app/lessons/${next.url_slug ?? next.id}`} className={`${navClass} justify-end text-right`}>
                   <span className="min-w-0">
                     <span className="block text-[11px] font-medium uppercase tracking-wide text-ink-3">Next lesson</span>
                     <span className="block truncate text-sm font-medium text-ink">{next.title}</span>
@@ -164,7 +164,7 @@ export default async function LessonPage({ params }: PageProps<"/student/lessons
                     <span aria-disabled="true" className="flex items-center gap-3 rounded-xl p-2 opacity-55">{body}</span>
                   ) : (
                     <Link
-                      href={`/lessons/${s.url_slug ?? s.id}`}
+                      href={`/app/lessons/${s.url_slug ?? s.id}`}
                       aria-current={isNow ? "page" : undefined}
                       className="flex items-center gap-3 rounded-xl p-2 transition hover:bg-primary-light/60 aria-[current=page]:bg-primary-light aria-[current=page]:ring-1 aria-[current=page]:ring-line"
                     >

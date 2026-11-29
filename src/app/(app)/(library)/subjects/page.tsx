@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
+import { SearchField } from "@/components/list-tools";
 import Form from "next/form";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { toParams } from "@/components/list-tools";
 import { Empty, TableCard, buttonClass, secondaryButtonClass } from "@/components/ui";
 import { contentApi } from "@/lib/content-api";
-import { L } from "@/lib/input-limits";
 import { superApi, type Board } from "@/lib/super-api";
 import { BOARD_TYPES, boardPath } from "@/lib/boards";
 import { BoardBadge } from "../../super/curriculum/board-card";
@@ -20,7 +20,7 @@ const tile = (color: string | null): CSSProperties => ({
   background: `color-mix(in srgb, ${color || "var(--primary)"} 16%, transparent)`,
   color: color || "var(--primary-dark)",
 });
-const SORTS = { name: "Name", board: "Board", class: "Class", chapters: "Chapters", quizzes: "Quizzes" } as const;
+const SORTS = { name: "Name", board: "Board", class: "Class", chapters: "Chapters", quizzes: "Tests" } as const;
 const NO_BOARD = "none";
 type SortKey = keyof typeof SORTS;
 const SOURCES: [string, string][] = [["", "All"], ["platform", "Platform"], ["institution", "Institutions"]];
@@ -32,7 +32,6 @@ const Icon = ({ d, className = "size-3.5" }: { d: string; className?: string }) 
 );
 const BOOK = "M4 4.5A1.5 1.5 0 0 1 5.5 3H16v12H5.5A1.5 1.5 0 0 0 4 16.5v-12ZM4 16.5A1.5 1.5 0 0 0 5.5 18H16";
 const QUIZ = "M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm-2.2-10a2.3 2.3 0 0 1 4.4.9c0 1.5-2.2 1.9-2.2 3.1M10 14.5h.01";
-const SEARCH = "M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17";
 const ARROW = "M7.5 5l5 5-5 5";
 
 /** Segmented control made of links (keeps every other filter in the URL). */
@@ -59,7 +58,7 @@ function SubjectCard({ s, syllabus }: { s: Subject; syllabus?: string }) {
         <div className="flex items-start gap-3">
           <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-lg text-lg" style={tile(s.color)}>{s.icon || "📘"}</span>
           <div className="min-w-0 flex-1">
-            <Link href={`/subjects/${s.url_slug ?? s.id}`} className="block truncate text-[15px] font-semibold text-ink after:absolute after:inset-0">
+            <Link href={`/app/subjects/${s.url_slug ?? s.id}`} className="block truncate text-[15px] font-semibold text-ink after:absolute after:inset-0">
               {s.name}
             </Link>
             <p className="truncate text-xs text-ink-3">
@@ -78,11 +77,11 @@ function SubjectCard({ s, syllabus }: { s: Subject; syllabus?: string }) {
           </span>
           {/* An institution subject's quizzes are its teachers' (drafts included); the Quiz builder lists only your own. */}
           <span
-            title={s.school_id ? "Made by this institution's teachers (drafts included). The Quiz builder lists only quizzes you created." : undefined}
+            title={s.school_id ? "Made by this institution's teachers (drafts included). The Test builder lists only tests you created." : undefined}
             className="inline-flex items-center gap-1.5 rounded-md bg-page px-2 py-1 text-ink-2"
           >
             <Icon d={QUIZ} />
-            {s.school_id && s.quizzes_count ? plural(s.quizzes_count, "teacher quiz", "teacher quizzes") : plural(s.quizzes_count, "quiz", "quizzes")}
+            {s.school_id && s.quizzes_count ? plural(s.quizzes_count, "teacher test", "teacher tests") : plural(s.quizzes_count, "test", "tests")}
           </span>
           {!s.is_active && <span className="ml-auto rounded-md bg-line px-2 py-1 font-medium text-ink-2">Hidden</span>}
         </div>
@@ -121,7 +120,7 @@ function SubjectTable({ rows, syllabusOf, boardOf, sortHref, sort, dir }: {
           {rows.map((s) => (
             <tr key={s.id}>
               <td>
-                <Link href={`/subjects/${s.url_slug ?? s.id}`} className="flex items-center gap-2.5 font-medium hover:underline">
+                <Link href={`/app/subjects/${s.url_slug ?? s.id}`} className="flex items-center gap-2.5 font-medium hover:underline">
                   <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg text-sm" style={tile(s.color)}>{s.icon || "📘"}</span>
                   {s.name}
                 </Link>
@@ -201,12 +200,12 @@ export default async function ContentLibraryPage({ searchParams }: PageProps<"/s
     ["Subjects", totals.subjects, `${platform} platform · ${totals.subjects - platform} institution`],
     ["Chapters", totals.chapters, noChapters ? `${plural(noChapters, "subject")} without chapters` : "every subject has chapters"],
     ["Lessons", totals.lessons, totals.chapters ? `≈ ${Math.round(totals.lessons / totals.chapters)} per chapter` : "add chapters first"],
-    ["Quizzes", totals.quizzes, `${subjects.filter((s) => !s.school_id).reduce((n, s) => n + s.quizzes_count, 0)} platform · ${subjects.filter((s) => s.school_id).reduce((n, s) => n + s.quizzes_count, 0)} by institution teachers`],
+    ["Tests", totals.quizzes, `${subjects.filter((s) => !s.school_id).reduce((n, s) => n + s.quizzes_count, 0)} platform · ${subjects.filter((s) => s.school_id).reduce((n, s) => n + s.quizzes_count, 0)} by institution teachers`],
   ];
   const href = (next: Record<string, string>) => {
     const p = new URLSearchParams({ ...(qRaw && { q: qRaw }), ...(source && { source }), ...(boardParam && { board: boardParam }), ...(grade && { grade }), ...(view === "table" && { view }), ...(sort !== "name" && { sort }), ...(dir === "desc" && { dir }), ...next });
     for (const [k, v] of [...p]) if (!v) p.delete(k);
-    return `/subjects${p.size ? `?${p}` : ""}`;
+    return `/app/subjects${p.size ? `?${p}` : ""}`;
   };
   const boardTitle = (k: string) => boardByCode.get(k)?.name ?? "No board";
   const classTitle = (g: string) => (g === "all" ? "Any class" : `Class ${g}`);
@@ -228,11 +227,11 @@ export default async function ContentLibraryPage({ searchParams }: PageProps<"/s
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand/80">Course content</p>
             <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink sm:text-[28px]">Subjects</h1>
-            <p className="mt-1 text-sm text-ink-2">Every subject by board and class, with its chapters, lessons and quizzes.</p>
+            <p className="mt-1 text-sm text-ink-2">Every subject by board and class, with its chapters, lessons and tests.</p>
           </div>
           <div className="flex gap-2">
-            <Link href="/curriculum" className={secondaryButtonClass}>Curriculum</Link>
-            <Link href="/quizzes" className={buttonClass}>Quizzes</Link>
+            <Link href="/app/curriculum" className={secondaryButtonClass}>Curriculum</Link>
+            <Link href="/app/tests" className={buttonClass}>Tests</Link>
           </div>
         </div>
         <dl className="grid grid-cols-2 divide-line border-t border-line lg:grid-cols-4 lg:divide-x [&>*:nth-child(n+3)]:border-t [&>*:nth-child(n+3)]:border-line lg:[&>*:nth-child(n+3)]:border-t-0 [&>*:nth-child(2n)]:border-l [&>*:nth-child(2n)]:border-line lg:[&>*:nth-child(2n)]:border-l-0">
@@ -292,17 +291,12 @@ export default async function ContentLibraryPage({ searchParams }: PageProps<"/s
           {/* Toolbar */}
           <div className="z-20 space-y-3 lg:sticky lg:top-14 rounded-2xl bg-card/90 p-3 shadow-card ring-1 ring-line backdrop-blur supports-[backdrop-filter]:bg-card/75">
             <div className="flex flex-wrap items-center gap-2">
-              <Form action="/subjects" role="search" className="relative min-w-52 flex-1">
+              <Form action="/app/subjects" role="search" className="flex min-w-52 flex-1">
                 {view === "table" && <input type="hidden" name="view" value="table" />}
                 {source && <input type="hidden" name="source" value={source} />}
                 {boardParam && <input type="hidden" name="board" value={boardParam} />}
                 {grade && <input type="hidden" name="grade" value={grade} />}
-                <Icon d={SEARCH} className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" />
-                <input
-                  type="search" name="q" defaultValue={qRaw} maxLength={L.search}
-                  placeholder="Search subjects, syllabuses or boards…" aria-label="Search subjects"
-                  className="w-full rounded-lg border border-line bg-card py-2 pl-9 pr-3 text-sm text-ink outline-none transition placeholder:text-ink-3 focus:border-primary-dark focus:bg-card focus:ring-2 focus:ring-primary/40"
-                />
+                <SearchField value={qRaw} placeholder="Search subjects, syllabuses or boards…" label="Search subjects" clearHref={href({ q: "" })} />
               </Form>
               <Segmented label="Source" items={SOURCES.map(([v, label]) => ({
                 key: v || "all", href: href({ source: v }), on: source === v,
@@ -363,7 +357,7 @@ export default async function ContentLibraryPage({ searchParams }: PageProps<"/s
                       <div className="min-w-0 flex-1">
                         <h2 id={`board-${k}`} className="truncate text-lg font-semibold tracking-tight text-ink">{boardTitle(k)}</h2>
                         <p className="text-xs text-ink-3">
-                          {b ? `${b.code}${b.state ? ` · ${b.state}` : ""}` : "Subjects not linked to a syllabus"} · {plural(list.length, "subject")} · {plural(chapters, "chapter")} · {plural(quizzes, "quiz", "quizzes")}
+                          {b ? `${b.code}${b.state ? ` · ${b.state}` : ""}` : "Subjects not linked to a syllabus"} · {plural(list.length, "subject")} · {plural(chapters, "chapter")} · {plural(quizzes, "test", "tests")}
                         </p>
                       </div>
                       {b && (
@@ -391,9 +385,9 @@ export default async function ContentLibraryPage({ searchParams }: PageProps<"/s
               })}
             </div>
           ) : subjects.length ? (
-            <Empty>No subjects match these filters. <Link href="/subjects" className="font-medium text-brand underline">Show all</Link></Empty>
+            <Empty>No subjects match these filters. <Link href="/app/subjects" className="font-medium text-brand underline">Show all</Link></Empty>
           ) : (
-            <Empty>No subjects yet. Add them to a syllabus under <Link href="/curriculum" className="font-medium text-brand underline">Curriculum</Link>.</Empty>
+            <Empty>No subjects yet. Add them to a syllabus under <Link href="/app/curriculum" className="font-medium text-brand underline">Curriculum</Link>.</Empty>
           )}
         </div>
       </div>

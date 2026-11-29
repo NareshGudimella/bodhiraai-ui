@@ -1,3 +1,4 @@
+import type { StudentInsights } from './admin-api';
 import 'server-only';
 import { load } from './load';
 import { seg } from '@/lib/api-path';
@@ -17,6 +18,9 @@ export type Subject = {
   chapters_count?: number;
   /** Not in legacy: per-subject completion (the lessons total feeds the subject cards). */
   completion?: { lessons_total: number; lessons_completed: number; percent: number };
+  /** With `?grades=all` (not in legacy, 2026-11-29). */
+  syllabus?: { id: number; name: string; board: string; grade: string; academic_year: string | null; term: string | null } | null;
+  own_grade?: boolean;
 };
 
 export type Chapter = {
@@ -310,7 +314,8 @@ export const studentApi = {
     get<{ badges: BadgeView[]; earned_count: number; total: number; total_xp: number; completion_percent: number }>(
       '/student/badges',
     ),
-  subjects: () => get<Subject[]>('/student/subjects'),
+  /** `allGrades` (not in legacy, 2026-11-29): every grade the school and syllabuses cover, each with its syllabus. */
+  subjects: (allGrades = false) => get<Subject[]>(`/student/subjects${allGrades ? '?grades=all' : ''}`),
   subject: (id: string) => get<{ subject: Subject; chapters: Chapter[] }>(`/student/subjects/${seg(id)}`),
   chapterLessons: (id: string) =>
     get<{ chapter: { id: number; url_slug?: string; title: string; subject_id: number; subject_slug?: string | null }; lessons: Lesson[]; quiz_state: QuizState }>(
@@ -320,9 +325,9 @@ export const studentApi = {
     get<{ lesson: Lesson; progress: Progress; siblings: Sibling[] }>(
       `/student/lessons/${seg(id)}`,
     ),
-  quizzes: () => get<QuizSummary[]>('/student/quizzes'),
-  quiz: (id: string) => get<Quiz>(`/student/quizzes/${seg(id)}`),
-  attempt: (id: string) => get<AttemptResult>(`/student/attempts/${seg(id)}`),
+  quizzes: () => get<QuizSummary[]>('/student/tests'),
+  quiz: (id: string) => get<Quiz>(`/student/tests/${seg(id)}`),
+  attempt: (id: string) => get<AttemptResult>(`/student/tests/attempts/${seg(id)}`),
   aiSessions: () => get<AiSessionSummary[]>('/student/ai/sessions'),
   aiSession: (id: string | number) =>
     get<{ session: { id: number; public_id?: string; title: string | null }; messages: AiMessage[] }>(`/student/ai/sessions/${seg(id)}`),
@@ -335,6 +340,14 @@ export const studentApi = {
   liveClasses: () => get<{ live_now: LiveClass[]; upcoming: LiveClass[]; past: LiveClass[] }>('/student/live-classes'),
   liveClass: (id: string) => get<LiveClass>(`/student/live-classes/${seg(id)}`),
   assignments: () => get<StudentAssignment[]>('/student/assignments'),
+  /** not in legacy (2026-11-29): the student's own class, attendance and learning summary. */
+  myClass: () => get<MyClass[]>('/student/class'),
+  attendance: (days = 180) => get<MyAttendance>(`/student/attendance?days=${days}`),
+  insights: () => get<StudentInsights | null>('/student/insights'),
+  /** not in legacy (2026-11-29): per subject, the first lesson not opened yet (the planner's Up next). */
+  nextLessons: () => get<NextLesson[]>('/student/next-lessons'),
+  /** not in legacy (2026-11-29): what the student's plan includes (Basic: no AI tutor or PDF downloads). */
+  features: () => get<PlanFeatures>('/student/features'),
   assignment: (id: string) =>
     get<{
       assignment: {
@@ -353,3 +366,24 @@ export const studentApi = {
       submission: Submission | null;
     }>(`/student/assignments/${seg(id)}`),
 };
+
+/** not in legacy (2026-11-29). */
+export type MyClass = {
+  id: number;
+  slug: string | null;
+  label: string;
+  academic_year: string | null;
+  roll_no: string | null;
+  class_teacher: { name: string; email: string | null } | null;
+  students: number;
+  subjects: { name: string; icon: string | null; teacher: string | null }[];
+};
+export type MyAttendance = {
+  since: string;
+  summary: { marked: number; present: number; late: number; absent: number; excused: number; percent: number | null };
+  records: { date: string; status: string; remarks: string | null; class: string }[];
+};
+
+/** not in legacy (2026-11-29): GET /student/features. */
+export type PlanFeatures = { source: 'school' | 'individual'; plan: string | null; ai_tutor: boolean; ai_unlimited: boolean; pdf_downloads: boolean };
+export type NextLesson = { lesson_id: number; lesson_slug: string | null; title: string; type: string; duration_sec: number; subject: string; subject_icon: string | null; chapter: string };

@@ -84,7 +84,7 @@ export default async function SiteImagesPage({ searchParams }: PageProps<"/cms/i
             {browser.folders.map((f) => (
               <Link
                 key={f || "root"}
-                href={f ? `/website/images?folder=${encodeURIComponent(f)}` : "/website/images"}
+                href={f ? `/app/website/images?folder=${encodeURIComponent(f)}` : "/app/website/images"}
                 aria-current={f === browser.folder ? "page" : undefined}
                 scroll={false}
                 className={chip(f === browser.folder)}
@@ -96,7 +96,7 @@ export default async function SiteImagesPage({ searchParams }: PageProps<"/cms/i
           <ul className={grid}>
             {browser.shown.map((img) => <ImageCard key={img.path} image={img} />)}
           </ul>
-          <Pagination base="/website/images" params={params} page={browser.page} lastPage={browser.lastPage} total={browser.files.length} />
+          <Pagination base="/app/website/images" params={params} page={browser.page} lastPage={browser.lastPage} total={browser.files.length} />
         </Panel>
       )}
     </div>

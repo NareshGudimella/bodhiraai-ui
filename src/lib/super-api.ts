@@ -1,3 +1,4 @@
+import type { StudentInsights } from './admin-api';
 import 'server-only';
 import { apiEnvelope } from './api';
 import { load } from './load';
@@ -188,7 +189,15 @@ export type Branch = {
   status: 'active' | 'inactive';
   users_count?: number;
   classes_count?: number;
+  /** not in legacy (2026-11-29): the institution admin's list only. */
+  students_count?: number;
+  teachers_count?: number;
+  parents_count?: number;
+  managers?: BranchManagerRef[];
 };
+export type BranchManagerRef = { id: number; name: string; email: string | null; status: string; last_login_at: string | null };
+/** People (students, teachers, parents) and classes not in any branch. */
+export type BranchUnassigned = { users: number; classes: number };
 
 export type DirectStudent = {
   id: number;
@@ -209,6 +218,13 @@ export type DirectStudent = {
   quiz_attempts?: number;
   quiz_avg?: number | null;
   ai_messages?: number;
+};
+
+export type DirectStudentDetail = DirectStudent & {
+  gender: string | null;
+  subscriptions: (NonNullable<DirectStudent['subscription']> & { created_at: string | null })[];
+  invoices?: { id: number; public_id: string; number: string; plan_name: string | null; cycle: string | null; total_paise: number; currency: string; status: string; issued_at: string | null; paid_at: string | null }[];
+  insights: StudentInsights | null;
 };
 
 type StudentRef = { id: number; public_id: string; name: string; email: string | null };
@@ -309,6 +325,29 @@ export type PlatformUserDetail = {
 /** not in legacy: an audited action by a super admin (GET /super/admin-activity). */
 export type AdminActivity = { id: number; action: string; actor: { id: number; name: string }; subject: string | null; ip: string | null; created_at: string };
 
+export type VideoJobLesson = { id: number; title: string | null; chapter: string | null; subject: string | null };
+export type VideoProcessing = {
+  mode: 'queue' | 'inline';
+  queue_error: string | null;
+  workers: number | null;
+  slots: { concurrency: number; video: number };
+  limits: { max_minutes: number; max_resolution: string };
+  summary: { lessons_processing: number; lessons_failed: number; active: number; waiting: number; delayed: number; failed: number; completed_24h: number; avg_run_minutes: number | null };
+  jobs: {
+    id: string;
+    state: 'active' | 'waiting' | 'prioritized' | 'delayed' | 'failed' | 'completed';
+    lesson: VideoJobLesson | null;
+    attempts_made: number;
+    attempts: number;
+    added_at: string | null;
+    started_at: string | null;
+    finished_at: string | null;
+    run_ms: number | null;
+    error: string | null;
+  }[];
+  lessons: (VideoJobLesson & { status: 'processing' | 'failed'; updated_at: string | null })[];
+};
+
 export const superApi = {
   home: () => load<SuperHome>('/super/home'),
   adminActivity: () => load<AdminActivity[]>('/super/admin-activity'),
@@ -330,6 +369,8 @@ export const superApi = {
         mrr?: number;
       };
       admins: { id: number; name: string; email: string | null; phone: string | null; status: string }[];
+      /** not in legacy (2026-11-29): super admins only. Institution admins may "Login as" their branch managers. */
+      admin_login_as?: boolean;
     }>(`/super/schools/${seg(id)}`),
   /** not in legacy: the school's School Admin accounts. */
   schoolAdmins: (id: string | number) => load<SchoolAdmin[]>(`/super/schools/${seg(id)}/admins`),
@@ -360,6 +401,8 @@ export const superApi = {
       top_users: { name: string; role: string | null; sessions: number }[];
       engagement_14d: { date: string; sessions: number; lessons: number; attempts: number }[];
     }>('/super/ai-usage'),
+  /** not in legacy (2026-11-29): lesson-video transcodes (super admins and content managers). */
+  videoProcessing: () => load<VideoProcessing>('/super/video-processing'),
   health: () =>
     load<{
       overall: string;
@@ -402,6 +445,8 @@ export const superApi = {
     return { staff: data, meta: meta as PageMeta };
   },
   staffMember: (id: string) => load<StaffMember>(`/super/staff/${seg(id)}`),
+  /** not in legacy (2026-11-29): one individual student (`invoices` only for super admin and accounts). */
+  directStudent: (id: string) => load<DirectStudentDetail>(`/super/direct-students/${seg(id)}`),
   directStudents: async (params: URLSearchParams) => {
     const { data, meta } = await apiEnvelope<DirectStudent[]>(`/super/direct-students?${params}`);
     return { students: data, meta: meta as PageMeta };

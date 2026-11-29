@@ -26,7 +26,7 @@ function PlanCard({ p, u, share }: { p: Plan; u: Usage; share: number }) {
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start gap-3 pr-16">
           <div className="min-w-0">
-            <Link href={`/plans/${p.slug ?? p.id}`} className="block truncate text-[15px] font-semibold text-ink after:absolute after:inset-0 group-hover:underline">{p.name}</Link>
+            <Link href={`/app/plans/${p.slug ?? p.id}`} className="block truncate text-[15px] font-semibold text-ink after:absolute after:inset-0 group-hover:underline">{p.name}</Link>
             <p className="truncate font-mono text-[11px] text-ink-3">{p.key}</p>
           </div>
         </div>
@@ -72,7 +72,7 @@ function PlanCard({ p, u, share }: { p: Plan; u: Usage; share: number }) {
         <div className="mt-auto pt-4"><div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
           <StatusPill tone={p.is_active ? "success" : "neutral"}>{p.is_active ? "Live" : "Hidden"}</StatusPill>
           <span className="relative z-10 ml-auto flex items-center gap-2">
-            <Link href={`/plans/${p.slug ?? p.id}`} className={`${smallBtn} bg-card text-ink ring-line hover:bg-primary-light`}>Edit</Link>
+            <Link href={`/app/plans/${p.slug ?? p.id}`} className={`${smallBtn} bg-card text-ink ring-line hover:bg-primary-light`}>Edit</Link>
             <form action={togglePlan.bind(null, p.id)}>
               <button className={`${smallBtn} bg-card text-ink-2 ring-line hover:bg-primary-light`}>{p.is_active ? "Hide" : "Activate"}</button>
             </form>
@@ -119,11 +119,11 @@ export default async function PlansPage() {
           ...plans.filter((p) => p.is_featured).map((p) => ({ label: `★ ${p.name}`, tone: "brand" as const })),
           ...(lapsed ? [{ label: `${plural(lapsed, "lapsed institution")}`, tone: "danger" as const }] : []),
         ]}
-        actions={<Link href="/plans/new" className={heroPrimary}>+ Add plan</Link>}
+        actions={<Link href="/app/plans/new" className={heroPrimary}>+ Add plan</Link>}
         stats={[
           { label: "Plans", value: plans.length, hint: `${active} live · ${plans.length - active} hidden` },
           { label: "Paying customers", value: paying.toLocaleString("en-IN"), hint: trialing ? `+ ${trialing.toLocaleString("en-IN")} on trial` : freeSchools ? `${plural(freeSchools, "institution")} on Free` : "on paid plans" },
-          { label: "Plan MRR", value: inr(totalMrr), hint: <>ARR {inr(totalMrr * 12)} · <Link href="/revenue" className="font-medium text-brand hover:underline">Revenue</Link></> },
+          { label: "Plan MRR", value: inr(totalMrr), hint: <>ARR {inr(totalMrr * 12)} · <Link href="/app/revenue" className="font-medium text-brand hover:underline">Revenue</Link></> },
           { label: "Top earner", value: top && u(top).mrr ? top.name : "—", hint: top && u(top).mrr ? `${inr(u(top).mrr)}/mo${bestSaving ? ` · yearly saves up to ${bestSaving}%` : ""}` : "no paid customers yet" },
         ]}
       />
@@ -175,7 +175,7 @@ export default async function PlansPage() {
                   {plans.map((p) => (
                     <tr key={p.id} className="group relative transition hover:bg-primary-light/40">
                       <td className="px-5 py-3">
-                        <Link href={`/plans/${p.slug ?? p.id}`} className="font-medium text-ink after:absolute after:inset-0 group-hover:underline">{p.is_featured && <span className="text-brand">★ </span>}{p.name}</Link>
+                        <Link href={`/app/plans/${p.slug ?? p.id}`} className="font-medium text-ink after:absolute after:inset-0 group-hover:underline">{p.is_featured && <span className="text-brand">★ </span>}{p.name}</Link>
                         <p className="text-[11px] text-ink-3">{plural(p.features?.length ?? 0, "feature")}</p>
                       </td>
                       <td className="px-3 py-3 text-ink-2">{p.audience === "school" ? "Institutions" : "Students"}</td>
@@ -199,7 +199,7 @@ export default async function PlansPage() {
         </>
       ) : (
         <div className="rounded-2xl bg-card shadow-card ring-1 ring-line">
-          <EmptyState icon="🏷️" title="No plans yet" hint="Add the plans pricing pages and checkout offer." action={<Link href="/plans/new" className={heroPrimary}>+ Add plan</Link>} />
+          <EmptyState icon="🏷️" title="No plans yet" hint="Add the plans pricing pages and checkout offer." action={<Link href="/app/plans/new" className={heroPrimary}>+ Add plan</Link>} />
         </div>
       )}
     </div>

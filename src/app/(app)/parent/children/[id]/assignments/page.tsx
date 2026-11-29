@@ -12,8 +12,8 @@ export default async function ChildAssignmentsPage({ params, searchParams }: Pag
   const sp = (await searchParams).status;
   const status = FILTERS.find((f) => f === sp) ?? "";
   const { student, assignments, totals } = await parentApi.assignments(id);
-  canonical(id, student.public_id, "/children", `/assignments${status ? `?status=${status}` : ""}`);
-  const here = `/children/${student.public_id ?? id}/assignments`;
+  canonical(id, student.public_id, "/app/children", `/app/assignments${status ? `?status=${status}` : ""}`);
+  const here = `/app/children/${student.public_id ?? id}/assignments`;
   const shown = assignments.filter((a) => !status || a.status === status);
   return (
     <div className="space-y-6">

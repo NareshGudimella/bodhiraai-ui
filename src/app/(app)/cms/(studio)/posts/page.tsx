@@ -30,7 +30,7 @@ export default async function CmsPostsPage({ searchParams }: PageProps<"/cms/pos
   const href = (next: Record<string, string>) => {
     const p = new URLSearchParams({ ...(status && { status }), ...(category && { category }), ...next });
     for (const [k, v] of [...p]) if (!v) p.delete(k);
-    return p.size ? `/website/posts?${p}` : "/website/posts";
+    return p.size ? `/app/website/posts?${p}` : "/app/website/posts";
   };
   const categoryName = categories.find((c) => c.slug === category)?.name;
   return (
@@ -39,7 +39,7 @@ export default async function CmsPostsPage({ searchParams }: PageProps<"/cms/pos
         eyebrow="Blog"
         title={categoryName ?? "Posts"}
         subtitle={categoryName ? "Posts in this category" : "Blog articles and success stories"}
-        actions={<Link href="/website/posts/new" className={heroPrimary}>+ New post</Link>}
+        actions={<Link href="/app/website/posts/new" className={heroPrimary}>+ New post</Link>}
         stats={[
           { label: "Posts", value: all, hint: categoryName ? `in ${categoryName}` : `${plural(categories.length, "category", "categories")}` },
           { label: "Published", value: counts.published ?? "—" },
@@ -71,7 +71,7 @@ export default async function CmsPostsPage({ searchParams }: PageProps<"/cms/pos
                   <span aria-hidden className="flex h-10 w-14 shrink-0 items-center justify-center rounded-lg bg-page text-ink-3 ring-1 ring-line sm:h-12 sm:w-20">✍️</span>
                 )}
                 <span className="min-w-0 flex-1 basis-52">
-                  <Link href={`/website/posts/${p.slug}`} className={`${rowLinkClass} line-clamp-2`}>{p.title}</Link>
+                  <Link href={`/app/website/posts/${p.slug}`} className={`${rowLinkClass} line-clamp-2`}>{p.title}</Link>
                   <span className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-ink-3">
                     <span>{p.category?.name ?? "Uncategorised"}</span>
                     <span>{p.author?.name ?? "—"}</span>
@@ -94,11 +94,11 @@ export default async function CmsPostsPage({ searchParams }: PageProps<"/cms/pos
             icon="✍️"
             title={status || category ? "No posts match these filters" : "No posts yet"}
             hint={status || category ? "Try another status or category." : undefined}
-            action={!status && !category ? <Link href="/website/posts/new" className={heroPrimary}>+ New post</Link> : undefined}
+            action={!status && !category ? <Link href="/app/website/posts/new" className={heroPrimary}>+ New post</Link> : undefined}
           />
         )}
       </Panel>
-      <Pagination base="/website/posts" params={params} page={meta.current_page} lastPage={meta.last_page} total={meta.total} />
+      <Pagination base="/app/website/posts" params={params} page={meta.current_page} lastPage={meta.last_page} perPage={meta.per_page} total={meta.total} />
     </div>
   );
 }
