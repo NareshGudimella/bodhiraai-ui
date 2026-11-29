@@ -8,7 +8,7 @@
     "build:next": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "test:worker": "node --test worker/test/",
+    "test:worker": "node --test \"worker/test/*.test.ts\"",
     "test:sanitize": "node --test scripts/sanitize.test.mjs",
     "test:charts": "node --test scripts/chart-scale.test.mjs",
     "cf:build": "opennextjs-cloudflare build && node scripts/cf-assets-headers.mjs",

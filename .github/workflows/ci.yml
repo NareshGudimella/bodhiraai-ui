@@ -16,6 +16,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      # PageProps / LayoutProps / RouteContext are generated route types (.next/types); tsc needs them first.
+      - run: npx next typegen
       - run: npx tsc --noEmit
       # the plain Next build (Cloudflare's Git build uses it unless WORKERS_CI is set). It doesn't call the API.
       - run: npm run build
