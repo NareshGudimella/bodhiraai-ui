@@ -19,11 +19,11 @@ export async function login(_: LoginState | undefined, form: FormData): Promise<
 
   let role: string;
   try {
-    const data = await api<{ token: string; user: { role: string } }>('/auth/login', {
+    const data = await api<{ token: string; refresh_token?: string; user: { role: string } }>('/auth/login', {
       body: { identifier, password, device: 'web' },
       token: null,
     });
-    await setSession(data.token, data.user.role);
+    await setSession(data.token, data.user.role, data.refresh_token);
     await clearImpersonator(); // not in legacy: a stale "Login as" session never outlives a real sign-in
     role = data.user.role;
   } catch (e) {
@@ -97,13 +97,13 @@ export async function confirmHandoff(form: FormData): Promise<void> {
 
   let target: string;
   try {
-    const data = await api<{ token: string; user: { role: string }; next: string }>('/auth/web-handoff/redeem', {
+    const data = await api<{ token: string; refresh_token?: string; user: { role: string }; next: string }>('/auth/web-handoff/redeem', {
       body: { code },
       token: null,
     });
     const old = await getToken();
     if (old) await api('/auth/logout', { method: 'POST', token: old }).catch(() => undefined);
-    await setSession(data.token, data.user.role);
+    await setSession(data.token, data.user.role, data.refresh_token);
     target = safeNextPath(data.next) ?? next ?? homeFor(data.user.role);
   } catch (e) {
     redirect(failed(e instanceof ApiError && (e.status === 422 || e.status === 403) ? 'expired' : 'error'));

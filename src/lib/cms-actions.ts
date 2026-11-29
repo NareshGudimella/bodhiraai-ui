@@ -58,7 +58,7 @@ export async function cmsLogin(_: FormState, form: FormData): Promise<FormState>
   const identifier = String(form.get('identifier') ?? '').trim();
   let role: string;
   try {
-    const data = await api<{ token: string; user: { role: string } }>('/auth/login', {
+    const data = await api<{ token: string; refresh_token?: string; user: { role: string } }>('/auth/login', {
       body: { identifier, password: String(form.get('password') ?? ''), device: 'web' },
       token: null,
     });
@@ -71,7 +71,7 @@ export async function cmsLogin(_: FormState, form: FormData): Promise<FormState>
         values: { identifier },
       };
     }
-    await setSession(data.token, data.user.role);
+    await setSession(data.token, data.user.role, data.refresh_token);
     role = data.user.role;
   } catch (e) {
     if (e instanceof ApiError) return { ok: false, message: e.message, errors: e.errors, values: { identifier } };

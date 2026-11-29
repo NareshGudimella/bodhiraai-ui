@@ -41,9 +41,10 @@ export async function registerStudent(_: FormState, form: FormData): Promise<For
   try {
     const { data, message } = await apiEnvelope<{
       token: string;
+      refresh_token?: string;
       checkout: { subscription_id: number; subscription_public_id?: string; cycle: string } | null;
     }>('/auth/register/student', { body: { ...pick(form, SIGNUP_FIELDS), accept: '1' }, token: null });
-    await setSession(data.token, 'student');
+    await setSession(data.token, 'student', data.refresh_token);
     await setFlash(message);
     target = data.checkout
       ? `/app/checkout/${data.checkout.subscription_public_id ?? data.checkout.subscription_id}?cycle=${data.checkout.cycle}`

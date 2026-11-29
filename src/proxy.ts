@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { areaRoles, GUEST_ONLY, homeFor, PROTECTED_PREFIXES, ROLE_HOME, type Role } from '@/lib/roles';
 import { cleanPath, internalPath, isAppPath, prefixedPath, renamedPath } from '@/lib/routes';
 import { proxySecretHeader } from './lib/proxy-secret';
+import { applySession, cookieHeaderWith, refreshSession } from './lib/session-refresh';
 import { fetchSelf } from './lib/self-fetch';
 import { siteUrl } from './lib/site-url';
 
@@ -30,15 +31,26 @@ export async function proxy(req: NextRequest) {
     });
   }
 
-  const token = req.cookies.get('bodhira_token')?.value;
-  const role = req.cookies.get('bodhira_role')?.value;
+  // not in legacy (2026-11-29): a new access token before this one expires (lib/session-refresh.ts).
+  const session = await refreshSession(req);
+  let token = req.cookies.get('bodhira_token')?.value;
+  let role = req.cookies.get('bodhira_role')?.value;
+  let forward: Headers | undefined;
+  if (session?.kind === 'ended') token = undefined;
+  else if (session) {
+    token = session.access;
+    role = session.role ?? role;
+    forward = new Headers(req.headers);
+    forward.set('cookie', cookieHeaderWith(req, session));
+  }
+  const done = (res: NextResponse) => applySession(res, session);
 
   const toLogin = () => {
     const url = siteUrl('/login', req.nextUrl.href);
     url.searchParams.set('next', path);
-    return NextResponse.redirect(url, 302);
+    return done(NextResponse.redirect(url, 302));
   };
-  const go = (to: string) => NextResponse.redirect(siteUrl(`${to}${req.nextUrl.search}`, req.nextUrl.href), 302);
+  const go = (to: string) => done(NextResponse.redirect(siteUrl(`${to}${req.nextUrl.search}`, req.nextUrl.href), 302));
 
   // Legacy's shared URLs (/account/settings, /chat/…, /notifications/…/read) to the clean ones.
   const legacy = legacyCleanUrl(path);
@@ -59,7 +71,7 @@ export async function proxy(req: NextRequest) {
   const guestPage = GUEST_ONLY.some((p) => under(p));
   // Signed-in users hitting /login or sign-up land on their dashboard (legacy `guest` middleware).
   if (guestPage && token && role && !req.nextUrl.searchParams.has('expired')) {
-    return NextResponse.redirect(siteUrl(homeFor(role), req.nextUrl.href), 302);
+    return done(NextResponse.redirect(siteUrl(homeFor(role), req.nextUrl.href), 302));
   }
 
   // A clean URL shows the signed-in role's own page (lib/routes.ts); guest pages (/website/login) are open.
@@ -79,8 +91,9 @@ export async function proxy(req: NextRequest) {
   const owners = areaRoles(page);
   if (owners && !owners.includes(role as Role) && token && role && role in ROLE_HOME) return go(homeFor(role));
 
-  if (page !== path) return NextResponse.rewrite(new URL(`${page}${req.nextUrl.search}`, req.url));
-  return NextResponse.next();
+  const request = forward ? { request: { headers: forward } } : undefined;
+  if (page !== path) return done(NextResponse.rewrite(new URL(`${page}${req.nextUrl.search}`, req.url), request));
+  return done(NextResponse.next(request));
 }
 
 /** Legacy's shared URLs (one page per role now): their clean equivalents. */
