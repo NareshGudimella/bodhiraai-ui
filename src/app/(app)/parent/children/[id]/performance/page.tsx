@@ -1,88 +1,114 @@
 import Link from "next/link";
-import { Card, Empty, PageHeader, ProgressBar, SectionTitle, Stat, buttonClass } from "@/components/ui";
+import { ProgressRing } from "@/components/charts/ProgressRing";
+import { EmptyState, Panel, StatusPill, heroPrimary } from "@/components/kit";
 import { canonical } from "@/lib/canonical";
 import { parentApi } from "@/lib/parent-api";
-import { ChildTabs } from "../child-tabs";
+import { ChildHeader, PercentBars, plural } from "../child-header";
 
-const RATING = { strong: "text-success", fair: "text-primary-dark", weak: "text-danger" } as const;
+const RATING = {
+  strong: { tone: "success", bar: "bg-success" },
+  fair: { tone: "warning", bar: "bg-primary" },
+  weak: { tone: "danger", bar: "bg-danger" },
+} as const;
+
+const COLOR = { strong: "var(--success)", fair: "var(--primary-dark)", weak: "var(--danger)" } as const;
+
+const Bar = ({ value, className }: { value: number; className: string }) => (
+  <div className="h-1.5 overflow-hidden rounded-full bg-line">
+    <div className={`h-full rounded-full ${className}`} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
+  </div>
+);
 
 export default async function ChildPerformancePage({ params }: PageProps<"/parent/children/[id]/performance">) {
   const { id } = await params;
   const p = await parentApi.performance(id);
-  canonical(id, p.student.public_id, "/parent/children", "/performance");
+  canonical(id, p.student.public_id, "/children", "/performance");
   // Legacy "Needs attention": weak subjects first, then fair ones.
   const weak = p.by_subject.filter((s) => s.rating === "weak");
   const fair = p.by_subject.filter((s) => s.rating === "fair");
+  const started = p.progress.reduce((n, s) => n + s.started, 0);
+  const completed = p.progress.reduce((n, s) => n + s.completed, 0);
+  const attempts = p.by_subject.reduce((n, s) => n + s.attempts, 0);
   return (
-    <>
-      <PageHeader back={{ href: "/parent", label: "Dashboard" }} title={p.student.name} />
-      <ChildTabs id={p.student.public_id ?? id} current="/performance" />
-      <div className="max-w-xs">
-        <Stat label="Overall quiz average" value={`${p.overall_avg}%`} />
-      </div>
-      <div className="mt-8 grid gap-8 [&>*]:min-w-0 lg:grid-cols-2">
-        <section>
-          <SectionTitle>Quiz scores by subject</SectionTitle>
+    <div className="space-y-6">
+      <ChildHeader
+        id={p.student.public_id ?? id}
+        current="/performance"
+        student={p.student}
+        stats={[
+          { label: "Quiz average", value: `${p.overall_avg}%`, hint: attempts ? plural(attempts, "attempt") : "No quizzes yet" },
+          { label: "Subjects", value: p.by_subject.length, hint: "with quiz scores" },
+          { label: "Lessons done", value: `${completed}/${started}`, hint: "completed / started" },
+          { label: "Needs attention", value: weak.length + fair.length, hint: weak.length ? `${plural(weak.length, "weak subject")}` : "No weak subjects" },
+        ]}
+        aside={<ProgressRing value={attempts ? p.overall_avg : null} label="Overall quiz average" size={76} />}
+      />
+
+      {p.by_subject.length > 0 && (
+        <Panel title="Average by subject" subtitle="Quiz average per subject, in percent.">
+          <PercentBars label="Quiz average by subject" bars={p.by_subject.map((s) => ({ key: String(s.subject_id), label: s.subject, value: s.avg_percent, color: COLOR[s.rating] }))} />
+        </Panel>
+      )}
+
+      <div className="grid gap-6 [&>*]:min-w-0 lg:grid-cols-3">
+        <Panel title="Quiz scores by subject" flush className="lg:col-span-2">
           {p.by_subject.length ? (
-            <ul className="space-y-2">
+            <ul className="divide-y divide-line">
               {p.by_subject.map((s) => (
-                <li key={s.subject_id}>
-                  <Card className="p-4">
-                    <div className="mb-2 flex items-baseline justify-between gap-2">
-                      <span className="font-medium text-ink">{s.icon} {s.subject}</span>
-                      <span className={`text-sm font-semibold capitalize ${RATING[s.rating]}`}>{s.avg_percent}% · {s.rating}</span>
-                    </div>
-                    <ProgressBar value={s.avg_percent} />
-                    <p className="mt-1 text-xs text-ink-3">{s.attempts} {s.attempts === 1 ? "attempt" : "attempts"}</p>
-                  </Card>
+                <li key={s.subject_id} className="px-5 py-3.5">
+                  <div className="mb-2 flex items-center justify-between gap-3">
+                    <span className="min-w-0 truncate font-medium text-ink">{s.icon} {s.subject}</span>
+                    <span className="flex shrink-0 items-center gap-3">
+                      <span className="text-sm font-semibold tabular-nums text-ink">{s.avg_percent}%</span>
+                      <StatusPill tone={RATING[s.rating].tone}><span className="capitalize">{s.rating}</span></StatusPill>
+                    </span>
+                  </div>
+                  <Bar value={s.avg_percent} className={RATING[s.rating].bar} />
+                  <p className="mt-1.5 text-xs text-ink-3">{plural(s.attempts, "attempt")}</p>
                 </li>
               ))}
             </ul>
           ) : (
-            <Empty>No quizzes taken yet.</Empty>
+            <EmptyState icon="📝" title="No quizzes taken yet" hint="Subject scores appear after the first quiz." />
           )}
-        </section>
-        <section>
-          <SectionTitle>Lesson progress</SectionTitle>
-          {p.progress.length ? (
-            <ul className="space-y-2">
-              {p.progress.map((s) => (
-                <li key={s.subject}>
-                  <Card className="p-4">
-                    <div className="mb-2 flex justify-between text-sm">
-                      <span className="font-medium text-ink">{s.subject}</span>
-                      <span className="text-ink-2">{s.completed}/{s.started} done</span>
-                    </div>
-                    <ProgressBar value={s.started ? (s.completed / s.started) * 100 : 0} done={s.completed === s.started} />
-                  </Card>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <Empty>No lessons started yet.</Empty>
-          )}
-        </section>
-        <section>
-          <SectionTitle>⚠️ Needs attention</SectionTitle>
+        </Panel>
+
+        <Panel title="⚠️ Needs attention" className="h-fit">
           {weak.length || fair.length ? (
             <ul className="space-y-2">
               {[...weak, ...fair].map((s) => (
-                <li key={s.subject_id}>
-                  <Card className={`p-3 ${s.rating === "weak" ? "bg-danger-light" : ""}`}>
-                    <p className="font-medium text-ink">{s.icon} {s.subject}</p>
-                    <p className="text-xs text-ink-2">
-                      {s.rating === "weak" ? "Below class average" : "Room to improve"} · {s.avg_percent}%
-                    </p>
-                  </Card>
+                <li key={s.subject_id} className={`rounded-xl px-3.5 py-2.5 ring-1 ring-inset ${s.rating === "weak" ? "bg-danger-light ring-danger/20" : "bg-warning-light ring-warning/20"}`}>
+                  <p className="font-medium text-ink">{s.icon} {s.subject}</p>
+                  <p className="text-xs text-ink-2">{s.rating === "weak" ? "Below class average" : "Room to improve"} · {s.avg_percent}%</p>
                 </li>
               ))}
             </ul>
           ) : (
-            <Empty>{p.overall_avg > 0 ? "Great job! No weak areas detected." : "No quiz data available yet."}</Empty>
+            <p className="rounded-xl bg-success/10 px-3.5 py-3 text-sm text-success ring-1 ring-inset ring-success/20">
+              {p.overall_avg > 0 ? "Great job! No weak areas detected." : "No quiz data available yet."}
+            </p>
           )}
-          <Link href="/parent/chat" className={`${buttonClass} mt-3 w-full`}>💬 Message Teacher</Link>
-        </section>
+          <Link href="/messages" className={`${heroPrimary} mt-4 block text-center`}>💬 Message Teacher</Link>
+        </Panel>
       </div>
-    </>
+
+      <Panel title="Lesson progress" subtitle="Lessons completed out of those started, per subject." flush>
+        {p.progress.length ? (
+          <ul className="grid divide-y divide-line sm:grid-cols-2 sm:divide-y-0 [&>*]:min-w-0">
+            {p.progress.map((s) => (
+              <li key={s.subject} className="px-5 py-3.5 sm:border-b sm:border-line">
+                <div className="mb-2 flex justify-between gap-3 text-sm">
+                  <span className="truncate font-medium text-ink">{s.subject}</span>
+                  <span className="shrink-0 tabular-nums text-ink-2">{s.completed}/{s.started} done</span>
+                </div>
+                <Bar value={s.started ? (s.completed / s.started) * 100 : 0} className={s.completed === s.started ? "bg-success" : "bg-primary"} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState icon="📖" title="No lessons started yet" />
+        )}
+      </Panel>
+    </div>
   );
 }

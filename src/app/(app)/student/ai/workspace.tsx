@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
-import { Card, PageHeader, secondaryButtonClass } from "@/components/ui";
+import { EmptyState, heroPrimary } from "@/components/kit";
 import { ApiError } from "@/lib/api";
 import { canonical } from "@/lib/canonical";
 import { studentApi } from "@/lib/student-api";
 import { Chat } from "./chat";
 import { RetryButton } from "./retry-button";
+import { plural } from "../parts";
 
 /** Carbon diffForHumans, short: "5 minutes ago". */
 function ago(iso: string): string {
@@ -47,42 +48,39 @@ export async function AiWorkspace({ sessionId, fresh = false }: { sessionId?: st
     return (
       <>
         <Header />
-        <Card>
-          <div role="alert" className="py-6 text-center">
-            <p className="text-4xl" aria-hidden>🤖</p>
-            <p className="mt-2 font-semibold text-brand">
-              {status === 429 ? "Too many requests" : "The AI tutor is unavailable right now"}
-            </p>
-            <p className="mt-1 text-sm text-ink-2">
-              {status === 429 ? "Please wait a moment and try again." : "Please try again in a moment."}
-            </p>
-            <div className="mt-4">
-              <RetryButton />
-            </div>
-          </div>
-        </Card>
+        <div role="alert" className="rounded-2xl bg-card shadow-card ring-1 ring-line">
+          <EmptyState
+            icon="🤖"
+            title={status === 429 ? "Too many requests" : "The AI tutor is unavailable right now"}
+            hint={status === 429 ? "Please wait a moment and try again." : "Please try again in a moment."}
+            action={<RetryButton />}
+          />
+        </div>
       </>
     );
   }
   const { sessions, tokens, current } = data;
-  if (sessionId && current) canonical(sessionId, current.session.public_id, "/student/ai");
+  if (sessionId && current) canonical(sessionId, current.session.public_id, "/ai-tutor");
 
   return (
     <>
       <Header />
-      <div className="flex flex-col gap-4 lg:flex-row">
-        <nav aria-label="Conversations" className="lg:w-64 lg:shrink-0">
-          <ul className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+        <nav aria-label="Conversations" className="lg:sticky lg:top-4 lg:w-72 lg:shrink-0 lg:overflow-hidden lg:rounded-2xl lg:bg-card lg:shadow-card lg:ring-1 lg:ring-line">
+          <p className="hidden border-b border-line px-4 py-3 text-xs font-semibold uppercase tracking-wide text-ink-3 lg:block">
+            {sessions.length ? plural(sessions.length, "conversation") : "No conversations yet"}
+          </p>
+          <ul className="flex gap-2 overflow-x-auto pb-1 lg:max-h-[65vh] lg:flex-col lg:gap-0.5 lg:overflow-y-auto lg:p-2">
             {sessions.map((s) => (
               <li key={s.id} className="shrink-0">
                 <Link
-                  href={`/student/ai/${s.public_id ?? s.id}`}
+                  href={`/ai-tutor/${s.public_id ?? s.id}`}
                   aria-current={current?.session.id === s.id ? "page" : undefined}
-                  className="block max-w-56 truncate rounded-lg px-3 py-2 text-sm text-ink-2 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold aria-[current=page]:text-brand aria-[current=page]:ring-1 aria-[current=page]:ring-line lg:max-w-none"
+                  className="block max-w-56 truncate rounded-xl bg-card px-3 py-2 text-sm text-ink-2 ring-1 ring-line transition hover:bg-primary-light/60 aria-[current=page]:bg-primary-light aria-[current=page]:font-semibold aria-[current=page]:text-ink lg:max-w-none lg:bg-transparent lg:ring-0 lg:aria-[current=page]:ring-1"
                 >
-                  <span className="block truncate">{s.title || "New conversation"}</span>
+                  <span className="block truncate">💬 {s.title || "New conversation"}</span>
                   <span className="block text-xs font-normal text-ink-3">
-                    {s.messages_count} {s.messages_count === 1 ? "message" : "messages"}
+                    {plural(s.messages_count, "message")}
                     {(s.last_message_at ?? s.updated_at) && ` · ${ago(s.last_message_at ?? s.updated_at!)}`}
                   </span>
                 </Link>
@@ -103,14 +101,17 @@ export async function AiWorkspace({ sessionId, fresh = false }: { sessionId?: st
 
 function Header() {
   return (
-    <PageHeader
-      title="AI Tutor"
-      subtitle="Ask questions and get step-by-step help."
-      action={
-        <Link href="/student/ai/new" className={secondaryButtonClass}>
-          + New chat
-        </Link>
-      }
-    />
+    <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-4">
+        <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary-light text-2xl ring-1 ring-line">🤖</span>
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-[28px]">AI Tutor</h1>
+          <p className="text-sm text-ink-2">Ask questions and get step-by-step help.</p>
+        </div>
+      </div>
+      <Link href="/ai-tutor/new" className={heroPrimary}>
+        + New chat
+      </Link>
+    </header>
   );
 }

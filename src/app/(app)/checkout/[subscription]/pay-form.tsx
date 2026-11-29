@@ -61,7 +61,7 @@ export function PayForm({
 
   const error = state?.errors ? Object.values(state.errors)[0]?.[0] : state?.message;
   return (
-    <form ref={form} action={action} className="mt-6">
+    <form ref={form} action={action} className="mt-5">
       {!demo && <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />}
       <input type="hidden" name="cycle" value={cycle} />
       <input type="hidden" name="razorpay_payment_id" />
@@ -70,11 +70,11 @@ export function PayForm({
       <input type="hidden" name="demo" value={demo ? "1" : "0"} />
       {error && <p role="alert" className="mb-3 rounded-lg bg-danger-light px-3 py-2 text-sm text-danger">{error}</p>}
       {demo ? (
-        <button type="submit" disabled={pending} className="w-full rounded-lg bg-brand py-3 font-semibold text-primary-light hover:bg-brand-mid disabled:opacity-60">
+        <button type="submit" disabled={pending} className="w-full rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-on-brand shadow-xs transition hover:bg-brand-mid disabled:opacity-60">
           {pending ? "Processing…" : "Simulate payment → Generate invoice →"}
         </button>
       ) : (
-        <button type="button" onClick={launch} disabled={pending} className="w-full rounded-lg bg-brand py-3 font-semibold text-primary-light hover:bg-brand-mid disabled:opacity-60">
+        <button type="button" onClick={launch} disabled={pending} className="w-full rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-on-brand shadow-xs transition hover:bg-brand-mid disabled:opacity-60">
           {pending ? "Processing…" : `Pay ₹${total} with Razorpay →`}
         </button>
       )}

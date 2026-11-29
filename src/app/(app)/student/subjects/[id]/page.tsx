@@ -1,43 +1,58 @@
 import Link from "next/link";
-import { Card, Empty, PageHeader } from "@/components/ui";
-import { cardTone } from "@/lib/appearance";
+import { ProgressRing } from "@/components/charts/ProgressRing";
+import { EmptyState, PageHero, Panel, Trail, rowClass, rowLinkClass, tintTile } from "@/components/kit";
 import { canonical } from "@/lib/canonical";
 import { studentApi } from "@/lib/student-api";
+import { RowArrow, plural } from "../../parts";
 
 export default async function SubjectPage({ params }: PageProps<"/student/subjects/[id]">) {
   const { id } = await params;
   const { subject, chapters } = await studentApi.subject(id);
-  canonical(id, subject.url_slug, "/student/subjects");
+  canonical(id, subject.url_slug, "/subjects");
+  const accent = subject.color || "var(--primary-dark)";
+  const lessons = chapters.reduce((n, c) => n + (c.lessons_count ?? 0), 0);
+  const c = subject.completion;
 
   return (
-    <>
-      <PageHeader
-        back={{ href: "/student/subjects", label: "Subjects" }}
-        title={`${subject.icon ?? "📘"} ${subject.name}`}
+    <div className="space-y-6">
+      <Trail items={[{ href: "/subjects", label: "Subjects" }, { label: subject.name }]} />
+      <PageHero
+        icon={subject.icon ?? "📘"}
+        accent={accent}
+        eyebrow={subject.grade ? `Grade ${subject.grade}` : "Subject"}
+        title={subject.name}
         subtitle={subject.description ?? undefined}
+        stats={[
+          { label: "Chapters", value: chapters.length },
+          { label: "Lessons", value: c?.lessons_total ?? lessons },
+          ...(c ? [{ label: "Completed", value: `${c.lessons_completed}/${c.lessons_total}`, hint: c.lessons_completed ? "lessons done" : "start with chapter 1" }] : []),
+        ]}
+        aside={c ? <ProgressRing value={c.lessons_total ? c.percent : null} label="Your progress" size={76} color={accent} /> : undefined}
       />
-      {chapters.length ? (
-        <ol className="space-y-2">
-          {chapters.map((c, i) => (
-            <li key={c.id}>
-              <Link href={`/student/chapters/${c.url_slug ?? c.id}`} className="block">
-                <Card className="ccard flex items-center gap-4 p-4 transition hover:ring-primary" style={cardTone(i)}>
-                  <span className="ccard-tile flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold">
-                    {i + 1}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium text-ink">{c.title}</p>
-                    {c.description && <p className="truncate text-xs text-ink-2">{c.description}</p>}
-                  </div>
-                  <span className="shrink-0 text-xs text-ink-3">{c.lessons_count ?? 0} lessons</span>
-                </Card>
-              </Link>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <Empty>No chapters have been published for this subject yet.</Empty>
-      )}
-    </>
+
+      <Panel title="Chapters" subtitle={chapters.length ? `${plural(chapters.length, "chapter")} in learning order` : undefined} flush>
+        {chapters.length ? (
+          <ol className="divide-y divide-line">
+            {chapters.map((ch, i) => (
+              <li key={ch.id} className={rowClass}>
+                <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl text-sm font-semibold tabular-nums ring-1 ring-line" style={tintTile(subject.color)}>
+                  {i + 1}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <Link href={`/chapters/${ch.url_slug ?? ch.id}`} className={rowLinkClass}>{ch.title}</Link>
+                  {ch.description && <p className="mt-0.5 line-clamp-2 text-[13px] text-ink-2">{ch.description}</p>}
+                  <p className={`mt-1 text-xs ${ch.lessons_count ? "text-ink-3" : "font-medium text-warning"}`}>
+                    {ch.lessons_count ? plural(ch.lessons_count, "lesson") : "No lessons yet"}
+                  </p>
+                </div>
+                <RowArrow />
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <EmptyState icon="📖" title="No chapters yet" hint="No chapters have been published for this subject yet." />
+        )}
+      </Panel>
+    </div>
   );
 }

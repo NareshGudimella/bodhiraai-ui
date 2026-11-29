@@ -1,9 +1,9 @@
-export const ASSIGNMENT_STATUS: Record<string, { label: string; tone: "success" | "brand" | "neutral" }> = {
+export const ASSIGNMENT_STATUS: Record<string, { label: string; tone: "success" | "warning" | "neutral" | "danger" }> = {
   graded: { label: "Graded", tone: "success" },
-  submitted: { label: "Submitted", tone: "brand" },
-  pending: { label: "To do", tone: "neutral" },
+  submitted: { label: "Submitted", tone: "success" },
+  pending: { label: "To do", tone: "warning" },
   // The API says `missed`; legacy's web calls it Overdue.
-  missed: { label: "Overdue", tone: "neutral" },
+  missed: { label: "Overdue", tone: "danger" },
 };
 
 /** Due dates as the teacher entered them (stored wall-clock, labelled UTC; see docs/migration-plan.md). */

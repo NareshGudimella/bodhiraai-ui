@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
-import { Card, PageHeader } from "@/components/ui";
+import { PageHero, Trail } from "@/components/kit";
 import { cmsApi } from "@/lib/cms-api";
 import { PostForm } from "../post-form";
+import { requireRole } from "@/lib/dal";
+import { WEBSITE } from "@/lib/roles";
 
 export const metadata: Metadata = { title: "New post" };
 
 export default async function NewPostPage() {
+  await requireRole(...WEBSITE);
   const { categories, tags } = await cmsApi.postOptions();
   return (
-    <>
-      <PageHeader back={{ href: "/cms/posts", label: "Posts" }} title="New post" />
-      <Card><PostForm post={null} categories={categories} tags={tags} cover={null} /></Card>
-    </>
+    <div className="space-y-6">
+      <Trail items={[{ href: "/website/posts", label: "Posts" }, { label: "New post" }]} />
+      <PageHero eyebrow="Blog" title="New post" subtitle="Write the article, then publish it now, schedule it or keep it as a draft." />
+      <PostForm post={null} categories={categories} tags={tags} cover={null} />
+    </div>
   );
 }

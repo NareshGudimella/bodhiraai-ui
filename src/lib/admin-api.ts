@@ -2,6 +2,7 @@ import 'server-only';
 import { apiEnvelope } from './api';
 import { load } from './load';
 import { seg } from '@/lib/api-path';
+import type { Branch } from './super-api';
 
 /** Typed reads for /api/v1/admin/* (legacy contract plus the two web helpers). */
 
@@ -17,7 +18,12 @@ export type AdminUserRow = {
   grade: string | null;
   status: string;
   avatar: string | null;
+  /** not in legacy: the branch (null = the whole institution). */
+  branch_id?: number | null;
+  branch?: BranchRef | null;
 };
+
+export type BranchRef = { id: number; public_id: string; name: string; code: string | null };
 
 export type AdminUser = AdminUserRow & { username: string | null; gender: string | null; dob: string | null };
 
@@ -59,6 +65,8 @@ export type AdminContent = {
 };
 
 export const adminApi = {
+  /** not in legacy: the institution's branches and the cap (admins only). */
+  branches: () => load<{ max_branches: number; branches: Branch[] }>('/admin/branches'),
   home: () =>
     load<{
       admin: { name: string; school: string | null; school_code: string | null };
@@ -78,6 +86,8 @@ export const adminApi = {
     const { data, meta } = await apiEnvelope<AdminUserRow[]>(`/admin/users?${params}`);
     return { users: data, meta: meta as PageMeta };
   },
+  /** Branch choices for forms and filters: the admin's own; a branch manager is pinned to its branch by the API. */
+  branchOptions: async (role: string): Promise<Branch[]> => (role === 'admin' ? (await load<{ branches: Branch[] }>('/admin/branches')).branches : []),
   /** Seat usage vs the school's caps (null without a school). */
   seats: () =>
     load<{ teachers_used: number; teachers_max: number; students_used: number; students_max: number } | null>('/admin/users/seats'),
@@ -92,6 +102,8 @@ export const adminApi = {
         class_teacher: string | null;
         students_count: number;
         subjects_count: number;
+        branch_id?: number | null;
+        branch?: BranchRef | null;
       }[]
     >('/admin/classes'),
   class: (id: string) =>
@@ -122,7 +134,7 @@ export const adminApi = {
   syllabi: () =>
     load<{
       school: { id: number; name: string };
-      syllabi: { id: number; board: string; grade: string; name: string; description: string | null; subjects_count: number }[];
+      syllabi: { id: number; board: string; grade: string; name: string; description: string | null; subjects_count: number; academic_year?: string | null; term?: string | null }[];
       opted_ids: number[];
     }>('/admin/syllabi'),
 };

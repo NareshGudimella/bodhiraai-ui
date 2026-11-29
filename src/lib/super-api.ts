@@ -12,13 +12,30 @@ export type SchoolRow = {
   name: string;
   code: string;
   email: string | null;
-  plan: string;
+  /** Absent for Sales (and the other money fields below). not in legacy */
+  plan?: string;
   status: string;
   users_count: number;
   classes_count: number;
   city: string | null;
   state: string | null;
-  plan_expires_at: string | null;
+  plan_expires_at?: string | null;
+  /** not in legacy: branch allowance (absent for Sales) */
+  max_branches?: number;
+  /** not in legacy (2026-11-29): the detailed list. max_* are absent for Sales. */
+  phone?: string | null;
+  country?: string | null;
+  max_students?: number;
+  max_teachers?: number;
+  students_count?: number;
+  teachers_count?: number;
+  parents_count?: number;
+  admins_count?: number;
+  branches_count?: number;
+  syllabi_count?: number;
+  last_active_at?: string | null;
+  created_by_name?: string | null;
+  created_at?: string | null;
   /** The "Bodhira Direct" school (self sign-up students). not in legacy */
   is_direct?: boolean;
 };
@@ -32,6 +49,7 @@ export type SchoolAdmin = {
   status: string;
   last_login_at: string | null;
   created_at: string | null;
+  updated_at?: string | null;
 };
 
 export type SchoolModel = {
@@ -45,13 +63,16 @@ export type SchoolModel = {
   city: string | null;
   state: string | null;
   country: string;
-  plan: string;
+  plan?: string;
   status: string;
   created_at: string | null;
-  plan_expires_at: string | null;
-  max_teachers: number;
-  max_students: number;
-  ai_daily_token_limit: number;
+  plan_expires_at?: string | null;
+  max_teachers?: number;
+  max_students?: number;
+  ai_daily_token_limit?: number;
+  /** not in legacy: multi-branch when above 1; accounts and super only. */
+  max_branches?: number;
+  created_by?: number | null;
   logo: string | null;
   settings: { theme?: Record<string, string> } | null;
   /** The "Bodhira Direct" school: no delete, deactivate, billing or seat caps. not in legacy */
@@ -65,6 +86,21 @@ export type Syllabus = {
   name: string;
   slug: string;
   description: string | null;
+  sort_order: number;
+  is_active: boolean;
+  /** not in legacy: optional academic year (2025-26) and term (Semester 1) */
+  academic_year?: string | null;
+  term?: string | null;
+  updated_at?: string | null;
+};
+
+/** not in legacy: a board a syllabus belongs to (`Syllabus.board` is its code) */
+export type Board = {
+  id: number;
+  code: string;
+  name: string;
+  type: 'national' | 'state' | 'international' | 'other';
+  state: string | null;
   sort_order: number;
   is_active: boolean;
 };
@@ -123,17 +159,159 @@ export type IntegrationItem = {
   secrets: Record<string, boolean>;
 };
 
+export type StaffRole = 'content_manager' | 'cms_manager' | 'sales' | 'accounts' | 'seo';
+
+/** not in legacy: a platform staff account (/super/staff). */
+export type StaffMember = {
+  id: number;
+  public_id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  role: StaffRole;
+  role_label: string;
+  status: string;
+  last_login_at: string | null;
+  created_at: string | null;
+};
+
+/** not in legacy: a branch of an institution (/admin/branches, /super/schools/:school/branches). */
+export type Branch = {
+  id: number;
+  public_id: string;
+  school_id: number;
+  name: string;
+  code: string | null;
+  address: string | null;
+  city: string | null;
+  state: string | null;
+  status: 'active' | 'inactive';
+  users_count?: number;
+  classes_count?: number;
+};
+
+export type DirectStudent = {
+  id: number;
+  public_id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  username: string | null;
+  grade: string | null;
+  status: string;
+  created_at: string | null;
+  subscription: { public_id: string; plan: string; status: string; trial_ends_at: string | null; current_period_end: string | null } | null;
+  /** not in legacy (2026-11-29): detail for the list */
+  last_login_at?: string | null;
+  syllabus?: { name: string; board: string; grade: string } | null;
+  parents_count?: number;
+  lessons_completed?: number;
+  quiz_attempts?: number;
+  quiz_avg?: number | null;
+  ai_messages?: number;
+};
+
+type StudentRef = { id: number; public_id: string; name: string; email: string | null };
+export type PlatformSubscription = { id: number; public_id: string; plan: string; status: string; trial_ends_at: string | null; current_period_end: string | null; created_at: string | null; student: StudentRef };
+export type PlatformInvoice = {
+  id: number;
+  public_id: string;
+  number: string;
+  plan_name: string | null;
+  cycle: string | null;
+  total_paise: number;
+  currency: string;
+  status: string;
+  issued_at: string | null;
+  paid_at: string | null;
+  student: StudentRef;
+};
+
+/** not in legacy (2026-11-29): `meta.summary` of GET /super/subscriptions (the search applies, the status filter doesn't). */
+export type SubscriptionSummary = { by_status: Record<string, number>; trials_ending_7d: number; trials_over: number; renewing_7d: number; period_ended: number };
+/** not in legacy (2026-11-29): `meta.summary` of GET /super/invoices, count and ₹ per status (the search applies). */
+export type InvoiceSummary = { by_status: Record<string, { count: number; total_paise: number }> };
+
 export const ENQUIRY_STATUSES = ['new', 'contacted', 'enrolled', 'closed'] as const;
 
 export const PLAN_KEYS = ['free', 'starter', 'pro', 'enterprise'] as const;
 
+type Delta = { current: number; previous: number };
+export type SuperHome = {
+  platform: Record<string, number>;
+  growth: { date: string; users: number; attempts: number }[];
+  top_schools: { id: number; slug?: string; name: string; code: string; plan: string; users_count: number; classes_count: number; status: string }[];
+  trends: {
+    series_30d: { date: string; users: number; students: number; teachers: number; parents: number; attempts: number; lessons: number; ai_messages: number }[];
+    totals: Record<'users' | 'students' | 'teachers' | 'parents' | 'attempts' | 'lessons' | 'ai_messages', Delta>;
+  };
+  breakdowns: {
+    users_by_role: Record<string, number>;
+    users_by_status: Record<string, number>;
+    institutions_by_plan: Record<string, number>;
+    institutions_by_status: Record<string, number>;
+    students: { direct: number; institution: number };
+  };
+  revenue: {
+    months: { month: string; collected: number; invoiced: number; invoices: number }[];
+    individual_subscriptions: { trialing: number; paid: number; other: number };
+  };
+  engagement: {
+    quiz_avg_percent_30d: number | null;
+    quiz_attempts_30d: number;
+    attendance_percent_30d: number | null;
+    ai_tokens_today: number;
+    ai_messages_today: number;
+    ai_daily_limit_per_user: number;
+  };
+  attention: {
+    expiring_plans: { id: number; slug: string; name: string; plan: string; plan_expires_at: string; days_left: number }[];
+    seat_pressure: { id: number; slug: string; name: string; seat: 'teachers' | 'students'; used: number; max: number; percent: number }[];
+    pending_approvals: { count: number; items: { id: number; name: string; role: string; school: string | null; school_id: number | null; school_slug: string | null; created_at: string | null }[] };
+  };
+  recent: {
+    institutions: { id: number; slug: string; name: string; plan: string; created_at: string | null }[];
+    signups: { id: number; name: string; role: string; created_at: string | null }[];
+    leads_7d: { demo_requests: number; contacts: number; total: number };
+  };
+};
+
+/** not in legacy (2026-11-29): per-row detail of GET /super/users (0 / null where a field doesn't apply to the role). */
+export type PlatformUserDetail = {
+  school_id?: number | null;
+  school_slug?: string | null;
+  grade?: string | null;
+  gender?: string | null;
+  branch?: string | null;
+  last_login_at?: string | null;
+  classes?: string | null;
+  parents_count?: number;
+  children_count?: number;
+  classes_led?: number;
+  lessons_completed?: number;
+  quiz_attempts?: number;
+  quiz_avg?: number | null;
+  subscription?: { plan: string; status: string } | null;
+  /** Parents only (null for other roles). Nested timestamps are UTC without a zone marker. */
+  family?: {
+    children: { name: string; relation: string | null; grade: string | null; school: string | null; classes: string | null; last_login_at: string | null; lessons: number; quiz_avg: number | null }[];
+    conversations: number; messages_sent: number; last_message_at: string | null;
+  } | null;
+  /** Teachers only (null for other roles). */
+  teaching?: {
+    subjects: string | null; classes: number; students: number; assignments: number; to_grade: number;
+    quizzes: number; quizzes_published: number; live_upcoming: number; live_held: number;
+  } | null;
+  /** Super admins only (not in legacy, 2026-11-29). */
+  access?: { sessions: number; actions_30d: number; impersonations_30d: number; last_action: string | null; last_action_at: string | null } | null;
+};
+
+/** not in legacy: an audited action by a super admin (GET /super/admin-activity). */
+export type AdminActivity = { id: number; action: string; actor: { id: number; name: string }; subject: string | null; ip: string | null; created_at: string };
+
 export const superApi = {
-  home: () =>
-    load<{
-      platform: Record<string, number>;
-      growth: { date: string; users: number; attempts: number }[];
-      top_schools: { id: number; slug?: string; name: string; code: string; plan: string; users_count: number; classes_count: number; status: string }[];
-    }>('/super/home'),
+  home: () => load<SuperHome>('/super/home'),
+  adminActivity: () => load<AdminActivity[]>('/super/admin-activity'),
   schools: async (params: URLSearchParams) => {
     const { data, meta } = await apiEnvelope<SchoolRow[]>(`/super/schools?${params}`);
     return { schools: data, meta: meta as PageMeta };
@@ -149,7 +327,7 @@ export const superApi = {
         subjects: number;
         attendance_percent: number;
         avg_quiz_percent: number;
-        mrr: number;
+        mrr?: number;
       };
       admins: { id: number; name: string; email: string | null; phone: string | null; status: string }[];
     }>(`/super/schools/${seg(id)}`),
@@ -157,7 +335,7 @@ export const superApi = {
   schoolAdmins: (id: string | number) => load<SchoolAdmin[]>(`/super/schools/${seg(id)}/admins`),
   users: async (params: URLSearchParams) => {
     const { data, meta } = await apiEnvelope<
-      { id: number; name: string; email: string | null; phone: string | null; role: string; school: string | null; status: string; created_at: string | null }[]
+      ({ id: number; name: string; email: string | null; phone: string | null; role: string; school: string | null; status: string; created_at: string | null } & PlatformUserDetail)[]
     >(`/super/users?${params}`);
     return { users: data, meta: meta as PageMeta };
   },
@@ -168,6 +346,13 @@ export const superApi = {
       by_plan: { plan: string; count: number; price: number; mrr_contribution: number }[];
       by_status: { active: number; inactive: number; suspended: number };
       expiring_soon: { id: number; slug?: string; name: string; plan: string; plan_expires_at: string }[];
+      /** not in legacy (2026-11-29) */
+      lapsed: { id: number; slug?: string; name: string; plan: string; plan_expires_at: string; mrr: number }[];
+      lapsed_mrr: number;
+      expiring_mrr: number;
+      individual: { plan: string; name: string; monthly: number; active: number; trialing: number }[];
+      individual_mrr: number;
+      collected_12m: { month: string; institutions: number; individuals: number }[];
     }>('/super/revenue'),
   aiUsage: () =>
     load<{
@@ -183,12 +368,24 @@ export const superApi = {
       node_version?: string;
       app_url?: string | null;
       checked_at: string;
+      /** not in legacy (2026-11-29) */
+      runtime?: {
+        uptime_s: number; started_at: string; platform: string; timezone: string; cpus: number; load_avg: number[];
+        memory: { rss: number; heap_used: number; heap_total: number; system_total: number; system_free: number };
+      };
+      database?: {
+        version: string | null; size_bytes: number | null; started_at: string | null; connections: number | null; max_connections: number | null;
+        migrations_applied: number | null; last_migration_at: string | null; tables: { name: string; rows: number; bytes: number }[];
+      };
+      queue?: { waiting: number; active: number; delayed: number; failed: number } | null;
+      integrations?: { provider: string; configured: boolean; updated_at: string | null }[];
     }>('/super/health'),
   schoolFormOptions: (schoolId?: string) =>
-    load<{ syllabi: Syllabus[]; selected: number[]; plan_prices: Record<string, number> }>(
+    load<{ syllabi: Syllabus[]; selected: number[]; plan_prices?: Record<string, number> }>(
       `/super/schools/form-options${schoolId ? `?school=${encodeURIComponent(schoolId)}` : ''}`,
     ),
-  syllabi: () => load<(Syllabus & { subjects_count: number; schools_count: number })[]>('/super/syllabi'),
+  boards: () => load<Board[]>('/super/boards'),
+  syllabi: () => load<(Syllabus & { subjects_count: number; schools_count: number; /** not in legacy: platform library only */ library_subjects_count?: number })[]>('/super/syllabi'),
   syllabus: (id: string) =>
     load<{
       syllabus: Syllabus;
@@ -200,6 +397,24 @@ export const superApi = {
       subject: { id: number; url_slug?: string; name: string; icon: string | null; grade: string | null };
       chapters: { id: number; url_slug?: string; title: string; description: string | null; is_published: boolean; lessons_count: number }[];
     }>(`/super/syllabi/${seg(id)}/subjects/${seg(subjectId)}`),
+  staff: async (params: URLSearchParams) => {
+    const { data, meta } = await apiEnvelope<StaffMember[]>(`/super/staff?${params}`);
+    return { staff: data, meta: meta as PageMeta };
+  },
+  staffMember: (id: string) => load<StaffMember>(`/super/staff/${seg(id)}`),
+  directStudents: async (params: URLSearchParams) => {
+    const { data, meta } = await apiEnvelope<DirectStudent[]>(`/super/direct-students?${params}`);
+    return { students: data, meta: meta as PageMeta };
+  },
+  subscriptions: async (params: URLSearchParams) => {
+    const { data, meta } = await apiEnvelope<PlatformSubscription[]>(`/super/subscriptions?${params}`);
+    return { rows: data, meta: meta as PageMeta & { summary?: SubscriptionSummary } };
+  },
+  invoices: async (params: URLSearchParams) => {
+    const { data, meta } = await apiEnvelope<PlatformInvoice[]>(`/super/invoices?${params}`);
+    return { rows: data, meta: meta as PageMeta & { summary?: InvoiceSummary } };
+  },
+  schoolBranches: (id: string | number) => load<{ max_branches: number; branches: Branch[] }>(`/super/schools/${seg(id)}/branches`),
   mailSettings: () => load<MailSettings>('/super/mail-settings'),
   integrations: () => load<Record<string, IntegrationItem>>('/super/integrations'),
   plans: () => load<Plan[]>('/super/plans'),
@@ -212,4 +427,4 @@ export const superApi = {
   },
 };
 
-export { BOARDS, boardLabel } from './boards';
+export { boardLabel } from './boards';

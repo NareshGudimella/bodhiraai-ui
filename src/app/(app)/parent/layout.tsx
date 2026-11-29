@@ -3,9 +3,9 @@ import { DashboardShell, type NavItem } from "@/components/dashboard-shell";
 import { parentApi } from "@/lib/parent-api";
 
 const NAV: NavItem[] = [
-  { label: "Dashboard", href: "/parent", icon: "🏠" },
-  { label: "Messages", href: "/parent/chat", icon: "💬" },
-  { label: "Settings", href: "/parent/settings", icon: "⚙️" },
+  { label: "Dashboard", href: "/dashboard", icon: "🏠" },
+  { label: "Messages", href: "/messages", icon: "💬" },
+  { label: "Settings", href: "/settings", icon: "⚙️" },
 ];
 
 export default function ParentLayout({ children }: LayoutProps<"/parent">) {
@@ -24,7 +24,7 @@ async function ParentShell({ children }: { children: ReactNode }) {
     ...NAV,
     ...kids.map((k) => ({
       label: k.name,
-      href: `/parent/children/${k.public_id ?? k.id}`,
+      href: `/children/${k.public_id ?? k.id}`,
       icon: [...k.name][0]?.toUpperCase(),
       group: "Children",
     })),

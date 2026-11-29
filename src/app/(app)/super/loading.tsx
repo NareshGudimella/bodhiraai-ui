@@ -1,29 +1,28 @@
-/**
- * Placeholder for every super admin page while its data streams in (sibling
- * `loading.tsx` files re-export it): header, KPI row and a table card.
- */
-export default function SuperLoading() {
+/** Placeholder for /super (the dashboard) while its data streams in. Other super pages use `list-loading.tsx`. */
+export default function SuperDashboardLoading() {
   const bone = "rounded bg-line/60";
+  const card = "rounded-card bg-card shadow-card ring-1 ring-line";
   return (
-    <div aria-busy="true" aria-label="Loading" role="status" className="animate-pulse motion-reduce:animate-none">
-      <div className="mb-6 border-b border-line pb-5">
-        <div className={`mb-2 h-7 w-56 ${bone}`} />
-        <div className={`h-4 w-80 max-w-full ${bone}`} />
+    <div aria-busy="true" aria-label="Loading dashboard" role="status" className="animate-pulse space-y-6 motion-reduce:animate-none">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div className={`mb-2 h-3 w-40 ${bone}`} />
+          <div className={`mb-2 h-8 w-64 ${bone}`} />
+          <div className={`h-4 w-72 max-w-full ${bone}`} />
+        </div>
+        <div className="flex gap-2">
+          {[36, 40, 20, 20].map((w, i) => <div key={i} className={`h-9 rounded-lg bg-line/60`} style={{ width: `${w * 4}px` }} />)}
+        </div>
       </div>
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="h-24 rounded-card bg-card shadow-card ring-1 ring-line" />
-        ))}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 4 }, (_, i) => <div key={i} className={`h-28 ${card}`} />)}
       </div>
-      <div className="mt-8 overflow-hidden rounded-card bg-card shadow-card ring-1 ring-line">
-        <div className="h-10 border-b border-line bg-primary-light/50" />
-        {Array.from({ length: 6 }, (_, i) => (
-          <div key={i} className="flex items-center gap-4 border-b border-line px-4 py-3.5 last:border-0">
-            <div className={`h-4 w-1/3 ${bone}`} />
-            <div className={`h-4 w-1/6 ${bone}`} />
-            <div className={`ml-auto h-4 w-16 ${bone}`} />
-          </div>
-        ))}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
+        <div className={`h-96 md:col-span-2 lg:col-span-8 ${card}`} />
+        <div className={`h-96 md:col-span-2 lg:col-span-4 ${card}`} />
+        {Array.from({ length: 3 }, (_, i) => <div key={i} className={`h-64 lg:col-span-4 ${card}`} />)}
+        <div className={`h-72 md:col-span-2 lg:col-span-6 ${card}`} />
+        <div className={`h-72 md:col-span-2 lg:col-span-6 ${card}`} />
       </div>
     </div>
   );

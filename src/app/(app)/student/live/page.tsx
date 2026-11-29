@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { Empty, PageHeader, SectionTitle } from "@/components/ui";
+import { EmptyState, PageHero, Panel } from "@/components/kit";
 import { studentApi } from "@/lib/student-api";
+import { plural } from "../parts";
 import { LiveCard } from "./live-card";
 
 export const metadata: Metadata = { title: "Live classes" };
@@ -16,26 +17,35 @@ export default async function LivePage() {
   ];
 
   return (
-    <>
-      <PageHeader title="Live classes" subtitle="Join your teachers' live sessions." />
+    <div className="space-y-6">
+      <PageHero
+        eyebrow="Classes"
+        title="Live classes"
+        subtitle="Join your teachers' live sessions."
+        chips={live_now.length ? [{ label: `${plural(live_now.length, "class", "classes")} live now`, tone: "success" }] : undefined}
+        stats={[
+          { label: "Live now", value: live_now.length },
+          { label: "Upcoming", value: upcoming.length },
+          { label: "Past", value: past.length },
+        ]}
+      />
       {sections.map(({ title, items, empty }) =>
         items.length || empty ? (
-          <section key={title} className="mb-8">
-            <SectionTitle>{title}</SectionTitle>
+          <Panel key={title} title={title} subtitle={items.length ? plural(items.length, "class", "classes") : undefined} flush={!items.length}>
             {items.length ? (
-              <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {items.map((c, i) => (
+              <ul className="grid gap-4 [&>*]:min-w-0 sm:grid-cols-2 xl:grid-cols-3">
+                {items.map((c) => (
                   <li key={c.id}>
-                    <LiveCard c={c} i={i} subject={c.subject_id ? subjectName.get(c.subject_id) : undefined} />
+                    <LiveCard c={c} subject={c.subject_id ? subjectName.get(c.subject_id) : undefined} />
                   </li>
                 ))}
               </ul>
             ) : (
-              <Empty>{empty}</Empty>
+              <EmptyState icon="🎥" title="Nothing scheduled" hint={empty} />
             )}
-          </section>
+          </Panel>
         ) : null,
       )}
-    </>
+    </div>
   );
 }

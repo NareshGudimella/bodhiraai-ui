@@ -1,55 +1,21 @@
-import type { Metadata } from "next";
-import { FilterBar, FilterInput, FilterSelect, Pagination, toParams } from "@/components/list-tools";
-import { Empty, PageHeader, Pill, TableCard } from "@/components/ui";
-import { superApi } from "@/lib/super-api";
-import { tone } from "../format";
+import { redirect } from "next/navigation";
+import { requireRole } from "@/lib/dal";
+import { SUPER_ONLY } from "@/lib/roles";
+import { pageForRole, rolePagePath, userRolePage } from "./user-roles";
 
-export const metadata: Metadata = { title: "Users" };
-
-const ROLES: [string, string][] = [
-  ["student", "Students"], ["teacher", "Teachers"], ["parent", "Parents"], ["admin", "School admins"],
-  ["super_admin", "Super admins"], ["content_manager", "Content managers"], ["web_admin", "Web admins"],
-];
-
+/**
+ * Users moved to one page per role (2026-11-29, not in legacy): /super/users/students, …/teachers, …/parents,
+ * …/institution-admins, …/super-admins. Old links (`?role=teacher&school_id=…&q=…`) land on the matching page.
+ */
 export default async function SuperUsersPage({ searchParams }: PageProps<"/super/users">) {
-  const params = toParams(await searchParams, ["role", "q", "school_id", "page"]);
-  const [{ users, meta }, { schools }] = await Promise.all([
-    superApi.users(params),
-    superApi.schools(new URLSearchParams({ per_page: "100" })),
-  ]);
-  return (
-    <>
-      <PageHeader title="Users" subtitle="Every account on the platform" />
-      <FilterBar action="/super/users">
-        <FilterSelect name="role" label="Role" defaultValue={params.get("role") ?? ""} options={ROLES} />
-        <FilterInput name="q" label="Search" defaultValue={params.get("q") ?? ""} placeholder="Name, email or phone" />
-        <FilterSelect name="school_id" label="School" defaultValue={params.get("school_id") ?? ""} options={schools.map((s) => [String(s.id), s.name])} />
-      </FilterBar>
-      {users.length ? (
-        <TableCard>
-          <table className="data-table">
-            <thead>
-              <tr><th>Name</th><th>Role</th><th>School</th><th>Contact</th><th>Status</th><th className="num">Joined</th></tr>
-            </thead>
-            <tbody>
-              {users.map((u) => (
-                <tr key={u.id} className="border-t border-line">
-                  <td className="font-medium">{u.name}</td>
-                  <td className="capitalize">{u.role.replace("_", " ")}</td>
-                  <td>{u.school ?? "—"}</td>
-                  <td>
-                    {u.email ?? "—"}
-                    {u.phone && <span className="block text-xs text-ink-3">{u.phone}</span>}
-                  </td>
-                  <td><Pill tone={tone(u.status)}>{u.status}</Pill></td>
-                  <td className="num whitespace-nowrap text-xs text-ink-3">{u.created_at ? new Date(u.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </TableCard>
-      ) : <Empty>No users match.</Empty>}
-      <Pagination base="/super/users" params={params} page={meta.current_page} lastPage={meta.last_page} total={meta.total} />
-    </>
-  );
+  await requireRole(...SUPER_ONLY);
+  const sp = await searchParams;
+  const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
+  const role = one("role");
+  const slug = pageForRole(role);
+  if (slug === null) redirect(`/staff${role ? `?role=${encodeURIComponent(role)}` : ""}`);
+  const keep = new URLSearchParams();
+  for (const k of ["q", "school_id"]) if (one(k)) keep.set(k, one(k));
+  if (role === "branch_manager") keep.set("type", role);
+  redirect(`${rolePagePath(userRolePage(slug)!)}${keep.size ? `?${keep}` : ""}`);
 }

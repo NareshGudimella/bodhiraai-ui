@@ -1,56 +1,77 @@
 import type { Metadata } from "next";
-import { Card, Empty, PageHeader, SectionTitle, Stat } from "@/components/ui";
-import { cardTone } from "@/lib/appearance";
+import { EmptyState, PageHero, Panel } from "@/components/kit";
+import { AreaChart } from "@/components/charts/AreaChart";
+import { Sparkline } from "@/components/charts/Sparkline";
+import { CHART_COLORS } from "@/components/charts/scale";
 import { superApi } from "@/lib/super-api";
+import { requireRole } from "@/lib/dal";
+import { SUPER_ONLY } from "@/lib/roles";
+import { plural } from "../billing/money-kit";
 
 export const metadata: Metadata = { title: "AI usage" };
 
+const [GOLD, BLUE, GREEN] = CHART_COLORS;
+
 export default async function SuperAiPage() {
+  await requireRole(...SUPER_ONLY);
   const { totals, top_users, engagement_14d } = await superApi.aiUsage();
-  const max = Math.max(1, ...engagement_14d.map((d) => Math.max(d.sessions, d.lessons, d.attempts)));
-  const bar = (n: number, cls: string) => <span className={`w-1/3 rounded-t ${cls}`} style={{ height: `${(n / max) * 96 + 1}px` }} />;
+  const sessions14 = engagement_14d.reduce((n, d) => n + d.sessions, 0);
+  const activeDays = engagement_14d.filter((d) => d.sessions > 0).length;
+  const top = Math.max(1, ...top_users.map((u) => u.sessions));
   return (
-    <>
-      <PageHeader title="AI usage" />
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="Tutor sessions" value={totals.sessions} />
-        <Stat label="Messages" value={totals.messages} />
-        <Stat label="Tokens" value={totals.tokens.toLocaleString("en-IN")} />
-        <Stat label="Messages / session" value={totals.avg_messages_per_session} />
-      </div>
-      <div className="mt-8 grid gap-8 [&>*]:min-w-0 lg:grid-cols-[2fr_1fr]">
-        <section>
-          <SectionTitle>Engagement, last 14 days</SectionTitle>
-          <Card>
-            <ol className="flex h-36 items-end gap-1" aria-label="AI sessions, lessons completed and quiz attempts by day">
-              {engagement_14d.map((d) => (
-                <li key={d.date} className="flex flex-1 flex-col items-center gap-1" title={`${d.date}: ${d.sessions} AI sessions, ${d.lessons} lessons, ${d.attempts} attempts`}>
-                  <span className="flex h-full w-full items-end gap-px" aria-hidden>{bar(d.sessions, "bg-primary")}{bar(d.lessons, "bg-brand")}{bar(d.attempts, "bg-ink-3")}</span>
-                  <span className="text-[10px] text-ink-3">{d.date}</span>
+    <div className="space-y-6">
+      <PageHero
+        eyebrow="Platform"
+        title="AI usage"
+        subtitle="The AI tutor across the platform: sessions, messages and tokens, with learning activity alongside."
+        chips={[{ label: `${plural(sessions14, "session")} in the last 14 days`, tone: sessions14 ? "success" : "neutral" }]}
+        stats={[
+          { label: "Tutor sessions", value: totals.sessions.toLocaleString("en-IN"), hint: "all time" },
+          { label: "Messages", value: totals.messages.toLocaleString("en-IN"), hint: "students and tutor" },
+          { label: "Tokens", value: totals.tokens.toLocaleString("en-IN"), hint: totals.messages ? `≈ ${Math.round(totals.tokens / totals.messages).toLocaleString("en-IN")} per message` : "none used yet" },
+          { label: "Messages / session", value: totals.avg_messages_per_session, hint: "average" },
+        ]}
+        aside={sessions14 > 0 && <Sparkline values={engagement_14d.map((d) => d.sessions)} label="AI sessions, last 14 days" color={GOLD} width={120} height={40} />}
+      />
+
+      <div className="grid gap-6 [&>*]:min-w-0 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <Panel title="Engagement, last 14 days" subtitle={`AI sessions next to lessons completed and quiz attempts · AI used on ${plural(activeDays, "day")}`}>
+          <AreaChart
+            label="AI sessions, lessons completed and quiz attempts by day"
+            labels={engagement_14d.map((d) => d.date)}
+            series={[
+              { key: "sessions", label: "AI sessions", color: GOLD, values: engagement_14d.map((d) => d.sessions) },
+              { key: "lessons", label: "Lessons", color: BLUE, values: engagement_14d.map((d) => d.lessons) },
+              { key: "attempts", label: "Quiz attempts", color: GREEN, values: engagement_14d.map((d) => d.attempts) },
+            ]}
+            height={260}
+          />
+        </Panel>
+
+        <Panel title="Most active users" subtitle="By tutor sessions" flush className="h-fit">
+          {top_users.length ? (
+            <ol className="divide-y divide-line">
+              {top_users.map((u, i) => (
+                <li key={i} className="flex items-center gap-3 px-5 py-3">
+                  <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-primary-light text-xs font-semibold tabular-nums text-ink-2 ring-1 ring-line">{i + 1}</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="flex items-baseline justify-between gap-2 text-sm">
+                      <span className="truncate font-medium text-ink">{u.name}</span>
+                      <span className="shrink-0 text-xs tabular-nums text-ink-3">{plural(u.sessions, "session")}</span>
+                    </p>
+                    <p className="text-xs capitalize text-ink-3">{u.role?.replace("_", " ")}</p>
+                    <span aria-hidden className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-line/60">
+                      <span className="block h-full rounded-full" style={{ width: `${(u.sessions / top) * 100}%`, background: GOLD }} />
+                    </span>
+                  </div>
                 </li>
               ))}
             </ol>
-            <p className="mt-3 flex flex-wrap gap-4 text-xs text-ink-2">
-              <span><span className="mr-1 inline-block size-2 rounded-sm bg-primary" />AI sessions</span>
-              <span><span className="mr-1 inline-block size-2 rounded-sm bg-brand" />Lessons</span>
-              <span><span className="mr-1 inline-block size-2 rounded-sm bg-ink-3" />Quiz attempts</span>
-            </p>
-          </Card>
-        </section>
-        <section>
-          <SectionTitle>Most active users</SectionTitle>
-          {top_users.length ? (
-            <ul className="space-y-1 text-sm">
-              {top_users.map((u, i) => (
-                <li key={i} className="ccard flex justify-between gap-2 rounded-lg bg-card py-2 pl-4 pr-3 ring-1 ring-line" style={cardTone(i)}>
-                  <span className="truncate text-ink">{u.name} <span className="text-xs capitalize text-ink-3">· {u.role?.replace("_", " ")}</span></span>
-                  <span className="shrink-0 text-xs text-ink-3">{u.sessions} sessions</span>
-                </li>
-              ))}
-            </ul>
-          ) : <Empty>No tutor sessions yet.</Empty>}
-        </section>
+          ) : (
+            <EmptyState icon="🤖" title="No tutor sessions yet" hint="Students who chat with the AI tutor show up here." />
+          )}
+        </Panel>
       </div>
-    </>
+    </div>
   );
 }

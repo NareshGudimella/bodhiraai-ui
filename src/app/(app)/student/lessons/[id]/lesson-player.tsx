@@ -10,6 +10,7 @@ import type { Progress } from "@/lib/student-api";
 
 /** Sends watch progress at most every 5 s while a video plays (legacy lesson.blade.php). */
 const TICK_MS = 5000;
+const DONE_CLASS = "inline-flex items-center justify-center rounded-lg bg-success/10 px-4 py-2 text-sm font-semibold text-success ring-1 ring-success/25";
 
 export function LessonPlayer({
   lessonId,
@@ -94,9 +95,9 @@ export function LessonPlayer({
       ) : type === "pdf" && src ? (
         <PdfViewer key={src} lessonId={lessonId} src={src} title={title} overlay={overlay} />
       ) : body ? (
-        <Card className="relative">
+        <Card className="relative sm:p-8">
           {overlay && <div className="absolute right-3 top-3">{overlay}</div>}
-          <div className="whitespace-pre-line pr-32 text-[15px] leading-7 text-ink">{body}</div>
+          <div className="max-w-prose whitespace-pre-line pt-10 text-[15px] leading-7 text-ink sm:pt-0 sm:pr-32">{body}</div>
         </Card>
       ) : (
         <Card>
@@ -104,21 +105,26 @@ export function LessonPlayer({
         </Card>
       )}
 
-      <Card className="mt-4">
-        <div className="mb-2 flex items-center justify-between gap-3 text-sm">
-          <span className="text-ink-2">{progress.progress_percent}% complete</span>
-          <button type="button" onClick={markComplete} disabled={done || pending} className={buttonClass}>
-            {done ? `✅ ${labels.completed}` : pending ? "Saving…" : labels.markComplete}
+      <section aria-label="Lesson progress" className="mt-4 rounded-2xl bg-card p-4 shadow-card ring-1 ring-line sm:p-5">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <div className="min-w-0 flex-1 basis-48">
+            <p className="mb-1.5 flex items-baseline justify-between text-sm">
+              <span className="font-medium text-ink">{done ? "Lesson complete 🎉" : "Your progress"}</span>
+              <span className="font-semibold tabular-nums text-ink">{progress.progress_percent}%</span>
+            </p>
+            <ProgressBar value={progress.progress_percent} done={done} />
+          </div>
+          <button type="button" onClick={markComplete} disabled={done || pending} className={done ? DONE_CLASS : buttonClass}>
+            {done ? `✓ ${labels.completed}` : pending ? "Saving…" : `✓ ${labels.markComplete}`}
           </button>
         </div>
-        <ProgressBar value={progress.progress_percent} done={done} />
         {type === "video" && body && (
-          <details className="mt-4 text-sm text-ink-2">
+          <details className="mt-4 border-t border-line pt-3 text-sm text-ink-2">
             <summary className="cursor-pointer font-medium text-ink">📄 {labels.notes}</summary>
             <div className="mt-2 whitespace-pre-line leading-6">{body}</div>
           </details>
         )}
-      </Card>
+      </section>
     </>
   );
 }

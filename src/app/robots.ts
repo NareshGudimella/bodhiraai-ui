@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { connection } from 'next/server';
 import { sitemapEnabled } from '@/lib/site';
 import { absoluteUrl, publicOrigin } from '@/lib/site-url';
+import { ROUTES } from '@/lib/routes';
 
 /**
  * robots.txt (SEO: not in legacy, which served `Disallow:` for everything from
@@ -12,7 +13,11 @@ import { absoluteUrl, publicOrigin } from '@/lib/site-url';
  * build must not need the API.
  */
 const PRIVATE_PATHS = [
-  '/student', '/teacher', '/parent', '/admin', '/super', '/cms', '/content', '/web-admin',
+  // Exact roots plus their children: a bare prefix would also hide public pages (/student-registration, /teachers).
+  '/student$', '/student/', '/teacher$', '/teacher/',
+  '/parent', '/admin', '/super', '/cms', '/content', '/subjects', '/quizzes', '/web-admin',
+  // The signed-in app's clean URLs (not in legacy, 2026-11-29: lib/routes.ts).
+  ...new Set(ROUTES.map((r) => `/${r.clean.split('/')[1].replace('*', '')}`)),
   '/auth', '/api', '/files', '/checkout', '/billing', '/paywall', '/invoices',
   '/reset-password', '/account', '/notifications', '/chat', '/locale', '/video', '/site-404', '/health', '/up$',
 ];

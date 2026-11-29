@@ -6,8 +6,9 @@ import { api, apiEnvelope, ApiError } from './api';
 import { failure, forwardForm, type FormState } from './action-result';
 import { idSeg, seg } from '@/lib/api-path';
 import { isSignedFileUrl } from './signed-file';
+import { setFlash } from './flash';
 
-/** Server Actions for the super admin content library (/content). */
+/** Server Actions for the super admin content library (/subjects, /quizzes). */
 
 const pick = (form: FormData, fields: string[]) =>
   Object.fromEntries(fields.map((f) => [f, typeof form.get(f) === 'string' ? form.get(f) : null]));
@@ -26,9 +27,14 @@ export async function createChapter(subjectId: number | string, _: FormState, fo
   return mutate(`/content/subjects/${seg(subjectId)}/chapters`, 'POST', pick(form, ['title', 'description', 'sort_order', 'is_published']), form);
 }
 
+/** not in legacy (2026-11-29): edit a chapter’s title, description and position. */
+export async function updateChapter(chapterId: number | string, _: FormState, form: FormData) {
+  return mutate(`/content/chapters/${seg(chapterId)}`, 'PATCH', pick(form, ['title', 'description', 'sort_order']), form);
+}
+
 export async function deleteChapter(chapterId: number | string, subjectId: number | string) {
   await api(`/content/chapters/${seg(chapterId)}`, { method: 'DELETE' });
-  redirect(`/content/subjects/${subjectId}`);
+  redirect(`/subjects/${subjectId}`);
 }
 
 const LESSON_FIELDS = ['title', 'type', 'content_url', 'content_body', 'thumbnail', 'thumbnail_data', 'duration_sec', 'is_free', 'is_published'];
@@ -60,11 +66,28 @@ export async function createLesson(chapterId: number | string, _: FormState, for
 
 export async function updateLesson(lessonId: number, chapterId: number | string, _: FormState, form: FormData): Promise<FormState> {
   try {
-    await api(`/content/lessons/${seg(lessonId)}`, { method: 'PATCH', body: lessonForm(form, ['sort_order']) });
+    const r = await apiEnvelope<{ publish_blocked?: string[] }>(`/content/lessons/${seg(lessonId)}`, { method: 'PATCH', body: lessonForm(form, ['sort_order']) });
+    // not in legacy (2026-11-29): say why a lesson saved as published is still a draft.
+    if (r.data?.publish_blocked?.length && r.message) await setFlash(r.message);
   } catch (e) {
     return failure(e, 'Could not save the lesson.', keep(form));
   }
-  redirect(`/content/chapters/${chapterId}`);
+  redirect(`/chapters/${chapterId}`);
+}
+
+/**
+ * not in legacy (2026-11-29): publish or unpublish a chapter. Publishing an incomplete
+ * chapter is refused by the API with what is missing, shown as the flash message.
+ */
+export async function setChapterPublished(chapterId: number | string, publish: boolean) {
+  try {
+    const r = await apiEnvelope(`/content/chapters/${seg(chapterId)}`, { method: 'PATCH', body: { is_published: publish } });
+    await setFlash(r.message ?? (publish ? 'Chapter published.' : 'Chapter unpublished.'));
+  } catch (e) {
+    const missing = e instanceof ApiError ? e.errors?.is_published : undefined;
+    await setFlash(missing?.length ? `Not published yet: ${missing.join('; ')}.` : e instanceof ApiError ? e.message : 'Could not change the chapter.');
+  }
+  refresh();
 }
 
 /**
@@ -101,7 +124,7 @@ export async function startLessonVideoUpload(lessonId: number, file: { filename:
 
 export async function deleteLesson(lessonId: number, chapterId: number | string) {
   await api(`/content/lessons/${seg(lessonId)}`, { method: 'DELETE' });
-  redirect(`/content/chapters/${chapterId}`);
+  redirect(`/chapters/${chapterId}`);
 }
 
 const QUIZ_FIELDS = ['title', 'description', 'subject_id', 'chapter_id', 'duration_min', 'pass_marks'];
@@ -114,11 +137,13 @@ export async function createQuiz(_: FormState, form: FormData): Promise<FormStat
   } catch (e) {
     return failure(e, 'Could not create the quiz.', form);
   }
-  redirect(`/content/quizzes/${ref}`);
+  redirect(`/quizzes/${ref}`);
 }
 
 export async function updateQuiz(quizId: number, _: FormState, form: FormData) {
-  return mutate(`/content/quizzes/${seg(quizId)}`, 'PATCH', pick(form, [...QUIZ_FIELDS, 'is_published']), form);
+  const r = await mutate(`/content/quizzes/${seg(quizId)}`, 'PATCH', pick(form, [...QUIZ_FIELDS, 'is_published']), form);
+  // not in legacy (2026-11-29): a refused publish lists its reasons under Status; say so instead of the generic text.
+  return r?.ok === false && r.errors?.is_published?.length ? { ...r, message: 'Not published yet: complete the checklist above.' } : r;
 }
 
 export async function addQuestion(quizId: number, _: FormState, form: FormData) {
@@ -130,5 +155,10 @@ export async function addQuestion(quizId: number, _: FormState, form: FormData) 
 }
 
 export async function deleteQuestion(questionId: number) {
-  await mutate(`/content/questions/${idSeg(questionId)}`, 'DELETE', undefined);
+  const r = await mutate(`/content/questions/${idSeg(questionId)}`, 'DELETE', undefined);
+  // not in legacy (2026-11-29): a refused delete (422 quiz_incomplete) is shown, not swallowed.
+  if (r?.ok === false) {
+    await setFlash(r.message ?? 'Could not remove the question.');
+    refresh();
+  }
 }

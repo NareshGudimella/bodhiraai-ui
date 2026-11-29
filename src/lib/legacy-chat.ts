@@ -2,7 +2,6 @@ import 'server-only';
 import { NextResponse, type NextRequest } from 'next/server';
 import { api, ApiError } from './api';
 import { setFlash } from './flash';
-import { homeFor } from './roles';
 import { getToken } from './session';
 import { isCrossSite, siteUrl } from './site-url';
 import { seg } from '@/lib/api-path';
@@ -37,7 +36,7 @@ export async function legacyStartChat(
     if (me.role !== wanted) return new NextResponse('Forbidden', { status: 403 });
 
     const { id, public_id } = await api<{ id: number; public_id?: string }>(`/chat/${seg(start)}/${seg(student)}`, { method: 'POST' });
-    return NextResponse.redirect(siteUrl(`${homeFor(me.role)}/chat/${public_id ?? id}`, request.url), 302);
+    return NextResponse.redirect(siteUrl(`/messages/${public_id ?? id}`, request.url), 302);
   } catch (e) {
     if (!(e instanceof ApiError)) throw e;
     if (e.status === 401) return NextResponse.redirect(siteUrl('/login?expired=1', request.url), 302);
@@ -45,8 +44,7 @@ export async function legacyStartChat(
     // The API reports "no teacher / no parent yet" as a 404 with legacy's status text.
     if (e.status === 404 && /^No (class teacher|parent)/.test(e.message)) {
       await setFlash(e.message);
-      const me = await api<{ role: string }>('/auth/me');
-      return NextResponse.redirect(siteUrl(`${homeFor(me.role)}/chat`, request.url), 302);
+      return NextResponse.redirect(siteUrl('/messages', request.url), 302);
     }
     if (e.status === 404) return new NextResponse('Not Found', { status: 404 });
     throw e;

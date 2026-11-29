@@ -1,52 +1,71 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Pagination, toParams } from "@/components/list-tools";
-import { Empty, PageHeader, secondaryButtonClass } from "@/components/ui";
+import { EmptyState, PageHero, Panel, Segmented, heroSecondary } from "@/components/kit";
 import { cmsApi } from "@/lib/cms-api";
-import { LeadCard, StatusTabs } from "../leads";
+import { LeadCard, StatusTabs, statusCounts } from "../leads";
+import { plural } from "../studio-ui";
+import { requireRole } from "@/lib/dal";
+import { LEADS } from "@/lib/roles";
 
 export const metadata: Metadata = { title: "Demo Requests" };
 const STATUSES = ["new", "contacted", "scheduled", "closed"] as const;
 
 /** Legacy `cms.leads.demos`: School / Student tabs, status filter, CSV export. */
 export default async function DemosPage({ searchParams }: PageProps<"/cms/demos">) {
+  await requireRole(...LEADS);
   const params = toParams(await searchParams, ["type", "status", "page"]);
+  const status = params.get("status");
   const { data, meta } = await cmsApi.demos(params);
   const { demos, type, counts } = data;
+  const byStatus = await statusCounts(STATUSES, cmsApi.demos, { type });
   return (
-    <>
-      <PageHeader
+    <div className="space-y-6">
+      <PageHero
+        eyebrow="Leads"
         title="Demo Requests"
         subtitle="From the “Book a Demo” form"
-        action={<a href={`/cms/demos/export?type=${type}`} className={secondaryButtonClass}>⬇ Export CSV</a>}
+        actions={<a href={`/website/demos/export?type=${type}`} className={heroSecondary}>⬇ Export CSV</a>}
+        stats={[
+          { label: "School requests", value: counts.school.toLocaleString("en-IN") },
+          { label: "Student requests", value: counts.student.toLocaleString("en-IN") },
+          { label: `New (${type})`, value: byStatus.new ?? "—", hint: byStatus.new ? "not contacted yet" : "all followed up" },
+          { label: `Scheduled (${type})`, value: byStatus.scheduled ?? "—" },
+        ]}
       />
-      <nav aria-label="Requester type" className="mb-3 flex gap-2">
-        {(["school", "student"] as const).map((t) => (
-          <Link key={t} href={`/cms/demos?type=${t}`} aria-current={type === t ? "page" : undefined} className="rounded-lg px-3 py-1.5 text-sm font-semibold capitalize ring-1 ring-line aria-[current=page]:bg-primary-light">
-            {t} <span className="opacity-70">{counts[t]}</span>
-          </Link>
-        ))}
-      </nav>
-      <StatusTabs base="/cms/demos" statuses={STATUSES} active={params.get("status")} extra={`type=${type}`} />
-      {demos.length ? (
-        <ul className="space-y-2">
-          {demos.map((d) => (
-            <LeadCard
-              key={d.id}
-              kind="demos"
-              lead={d}
-              statuses={STATUSES}
-              lines={[
-                `${d.name}${d.organization ? ` · ${d.organization}` : ""}`,
-                `${d.email} · ${d.phone}`,
-                [d.designation, d.student_count && `${d.student_count} students`, d.grade && `Class ${d.grade}`, d.board, d.city].filter(Boolean).join(" · "),
-                d.message as string | null,
-              ]}
+      <Panel
+        title={`${type === "student" ? "Student" : "School"} requests`}
+        subtitle={plural(meta.total, `${status ? `${status} ` : ""}request`)}
+        action={
+          <div className="flex flex-wrap gap-2">
+            <Segmented
+              label="Requester type"
+              items={(["school", "student"] as const).map((t) => ({ key: t, href: `/website/demos?type=${t}`, on: type === t, label: t === "school" ? "Schools" : "Students", count: counts[t] }))}
             />
-          ))}
-        </ul>
-      ) : <Empty>No {type} demo requests{params.get("status") ? ` marked ${params.get("status")}` : ""}.</Empty>}
-      <Pagination base="/cms/demos" params={params} page={meta.current_page} lastPage={meta.last_page} total={meta.total} />
-    </>
+            <StatusTabs base="/website/demos" statuses={STATUSES} active={status} extra={`type=${type}`} counts={{ ...byStatus, "": counts[type as "school" | "student"] }} />
+          </div>
+        }
+        flush
+      >
+        {demos.length ? (
+          <ul className="divide-y divide-line">
+            {demos.map((d) => (
+              <LeadCard
+                key={d.id}
+                kind="demos"
+                lead={d}
+                statuses={STATUSES}
+                lines={[
+                  `${d.name}${d.organization ? ` · ${d.organization}` : ""}`,
+                  `${d.email} · ${d.phone}`,
+                  [d.designation, d.student_count && `${d.student_count} students`, d.grade && `Class ${d.grade}`, d.board, d.city].filter(Boolean).join(" · "),
+                  d.message as string | null,
+                ]}
+              />
+            ))}
+          </ul>
+        ) : <EmptyState icon="📅" title={`No ${type} demo requests${status ? ` marked ${status}` : ""}`} hint={status ? "Try another tab." : "Requests from the Book a Demo form show up here."} />}
+      </Panel>
+      <Pagination base="/website/demos" params={params} page={meta.current_page} lastPage={meta.last_page} total={meta.total} />
+    </div>
   );
 }

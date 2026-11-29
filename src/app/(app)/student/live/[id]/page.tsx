@@ -1,4 +1,4 @@
-import { Card, PageHeader, Pill, buttonClass, secondaryButtonClass } from "@/components/ui";
+import { PageHero, Trail, heroPrimary, heroSecondary } from "@/components/kit";
 import { canonical } from "@/lib/canonical";
 import { studentApi } from "@/lib/student-api";
 import { STATUS, when } from "../live-card";
@@ -6,43 +6,43 @@ import { STATUS, when } from "../live-card";
 export default async function LiveClassPage({ params }: PageProps<"/student/live/[id]">) {
   const { id } = await params;
   const c = await studentApi.liveClass(id);
-  canonical(id, c.slug, "/student/live");
+  canonical(id, c.slug, "/live-classes");
   const s = STATUS[c.live_status];
   // Only a live class can be joined; a scheduled one opens at its start time (legacy live/show.blade.php).
   const joinable = c.live_status === "live" && c.meeting_url;
 
   return (
-    <>
-      <PageHeader
-        back={{ href: "/student/live", label: "Live classes" }}
+    <div className="space-y-6">
+      <Trail items={[{ href: "/live-classes", label: "Live classes" }, { label: c.title }]} />
+      <PageHero
+        icon="🎥"
+        accent={c.live_status === "live" ? "var(--success)" : undefined}
+        eyebrow={c.subject ? `📚 ${c.subject}` : "Live class"}
         title={c.title}
-        subtitle={c.subject ? `📚 ${c.subject}` : undefined}
+        subtitle={c.description ? <span className="whitespace-pre-line">{c.description}</span> : undefined}
+        chips={[{ label: s.label, tone: c.live_status === "live" ? "success" : c.live_status === "scheduled" ? "warning" : c.live_status === "cancelled" ? "danger" : "neutral" }]}
+        details={[
+          ["When", when(c.scheduled_at)],
+          ["Duration", `${c.duration_min} min`],
+          ...(c.host_name ? ([["Teacher", c.host_name]] as [string, string][]) : []),
+        ]}
+        actions={
+          joinable ? (
+            <a href={`/live-classes/${c.slug ?? c.id}/join`} target="_blank" rel="noopener" className={heroPrimary}>
+              ▶ Join now
+            </a>
+          ) : c.live_status === "scheduled" ? (
+            <button type="button" disabled className={`${heroSecondary} cursor-not-allowed opacity-70`}>
+              Opens at {new Date(c.scheduled_at).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "UTC" })}
+            </button>
+          ) : undefined
+        }
       />
-      <Card className="max-w-2xl">
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <Pill tone={s.tone}>{s.label}</Pill>
-          <span className="text-sm text-ink-2">
-            {when(c.scheduled_at)} · {c.duration_min} min
-            {c.host_name && ` · ${c.host_name}`}
-          </span>
-        </div>
-        {c.description && <p className="mb-4 whitespace-pre-line text-sm text-ink">{c.description}</p>}
-        {joinable ? (
-          <a href={`/student/live/${c.slug ?? c.id}/join`} target="_blank" rel="noopener" className={buttonClass}>
-            ▶ Join now
-          </a>
-        ) : c.live_status === "scheduled" ? (
-          <button type="button" disabled className={secondaryButtonClass}>
-            Opens at {new Date(c.scheduled_at).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "UTC" })}
-          </button>
-        ) : c.live_status === "live" ? (
-          <p className="text-sm text-ink-3">The meeting link isn&apos;t available yet.</p>
-        ) : (
-          <p className="text-sm text-ink-3">
-            {c.live_status === "cancelled" ? "This class was cancelled." : "This class has ended."}
-          </p>
-        )}
-      </Card>
-    </>
+      {!joinable && c.live_status !== "scheduled" && (
+        <p className="rounded-2xl bg-card px-5 py-4 text-sm text-ink-2 shadow-card ring-1 ring-line">
+          {c.live_status === "live" ? "The meeting link isn't available yet." : c.live_status === "cancelled" ? "This class was cancelled." : "This class has ended."}
+        </p>
+      )}
+    </div>
   );
 }

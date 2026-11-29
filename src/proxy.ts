@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { areaRoles, GUEST_ONLY, homeFor, PROTECTED_PREFIXES, ROLE_HOME, type Role } from '@/lib/roles';
+import { cleanPath, internalPath, isAppPath } from '@/lib/routes';
 import { proxySecretHeader } from './lib/proxy-secret';
 import { fetchSelf } from './lib/self-fetch';
 import { siteUrl } from './lib/site-url';
 
 const API_URL = process.env.API_URL ?? 'http://localhost:4000/api/v1';
 const BLOG_POST = /^\/blog\/([^/]+)$/;
-const LEGACY_SHARED = [/^\/account\/settings$/, /^\/notifications(\/[^/]+\/read)?$/, /^\/chat(\/\d+)?$/];
 
 /**
  * Optimistic cookie-only checks. Real authorisation happens in each dashboard
@@ -33,55 +33,56 @@ export async function proxy(req: NextRequest) {
   const token = req.cookies.get('bodhira_token')?.value;
   const role = req.cookies.get('bodhira_role')?.value;
 
-  // Legacy's shared URLs, now one page per role (not in legacy: keeps old
-  // bookmarks working). Signed out: log in first, as legacy's `auth` did. A
-  // role without that page goes to its dashboard.
-  if (LEGACY_SHARED.some((rx) => rx.test(path))) {
-    if (!token || !role) {
-      const url = siteUrl('/login', req.nextUrl.href);
-      url.searchParams.set('next', path);
-      return NextResponse.redirect(url, 302);
-    }
-    const target = legacyRoleUrl(path, homeFor(role)) ?? homeFor(role);
-    return NextResponse.redirect(siteUrl(target, req.nextUrl.href), 302);
-  }
-
-  const isProtected = PROTECTED_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
-  if (isProtected && !token) {
+  const toLogin = () => {
     const url = siteUrl('/login', req.nextUrl.href);
     url.searchParams.set('next', path);
     return NextResponse.redirect(url, 302);
-  }
+  };
+  const go = (to: string) => NextResponse.redirect(siteUrl(`${to}${req.nextUrl.search}`, req.nextUrl.href), 302);
 
-  // Another role's dashboard: go home now instead of rendering into requireRole()'s redirect.
+  // Legacy's shared URLs (/account/settings, /chat/…, /notifications/…/read) to the clean ones.
+  const legacy = legacyCleanUrl(path);
+  if (legacy) return go(legacy);
+
+  // not in legacy (2026-11-29): the old role-prefixed URLs (/super/plans, /teacher/classes/5, …)
+  // move to clean ones (/plans, /classes/5), so bookmarks and emailed links keep working.
+  const clean = cleanPath(path);
+  if (clean && clean !== path) return go(clean);
+
   const under = (p: string) => path === p || path.startsWith(`${p}/`);
-  const area = Object.values(ROLE_HOME).find(under);
-  const owners = areaRoles(path);
-  const foreign = owners ? !owners.includes(role as Role) : area && homeFor(role) !== area;
-  if (foreign && token && role && role in ROLE_HOME) {
-    return NextResponse.redirect(siteUrl(homeFor(role), req.nextUrl.href), 302);
-  }
-
+  const guestPage = GUEST_ONLY.some((p) => under(p));
   // Signed-in users hitting /login or sign-up land on their dashboard (legacy `guest` middleware).
-  if (GUEST_ONLY.some((p) => under(p)) && token && role && !req.nextUrl.searchParams.has('expired')) {
+  if (guestPage && token && role && !req.nextUrl.searchParams.has('expired')) {
     return NextResponse.redirect(siteUrl(homeFor(role), req.nextUrl.href), 302);
   }
 
+  // A clean URL shows the signed-in role's own page (lib/routes.ts); guest pages (/website/login) are open.
+  let page = path;
+  if (guestPage) page = internalPath(path, undefined) ?? path;
+  else if (isAppPath(path)) {
+    if (!token || !role) return toLogin();
+    const own = internalPath(path, role) ?? (areaRoles(path)?.includes(role as Role) ? path : null);
+    if (!own) return go(homeFor(role));
+    page = own;
+  }
+
+  const isProtected = PROTECTED_PREFIXES.some((p) => page === p || page.startsWith(`${p}/`));
+  if (isProtected && !token) return toLogin();
+
+  // Another role's page: go home now instead of rendering into requireRole()'s redirect.
+  const owners = areaRoles(page);
+  if (owners && !owners.includes(role as Role) && token && role && role in ROLE_HOME) return go(homeFor(role));
+
+  if (page !== path) return NextResponse.rewrite(new URL(`${page}${req.nextUrl.search}`, req.url));
   return NextResponse.next();
 }
 
-/** `/notifications`, `/chat/…` and `/account/settings` under the signed-in role's home. */
-function legacyRoleUrl(path: string, home: string): string | null {
-  const has = (homes: string[]) => homes.includes(home);
-  if (path === '/account/settings' && has(['/student', '/teacher', '/parent', '/admin', '/super', '/cms'])) {
-    return `${home}/settings`;
-  }
-  if ((path === '/notifications' || /^\/notifications\/[^/]+\/read$/.test(path)) && has(['/student', '/teacher', '/parent'])) {
-    return `${home}/notifications`;
-  }
+/** Legacy's shared URLs (one page per role now): their clean equivalents. */
+function legacyCleanUrl(path: string): string | null {
+  if (path === '/account/settings') return '/settings';
+  if (/^\/notifications\/[^/]+\/read$/.test(path)) return '/notifications';
   const chat = /^\/chat(\/\d+)?$/.exec(path);
-  if (chat && has(['/teacher', '/parent'])) return `${home}/chat${chat[1] ?? ''}`;
-  return null;
+  return chat ? `/messages${chat[1] ?? ''}` : null;
 }
 
 async function postMissing(slug: string) {

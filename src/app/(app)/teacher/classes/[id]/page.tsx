@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { Card, Empty, PageHeader, SectionTitle, Stat, buttonClass } from "@/components/ui";
-import { cardTone } from "@/lib/appearance";
+import { ProgressRing } from "@/components/charts/ProgressRing";
+import { EmptyState, PageHero, Panel, StatusPill, Trail, heroPrimary, heroSecondary, rowClass, rowLinkClass } from "@/components/kit";
 import { canonical } from "@/lib/canonical";
 import { teacherApi } from "@/lib/teacher-api";
 import { mediaUrl } from "@/lib/media";
-import { AddStudentForm, RosterList } from "./roster";
+import { RowArrow, plural } from "../../parts";
+import { AddStudentButton, RosterList } from "./roster";
 
 const day = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "UTC" }) : "No due date";
@@ -12,99 +13,124 @@ const day = (iso: string | null) =>
 export default async function ClassPage({ params }: PageProps<"/teacher/classes/[id]">) {
   const { id } = await params;
   const { class: c, stats, assignments, recent_scores } = await teacherApi.class(id);
-  canonical(id, c.slug, "/teacher/classes");
+  canonical(id, c.slug, "/classes");
   const students = [...c.students].sort((a, b) => a.name.localeCompare(b.name));
+  const label = `Grade ${c.grade} - ${c.section}`;
+  const base = `/classes/${c.slug ?? c.id}`;
+  const active = students.filter((s) => s.status === "active").length;
+  const avgScore = recent_scores.length ? Math.round(recent_scores.reduce((n, r) => n + r.percent, 0) / recent_scores.length) : null;
 
   return (
-    <>
-      <PageHeader
-        back={{ href: "/teacher/classes", label: "Classes" }}
-        title={`Grade ${c.grade} - ${c.section}`}
-        subtitle={c.class_teacher ? `Class teacher: ${c.class_teacher.name}` : undefined}
-        action={<Link href={`/teacher/classes/${c.slug ?? c.id}/attendance`} className={buttonClass}>Take attendance</Link>}
+    <div className="space-y-6">
+      <Trail items={[{ href: "/classes", label: "Classes" }, { label }]} />
+      <PageHero
+        icon={<span className="font-semibold">{c.grade}</span>}
+        eyebrow="Class"
+        title={label}
+        chips={[
+          ...(c.academic_year ? [{ label: `A.Y ${c.academic_year}`, tone: "brand" as const }] : []),
+          { label: `Section ${c.section}` },
+          ...(students.length - active ? [{ label: `${students.length - active} not active`, tone: "warning" as const }] : []),
+        ]}
+        details={[
+          ["Class teacher", c.class_teacher?.name ?? "Not assigned"],
+          ["Subjects", c.subjects.length ? c.subjects.map((s) => s.name).join(", ") : "None yet"],
+        ]}
+        actions={
+          <>
+            <Link href={`/assignments/new?class=${encodeURIComponent(c.slug ?? String(c.id))}`} className={heroSecondary}>New assignment</Link>
+            <Link href={`${base}/attendance`} className={heroPrimary}>Take attendance</Link>
+          </>
+        }
+        stats={[
+          { label: "Students", value: stats.students, hint: `${active} active` },
+          { label: "Subjects", value: stats.subjects, hint: stats.subjects ? "taught in this class" : "none linked" },
+          { label: "Assignments", value: stats.assignments_count, hint: "set for this class" },
+          { label: "Recent quiz average", value: avgScore === null ? "—" : `${avgScore}%`, hint: recent_scores.length ? `last ${plural(recent_scores.length, "attempt")}` : "no attempts yet" },
+        ]}
+        aside={<ProgressRing value={stats.attendance_percent} label="Attendance" caption="present, all time" size={76} />}
       />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Students" value={stats.students} />
-        <Stat label="Subjects" value={stats.subjects} />
-        <Stat label="Attendance" value={`${stats.attendance_percent}%`} hint="present, all time" />
-        <Stat label="Assignments" value={stats.assignments_count} />
-      </div>
-      <div className="mt-8 grid gap-8 [&>*]:min-w-0 lg:grid-cols-[3fr_2fr]">
-        <section>
-          <SectionTitle>Students</SectionTitle>
-          <AddStudentForm classId={c.id} />
-          <RosterList
-            classId={c.id}
-            students={students.map((s) => ({
-              id: s.id,
-              public_id: s.public_id,
-              name: s.name,
-              username: s.username,
-              email: s.email,
-              phone: s.phone,
-              gender: s.gender,
-              dob: s.dob ? s.dob.slice(0, 10) : null,
-              status: s.status,
-              roll_no: s.pivot.roll_no,
-              avatar: mediaUrl(s.avatar),
-            }))}
-          />
-        </section>
-        <div className="space-y-8">
-          <section>
-            <SectionTitle>Subjects</SectionTitle>
-            <ul className="flex flex-wrap gap-2">
-              {c.subjects.map((s) => (
-                <li key={s.id} className="rounded-full bg-card px-3 py-1 text-sm ring-1 ring-line">
-                  {s.icon} {s.name}
-                </li>
-              ))}
-            </ul>
-          </section>
-          <section>
-            <SectionTitle>Latest assignments</SectionTitle>
-            {assignments.length ? (
-              <ul className="space-y-2">
-                {assignments.map((a, i) => (
-                  <li key={a.id}>
-                    <Link href={`/teacher/assignments/${a.slug ?? a.id}`} className="block">
-                      <Card className="ccard p-3 pl-4 transition hover:ring-primary" style={cardTone(i)}>
-                        <p className="font-medium text-ink">{a.title}</p>
-                        <p className="text-xs text-ink-3">{day(a.due_date)} · {a.max_marks} marks</p>
-                      </Card>
-                    </Link>
+
+      <div className="grid items-start gap-6 [&>*]:min-w-0 lg:grid-cols-[3fr_2fr]">
+        <RosterList
+          classId={c.id}
+          action={<AddStudentButton classId={c.id} className={heroPrimary} />}
+          students={students.map((s) => ({
+            id: s.id,
+            public_id: s.public_id,
+            name: s.name,
+            username: s.username,
+            email: s.email,
+            phone: s.phone,
+            gender: s.gender,
+            dob: s.dob ? s.dob.slice(0, 10) : null,
+            status: s.status,
+            roll_no: s.pivot.roll_no,
+            avatar: mediaUrl(s.avatar),
+          }))}
+        />
+        <div className="space-y-6">
+          <Panel title="Subjects" subtitle={plural(c.subjects.length, "subject")}>
+            {c.subjects.length ? (
+              <ul className="flex flex-wrap gap-2">
+                {c.subjects.map((s) => (
+                  <li key={s.id} className="inline-flex items-center gap-1.5 rounded-full bg-page px-3 py-1 text-sm text-ink ring-1 ring-inset ring-line">
+                    <span aria-hidden>{s.icon || "📘"}</span> {s.name}
                   </li>
                 ))}
               </ul>
             ) : (
-              <Empty>No assignments yet.</Empty>
+              <p className="text-sm font-medium text-warning">No subjects linked yet</p>
             )}
-          </section>
-          <section>
-            <SectionTitle>Recent quiz scores</SectionTitle>
+          </Panel>
+          <Panel
+            title="Latest assignments"
+            action={<Link href={`/assignments/new?class=${encodeURIComponent(c.slug ?? String(c.id))}`} className="text-sm font-medium text-primary-dark hover:underline">+ New</Link>}
+            flush
+          >
+            {assignments.length ? (
+              <ul className="divide-y divide-line">
+                {assignments.map((a) => (
+                  <li key={a.id} className={`${rowClass} py-3`}>
+                    <div className="min-w-0 flex-1">
+                      <Link href={`/assignments/${a.slug ?? a.id}`} className={`${rowLinkClass} text-sm`}>{a.title}</Link>
+                      <p className="text-xs text-ink-3">Due {day(a.due_date)} · {plural(a.max_marks, "mark")}</p>
+                    </div>
+                    {!a.is_published && <StatusPill tone="neutral">Draft</StatusPill>}
+                    <RowArrow />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <EmptyState icon="📝" title="No assignments yet" hint="Set the first piece of work for this class." />
+            )}
+          </Panel>
+          <Panel title="Recent quiz scores" flush>
             {recent_scores.length ? (
-              <Card className="overflow-x-auto p-0">
+              <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="text-xs uppercase tracking-wide text-ink-3">
-                    <tr><th className="px-3 py-2">Student</th><th className="px-3 py-2">Score</th><th className="px-3 py-2">When</th></tr>
+                  <thead className="bg-page/50 text-[11px] uppercase tracking-wide text-ink-3">
+                    <tr><th className="px-5 py-2 font-medium">Student</th><th className="px-3 py-2 font-medium">Score</th><th className="px-5 py-2 text-right font-medium">When</th></tr>
                   </thead>
-                  <tbody>
+                  <tbody className="divide-y divide-line">
                     {recent_scores.map((r, i) => (
-                      <tr key={i} className="border-t border-line">
-                        <td className="px-3 py-2 text-ink">{r.student}</td>
-                        <td className="px-3 py-2 text-ink-2">{r.score}/{r.total} · {r.percent}%</td>
-                        <td className="px-3 py-2 text-ink-3">{r.submitted_at}</td>
+                      <tr key={i}>
+                        <td className="px-5 py-2.5 text-ink">{r.student}</td>
+                        <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-ink-2">
+                          {r.score}/{r.total} <span className={r.percent >= 60 ? "text-success" : "text-warning"}>· {r.percent}%</span>
+                        </td>
+                        <td className="whitespace-nowrap px-5 py-2.5 text-right text-xs text-ink-3">{r.submitted_at}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-              </Card>
+              </div>
             ) : (
-              <Empty>No quiz attempts yet.</Empty>
+              <EmptyState icon="📊" title="No quiz attempts yet" />
             )}
-          </section>
+          </Panel>
         </div>
       </div>
-    </>
+    </div>
   );
 }

@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
-import { Card, PageHeader } from "@/components/ui";
+import { PageHero, Trail } from "@/components/kit";
 import { PageForm } from "../page-form";
+import { requireRole } from "@/lib/dal";
+import { WEBSITE } from "@/lib/roles";
 
 export const metadata: Metadata = { title: "New page" };
 
-export default function NewCmsPage() {
+export default async function NewCmsPage() {
+  await requireRole(...WEBSITE);
   return (
-    <>
-      <PageHeader back={{ href: "/cms/pages", label: "Pages" }} title="New page" />
-      <Card><PageForm page={null} /></Card>
-    </>
+    <div className="space-y-6">
+      <Trail items={[{ href: "/website/pages", label: "Pages" }, { label: "New page" }]} />
+      <PageHero eyebrow="Website content" title="New page" subtitle="Create the page, then add its section blocks." />
+      <PageForm page={null} split />
+    </div>
   );
 }

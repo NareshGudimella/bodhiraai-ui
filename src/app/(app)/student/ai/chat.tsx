@@ -71,18 +71,18 @@ export function Chat({
       setMessages((m) => [...m, ...result.messages]);
       setTokens(result.tokens);
       // A new conversation gets its own URL and appears in the list.
-      if (!sessionId) router.replace(`/student/ai/${result.sessionId}`);
+      if (!sessionId) router.replace(`/ai-tutor/${result.sessionId}`);
       else router.refresh();
     });
   }
 
   return (
-    <div className="flex min-h-[60vh] min-w-0 flex-1 flex-col rounded-2xl bg-card shadow-sm ring-1 ring-line">
+    <div className="flex min-h-[60vh] min-w-0 flex-1 flex-col overflow-hidden rounded-2xl bg-card shadow-card ring-1 ring-line">
       <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6" aria-live="polite">
         {messages.length === 0 && !pendingText && (
-          <div className="py-8 text-center">
-            <p className="text-4xl" aria-hidden>🤖</p>
-            <p className="mt-2 font-semibold text-brand">Ask your AI tutor anything</p>
+          <div className="py-10 text-center">
+            <span aria-hidden className="mx-auto grid size-16 place-items-center rounded-2xl bg-primary-light text-4xl ring-1 ring-line">🤖</span>
+            <p className="mt-4 text-lg font-semibold tracking-tight text-ink">Ask your AI tutor anything</p>
             <p className="text-sm text-ink-2">Concepts, homework steps, or exam revision.</p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               {STARTERS.map((s) => (
@@ -91,7 +91,7 @@ export function Chat({
                   type="button"
                   onClick={() => send(s)}
                   disabled={exhausted}
-                  className="rounded-full border border-line px-3 py-1.5 text-sm text-ink-2 hover:bg-primary-light disabled:opacity-50"
+                  className="rounded-full bg-card px-3.5 py-1.5 text-sm text-ink-2 ring-1 ring-line transition hover:bg-primary-light hover:text-ink disabled:opacity-50"
                 >
                   {s}
                 </button>
@@ -117,7 +117,7 @@ export function Chat({
         <div ref={bottom} />
       </div>
 
-      <div className="border-t border-line p-3 sm:p-4">
+      <div className="border-t border-line bg-page/40 p-3 sm:p-4">
         {error && (
           <div role="alert" className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-danger-light px-3 py-2 text-sm text-danger">
             <span>{error.message}</span>
@@ -157,7 +157,7 @@ export function Chat({
               rows={1}
               maxLength={L.aiPrompt}
               placeholder="Type your question…"
-              className="max-h-40 min-h-11 flex-1 resize-y rounded-xl border border-line bg-bg px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
+              className="max-h-40 min-h-11 min-w-0 flex-1 resize-y rounded-xl border border-line bg-card px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
             />
             <button type="submit" disabled={pending || !draft.trim()} className={buttonClass}>
               {pending ? "…" : "Send"}
@@ -188,7 +188,7 @@ function Bubble({ role, at, children }: { role: "user" | "assistant"; at: string
     <div className={`flex ${mine ? "justify-end" : "justify-start"}`}>
       <div
         className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-6 ${
-          mine ? "rounded-br-md bg-brand text-primary-light" : "rounded-bl-md bg-primary-light text-ink"
+          mine ? "rounded-br-md bg-brand text-on-brand" : "rounded-bl-md bg-primary-light text-ink"
         }`}
       >
         {children}

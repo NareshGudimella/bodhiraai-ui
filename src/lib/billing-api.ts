@@ -53,6 +53,13 @@ export type Payment = {
   school?: { id: number; slug?: string; name: string } | null;
 };
 
+/** not in legacy (2026-11-29): `meta.summary` of GET /super/billing (every status; `school_id` applies). */
+export type PaymentSummary = {
+  by_status: Record<string, { count: number; amount_paise: number }>;
+  by_gateway: Record<string, { count: number; amount_paise: number }>;
+  schools: number;
+};
+
 /** SuperAdminService::INDIVIDUAL_PLANS, as the paywall gets them. */
 export type IndividualPlan = { name: string; tagline: string; features: string[]; monthly: number; yearly: number };
 
@@ -71,7 +78,7 @@ export type CheckoutSummary = {
 };
 
 export type SignupOptions = {
-  syllabi: { board: string; syllabi: { id: number; board: string; grade: string; name: string }[] }[];
+  syllabi: { board: string; board_name?: string; syllabi: { id: number; board: string; grade: string; name: string; academic_year?: string | null; term?: string | null }[] }[];
   plan: Plan | null;
   cycle: 'monthly' | 'yearly';
 };
@@ -104,6 +111,6 @@ export const billingApi = {
     }>('/admin/billing'),
   payments: async (params: URLSearchParams) => {
     const { data, meta } = await apiEnvelope<Payment[]>(`/super/billing?${params}`);
-    return { payments: data, meta: meta as PageMeta };
+    return { payments: data, meta: meta as PageMeta & { summary?: PaymentSummary } };
   },
 };

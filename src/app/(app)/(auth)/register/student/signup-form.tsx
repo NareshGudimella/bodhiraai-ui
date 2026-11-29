@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/select";
 import { useActionState, useEffect, useRef } from "react";
 import { AuthAlert, AuthField, PasswordInput, Spinner } from "@/components/auth/auth-fields";
 import { authButton, authInput, authLink } from "@/components/auth/auth-styles";
@@ -77,18 +78,18 @@ export function SignupForm({
       </div>
       <AuthField label="Board & grade" error={e?.syllabus_id}>
         {(c) => (
-          <select key={`s${v?.syllabus_id}`} {...c} name="syllabus_id" defaultValue={v?.syllabus_id ?? ""} required className={`${authInput} auth-select`}>
+          <Select key={`s${v?.syllabus_id}`} {...c} name="syllabus_id" defaultValue={v?.syllabus_id ?? ""} required className={`${authInput} auth-select`}>
             <option value="">— Select your board &amp; grade —</option>
             {syllabi.map((g) => (
-              <optgroup key={g.board} label={boardLabel(g.board)}>
+              <optgroup key={g.board} label={g.board_name ?? boardLabel(g.board)}>
                 {g.syllabi.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.name}
+                    {[s.name, ...[s.academic_year, s.term].filter((x) => x && !s.name.includes(x))].join(" · ")}
                   </option>
                 ))}
               </optgroup>
             ))}
-          </select>
+          </Select>
         )}
       </AuthField>
       <div className="grid gap-5 sm:grid-cols-2 [&>*]:min-w-0">

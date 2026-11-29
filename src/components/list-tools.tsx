@@ -1,3 +1,4 @@
+import { Select } from "@/components/select";
 import Form from "next/form";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -30,10 +31,10 @@ export function FilterSelect({ name, label, defaultValue, options }: { name: str
   return (
     <label className="text-xs font-medium text-ink-2">
       <span className="mb-1 block">{label}</span>
-      <select name={name} defaultValue={defaultValue ?? ""} className={`${inputClass} py-1.5 text-sm`}>
+      <Select name={name} defaultValue={defaultValue ?? ""} className={`${inputClass} py-1.5 text-sm`}>
         <option value="">All</option>
         {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-      </select>
+      </Select>
     </label>
   );
 }

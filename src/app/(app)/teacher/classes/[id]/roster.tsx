@@ -1,9 +1,12 @@
 "use client";
 
+import { Select } from "@/components/select";
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useState, type ReactNode } from "react";
 import { Field, FormMessage, inputClass } from "@/components/form";
-import { Empty, Pill, buttonClass, secondaryButtonClass } from "@/components/ui";
+import { buttonClass, secondaryButtonClass } from "@/components/ui";
+import { EmptyState, StatusPill, rowClass, rowLinkClass } from "@/components/kit";
+import { ModalButton, useCloseOnSuccess, useModalClose } from "@/components/kit-dialog";
 import { startChat } from "@/lib/inbox-actions";
 import { addStudent, removeStudent, setStudentStatus, updateStudent } from "@/lib/teacher-actions";
 import type { FormState } from "@/lib/action-result";
@@ -25,7 +28,7 @@ export type RosterStudent = {
   avatar?: string | null;
 };
 
-const STATUS_TONE: Record<string, "success" | "brand" | "neutral"> = { active: "success", on_hold: "brand" };
+const STATUS_TONE: Record<string, "success" | "warning" | "neutral" | "danger"> = { active: "success", on_hold: "warning", blocked: "danger" };
 const STATUS_LABEL: Record<string, string> = { active: "Active", on_hold: "On hold", blocked: "Blocked" };
 
 /** Shared fields for add/edit (legacy storeStudent / updateStudent). */
@@ -56,12 +59,12 @@ function StudentFields({ state, student }: { state: FormState; student?: RosterS
           <input name="dob" type="date" min={DOB_MIN} max={dobMax()} defaultValue={val("dob")} className={inputClass} />
         </Field>
         <Field label="Gender" error={e.gender}>
-          <select name="gender" defaultValue={val("gender")} className={inputClass}>
+          <Select name="gender" defaultValue={val("gender")} className={inputClass}>
             <option value="">—</option>
             <option value="male">Male</option>
             <option value="female">Female</option>
             <option value="other">Other</option>
-          </select>
+          </Select>
         </Field>
         <Field label={student ? "New password" : "Password"} error={e.password} hint={student ? "Leave blank to keep." : "Optional."}>
           <NewPasswordInput name="password" className={inputClass} />
@@ -74,24 +77,44 @@ function StudentFields({ state, student }: { state: FormState; student?: RosterS
   );
 }
 
-export function AddStudentForm({ classId }: { classId: number }) {
+/** The add-student form for the modal. It stays open on success: the message carries the new login username. */
+function AddStudentForm({ classId }: { classId: number }) {
   const [state, action, pending] = useActionState(addStudent.bind(null, classId), undefined);
-  return (
-    <details className="mb-4 rounded-2xl bg-card p-4 ring-1 ring-line" open={state?.ok === false}>
-      <summary className="cursor-pointer font-semibold text-brand">+ Add a student</summary>
-      <form action={action} className="mt-4 space-y-3" key={state?.ok ? `done-${state.message}` : `edit-${JSON.stringify(state?.values)}`}>
-        <StudentFields state={state} />
-        <p className="text-xs text-ink-3">A school login username is created automatically.</p>
+  const close = useModalClose();
+  if (state?.ok)
+    return (
+      <div className="space-y-4">
         <FormMessage state={state} />
+        <div className="flex justify-end gap-2 border-t border-line pt-4">
+          <button type="button" onClick={() => close?.()} className={buttonClass}>Done</button>
+        </div>
+      </div>
+    );
+  return (
+    <form action={action} className="space-y-4" key={`edit-${JSON.stringify(state?.values)}`}>
+      <StudentFields state={state} />
+      <p className="text-xs text-ink-3">A school login username is created automatically.</p>
+      <FormMessage state={state} />
+      <div className="flex justify-end gap-2 border-t border-line pt-4">
+        <button type="button" onClick={() => close?.()} className={secondaryButtonClass}>Cancel</button>
         <button type="submit" disabled={pending} className={buttonClass}>{pending ? "Adding…" : "Add student"}</button>
-      </form>
-      {state?.ok && <div className="mt-3"><FormMessage state={state} /></div>}
-    </details>
+      </div>
+    </form>
   );
 }
 
+export function AddStudentButton({ classId, className }: { classId: number; className: string }) {
+  return (
+    <ModalButton label="+ Add student" title="Add a student" description="Creates the student's account and puts them in this class." className={className} size="lg">
+      <AddStudentForm classId={classId} />
+    </ModalButton>
+  );
+}
+
+const SORTS = [["name", "Name"], ["roll", "Roll no."]] as const;
+
 /** Roster with client-side search and sort (legacy class.blade.php: name or roll no; name A-Z or roll no). */
-export function RosterList({ classId, students }: { classId: number; students: RosterStudent[] }) {
+export function RosterList({ classId, students, action }: { classId: number; students: RosterStudent[]; action?: ReactNode }) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<"name" | "roll">("name");
   const q = query.trim().toLowerCase();
@@ -103,104 +126,119 @@ export function RosterList({ classId, students }: { classId: number; students: R
         : a.name.localeCompare(b.name),
     );
   return (
-    <>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <label className="min-w-48 flex-1">
-          <span className="sr-only">Search students</span>
-          <input
-            type="search"
-            maxLength={L.search}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by name or roll no…"
-            className={inputClass}
-          />
-        </label>
-        <label>
-          <span className="sr-only">Sort students</span>
-          <select value={sort} onChange={(e) => setSort(e.target.value as "name" | "roll")} className={inputClass}>
-            <option value="name">Sort: Name (A–Z)</option>
-            <option value="roll">Sort: Roll no.</option>
-          </select>
-        </label>
-        <span className="text-xs text-ink-3">{shown.length} of {students.length}</span>
-      </div>
+    <section aria-labelledby="roster-title" className="overflow-hidden rounded-2xl bg-card shadow-card ring-1 ring-line">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
+        <div className="min-w-0">
+          <h2 id="roster-title" className="text-base font-semibold text-ink">Students</h2>
+          <p className="text-xs text-ink-3">{q ? `${shown.length} of ${students.length} shown` : `${students.length} ${students.length === 1 ? "student" : "students"} · open one for their progress`}</p>
+        </div>
+        {action}
+      </header>
+      {students.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 border-b border-line bg-page/40 px-5 py-3">
+          <label className="relative min-w-48 flex-1">
+            <span className="sr-only">Search students</span>
+            <svg aria-hidden viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-3">
+              <path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17" />
+            </svg>
+            <input
+              type="search"
+              maxLength={L.search}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search by name or roll no…"
+              className={`${inputClass} pl-9`}
+            />
+          </label>
+          <div role="group" aria-label="Sort students" className="flex rounded-lg bg-page p-0.5 ring-1 ring-inset ring-line">
+            {SORTS.map(([k, label]) => (
+              <button key={k} type="button" aria-pressed={sort === k} onClick={() => setSort(k)}
+                className={`rounded-md px-2.5 py-1 text-[13px] font-medium transition ${sort === k ? "bg-card text-ink shadow-xs ring-1 ring-line" : "text-ink-2 hover:text-ink"}`}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {shown.length ? (
-        <ul className="rounded-2xl bg-card shadow-sm ring-1 ring-line">
+        <ul className="divide-y divide-line">
           {shown.map((s) => (
             <RosterRow key={s.id} classId={classId} student={s} />
           ))}
         </ul>
       ) : (
-        <Empty>{students.length ? "No students match your search." : "No students in this class yet."}</Empty>
+        <EmptyState icon="🧑‍🎓" title={students.length ? "No students match your search" : "No students in this class yet"} hint={students.length ? "Try a different name or roll number." : "Add the first student to start the roster."} />
       )}
-    </>
+    </section>
   );
 }
 
-export function RosterRow({ classId, student }: { classId: number; student: RosterStudent }) {
-  const [editing, setEditing] = useState(false);
+function EditStudentForm({ classId, student }: { classId: number; student: RosterStudent }) {
   const [state, action, pending] = useActionState(updateStudent.bind(null, classId, student.id), undefined);
+  const close = useModalClose();
+  useCloseOnSuccess(state);
   return (
-    <li className="border-t border-line px-4 py-3 first:border-t-0">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="flex min-w-0 items-center gap-3">
-          {student.avatar ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={student.avatar} alt="" className="size-10 shrink-0 rounded-full object-cover" />
-          ) : (
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-light font-bold text-brand">
-              {student.name.charAt(0).toUpperCase()}
-            </span>
-          )}
-          <span className="min-w-0">
-            <span className="mr-2 text-xs text-ink-3">{student.roll_no ?? "—"}</span>
-            <Link href={`/teacher/students/${student.public_id ?? student.id}`} className="font-medium text-ink hover:text-brand hover:underline">
-              {student.name}
-            </Link>
-            <span className="block truncate text-xs text-ink-3">{student.username ?? student.email ?? student.phone ?? ""}</span>
+    <form action={action} className="space-y-4" key={`${state?.ok}-${JSON.stringify(state?.values)}`}>
+      <StudentFields state={state} student={student} />
+      <FormMessage state={state} />
+      <div className="flex justify-end gap-2 border-t border-line pt-4">
+        <button type="button" onClick={() => close?.()} className={secondaryButtonClass}>Cancel</button>
+        <button type="submit" disabled={pending} className={buttonClass}>{pending ? "Saving…" : "Save"}</button>
+      </div>
+    </form>
+  );
+}
+
+const mini = "rounded-md bg-card px-2 py-1 text-xs font-medium text-ink-2 ring-1 ring-inset ring-line transition hover:bg-primary-light hover:text-ink";
+
+export function RosterRow({ classId, student }: { classId: number; student: RosterStudent }) {
+  return (
+    <li className={`${rowClass} flex-wrap items-center py-3`}>
+      <span className="flex min-w-0 flex-1 basis-40 items-center gap-3">
+        {student.avatar ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={student.avatar} alt="" className="size-10 shrink-0 rounded-full object-cover ring-1 ring-line" />
+        ) : (
+          <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-light font-semibold text-brand ring-1 ring-line">
+            {student.name.charAt(0).toUpperCase()}
+          </span>
+        )}
+        <span className="min-w-0">
+          <Link href={`/students/${student.public_id ?? student.id}`} className={rowLinkClass}>
+            {student.name}
+          </Link>
+          <span className="block truncate text-xs text-ink-3">
+            <span className="tabular-nums">Roll {student.roll_no ?? "—"}</span>
+            {(student.username ?? student.email ?? student.phone) && <> · {student.username ?? student.email ?? student.phone}</>}
           </span>
         </span>
-        <span className="flex flex-wrap items-center gap-2">
-          <Pill tone={STATUS_TONE[student.status] ?? "neutral"}>{STATUS_LABEL[student.status] ?? student.status}</Pill>
-          <form action={setStudentStatus.bind(null, classId, student.id)} className="flex items-center gap-1">
-            <label className="sr-only" htmlFor={`status-${student.id}`}>Status</label>
-            <select id={`status-${student.id}`} name="status" defaultValue={student.status} className="rounded-md border border-line bg-bg px-2 py-1 text-xs">
-              <option value="active">Active</option>
-              <option value="on_hold">On hold</option>
-              <option value="blocked">Blocked</option>
-            </select>
-            <button className="rounded-md border border-line px-2 py-1 text-xs hover:bg-primary-light">Set</button>
-          </form>
-          <form action={startChat.bind(null, "with-parent", student.id)}>
-            <button className="rounded-md border border-line px-2 py-1 text-xs hover:bg-primary-light" title="Chat with this student's parent">
-              Chat parent
-            </button>
-          </form>
-          <button type="button" onClick={() => setEditing((x) => !x)} className="rounded-md border border-line px-2 py-1 text-xs hover:bg-primary-light">
-            {editing ? "Close" : "Edit"}
-          </button>
-          <form
-            action={removeStudent.bind(null, classId, student.id)}
-            onSubmit={(e) => {
-              if (!confirm(`Delete ${student.name}'s account? This removes their progress too.`)) e.preventDefault();
-            }}
-          >
-            <button className="rounded-md border border-danger/40 px-2 py-1 text-xs text-danger hover:bg-danger-light">Remove</button>
-          </form>
-        </span>
-      </div>
-      {(editing || state?.ok === false) && (
-        <form action={action} className="mt-3 space-y-3" key={`${state?.ok}-${JSON.stringify(state?.values)}`}>
-          <StudentFields state={state} student={student} />
-          <FormMessage state={state} />
-          <div className="flex gap-2">
-            <button type="submit" disabled={pending} className={buttonClass}>{pending ? "Saving…" : "Save"}</button>
-            <button type="button" onClick={() => setEditing(false)} className={secondaryButtonClass}>Cancel</button>
-          </div>
+      </span>
+      <StatusPill tone={STATUS_TONE[student.status] ?? "neutral"}>{STATUS_LABEL[student.status] ?? student.status}</StatusPill>
+      <span className="relative z-10 flex flex-wrap items-center gap-1.5">
+        <form action={setStudentStatus.bind(null, classId, student.id)} className="flex items-center gap-1">
+          <label className="sr-only" htmlFor={`status-${student.id}`}>Status</label>
+          <Select id={`status-${student.id}`} name="status" defaultValue={student.status} className="rounded-md border border-line bg-card px-2 py-1 text-xs">
+            <option value="active">Active</option>
+            <option value="on_hold">On hold</option>
+            <option value="blocked">Blocked</option>
+          </Select>
+          <button className={mini}>Set</button>
         </form>
-      )}
-      {state?.ok && !editing && <div className="mt-2"><FormMessage state={state} /></div>}
+        <form action={startChat.bind(null, "with-parent", student.id)}>
+          <button className={mini} title="Chat with this student's parent">Chat parent</button>
+        </form>
+        <ModalButton label="Edit" title={`Edit ${student.name}`} description="Update the student's details or set a new password." className={mini} size="lg">
+          <EditStudentForm classId={classId} student={student} />
+        </ModalButton>
+        <form
+          action={removeStudent.bind(null, classId, student.id)}
+          onSubmit={(e) => {
+            if (!confirm(`Delete ${student.name}'s account? This removes their progress too.`)) e.preventDefault();
+          }}
+        >
+          <button className="rounded-md px-2 py-1 text-xs font-medium text-danger ring-1 ring-inset ring-danger/30 transition hover:bg-danger-light">Remove</button>
+        </form>
+      </span>
     </li>
   );
 }

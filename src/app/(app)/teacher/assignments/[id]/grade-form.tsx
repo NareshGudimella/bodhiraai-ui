@@ -19,17 +19,17 @@ export function GradeForm({
 }) {
   const [state, action, pending] = useActionState(gradeSubmission.bind(null, submissionId), undefined);
   return (
-    <form action={action} className="flex flex-wrap items-start gap-2">
-      <label className="w-28 text-xs">
-        <span className="sr-only">Score out of {maxMarks}</span>
+    <form action={action} className="flex flex-wrap items-end gap-2">
+      <label className="w-32 text-xs">
+        <span className="mb-1 block font-medium text-ink-3">Score <span className="sr-only">out of {maxMarks}</span><span aria-hidden>/ {maxMarks}</span></span>
         {/* The max is a UI-only cap: legacy's grade form had it as an HTML attribute and its server accepted any integer >= 0. */}
         <input name="score" {...numberProps([0, Math.min(maxMarks, L.scoreMax)])} defaultValue={state?.values?.score ?? score ?? ""}
-          key={`s-${state?.values?.score}`} placeholder={`/ ${maxMarks}`} required className={inputClass} />
+          key={`s-${state?.values?.score}`} placeholder={`0–${maxMarks}`} required className={inputClass} />
       </label>
       <label className="min-w-48 flex-1 text-xs">
-        <span className="sr-only">Feedback</span>
+        <span className="mb-1 block font-medium text-ink-3">Feedback</span>
         <input name="feedback" maxLength={L.feedback} defaultValue={state?.values?.feedback ?? feedback ?? ""}
-          key={`f-${state?.values?.feedback}`} placeholder="Feedback (optional)" className={inputClass} />
+          key={`f-${state?.values?.feedback}`} placeholder="Optional note for the student" className={inputClass} />
       </label>
       <button type="submit" disabled={pending} className={buttonClass}>{pending ? "Saving…" : "Save grade"}</button>
       <div className="w-full empty:hidden">

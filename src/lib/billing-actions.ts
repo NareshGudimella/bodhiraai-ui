@@ -123,7 +123,7 @@ export async function adminCheckout(_: AdminCheckoutState, form: FormData): Prom
 export async function grantPlan(schoolId: number, _: FormState, form: FormData): Promise<FormState> {
   try {
     const { message } = await apiEnvelope(`/super/billing/schools/${idSeg(schoolId)}/grant`, {
-      body: pick(form, ['plan', 'days', 'amount_paise', 'note']),
+      body: pick(form, ['plan', 'days', 'amount_paise', 'note', 'max_branches'].filter((f) => f !== 'max_branches' || form.has(f))),
     });
     refresh();
     return { ok: true, message: message ?? 'Plan granted.' };

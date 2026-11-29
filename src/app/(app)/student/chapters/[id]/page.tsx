@@ -1,51 +1,79 @@
 import Link from "next/link";
-import { Card, Empty, PageHeader, Pill } from "@/components/ui";
-import { cardTone } from "@/lib/appearance";
+import { ProgressRing } from "@/components/charts/ProgressRing";
+import { EmptyState, PageHero, Panel, Trail, heroPrimary, rowClass, rowLinkClass } from "@/components/kit";
 import { canonical } from "@/lib/canonical";
 import { studentApi } from "@/lib/student-api";
+import { CHECK, DOC, Icon, PLAY, RowArrow, plural } from "../../parts";
 import { ChapterQuiz } from "../../chapter-quiz";
 
-const TYPE_ICON: Record<string, string> = { video: "▶️", pdf: "📄", text: "📖" };
+const TYPE_ICON: Record<string, string> = { video: PLAY, pdf: DOC, text: DOC };
 
 export default async function ChapterPage({ params }: PageProps<"/student/chapters/[id]">) {
   const { id } = await params;
   const { chapter, lessons, quiz_state } = await studentApi.chapterLessons(id);
-  canonical(id, chapter.url_slug, "/student/chapters");
+  canonical(id, chapter.url_slug, "/chapters");
   const done = new Set(quiz_state.completed_ids);
+  const finished = lessons.filter((l) => done.has(l.id)).length;
+  const next = lessons.find((l) => !done.has(l.id));
+  const subjectHref = `/subjects/${chapter.subject_slug ?? chapter.subject_id}`;
 
   return (
-    <>
-      <PageHeader
-        back={{ href: `/student/subjects/${chapter.subject_slug ?? chapter.subject_id}`, label: "Chapters" }}
+    <div className="space-y-6">
+      <Trail items={[{ href: "/subjects", label: "Subjects" }, { href: subjectHref, label: "Chapters" }, { label: chapter.title }]} />
+      <PageHero
+        eyebrow="Chapter"
         title={chapter.title}
-        subtitle={`${done.size} of ${lessons.length} lessons complete`}
+        subtitle={
+          !lessons.length ? undefined : finished === lessons.length ? "Every lesson done. Great work! 🎉" : `${finished} of ${plural(lessons.length, "lesson")} complete`
+        }
+        actions={next ? <Link href={`/lessons/${next.url_slug ?? next.id}`} className={heroPrimary}>▶ {finished ? "Continue" : "Start"}</Link> : undefined}
+        stats={[
+          { label: "Lessons", value: lessons.length },
+          { label: "Completed", value: finished },
+        ]}
+        aside={<ProgressRing value={lessons.length ? Math.round((finished / lessons.length) * 100) : null} label="Chapter progress" size={76} />}
       />
-      {lessons.length ? (
-        <ol className="space-y-2">
-          {lessons.map((l, i) => (
-            <li key={l.id}>
-              <Link href={`/student/lessons/${l.url_slug ?? l.id}`} className="block">
-                <Card className="ccard flex items-center gap-4 p-4 transition hover:ring-primary" style={cardTone(i)}>
-                  <span aria-hidden className="text-xl">
-                    {done.has(l.id) ? "✅" : (TYPE_ICON[l.type] ?? "📘")}
+
+      <Panel title="Lessons" subtitle={lessons.length ? "In order. Finish them all to unlock the chapter quiz." : undefined} flush>
+        {lessons.length ? (
+          <ol className="divide-y divide-line">
+            {lessons.map((l, i) => {
+              const isDone = done.has(l.id);
+              const isNext = l.id === next?.id;
+              return (
+                <li key={l.id} className={`${rowClass.replace("items-start", "items-center")} ${isNext ? "bg-primary-light/50" : ""}`}>
+                  <span
+                    aria-hidden
+                    className={`grid size-10 shrink-0 place-items-center rounded-xl ring-1 ${isDone ? "bg-success/10 text-success ring-success/25" : isNext ? "bg-brand text-on-brand ring-brand" : "bg-page text-ink-2 ring-line"}`}
+                  >
+                    <Icon d={isDone ? CHECK : (TYPE_ICON[l.type] ?? PLAY)} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium text-ink">{l.title}</p>
+                    <Link href={`/lessons/${l.url_slug ?? l.id}`} className={rowLinkClass}>
+                      <span className="mr-1.5 text-ink-3 tabular-nums">{i + 1}.</span>
+                      {l.title}
+                    </Link>
                     <p className="text-xs capitalize text-ink-3">
                       {l.type}
                       {l.duration_sec > 0 && ` · ${l.duration_label}`}
                     </p>
                   </div>
-                  {l.is_free && <Pill>Free</Pill>}
-                </Card>
-              </Link>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <Empty>No lessons have been published in this chapter yet.</Empty>
-      )}
+                  {l.is_free && <span className="rounded-full bg-primary-light px-2 py-0.5 text-xs font-medium text-ink-2 ring-1 ring-inset ring-line">Free</span>}
+                  {isDone ? (
+                    <span className="hidden text-xs font-medium text-success sm:inline">Completed</span>
+                  ) : isNext ? (
+                    <span className="hidden text-xs font-semibold text-primary-dark sm:inline">Up next</span>
+                  ) : null}
+                  <RowArrow />
+                </li>
+              );
+            })}
+          </ol>
+        ) : (
+          <EmptyState icon="🎬" title="No lessons yet" hint="No lessons have been published in this chapter yet." />
+        )}
+      </Panel>
       <ChapterQuiz state={quiz_state} />
-    </>
+    </div>
   );
 }

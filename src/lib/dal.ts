@@ -19,7 +19,10 @@ export type User = {
   dob: string | null;
   status: string;
   locale: string | null;
-  school: { id: number; name: string; code: string; logo: string | null } | null;
+  /** not in legacy: set for a branch manager (and a teacher or student placed in a branch). */
+  branch_id?: number | null;
+  branch?: { id: number; public_id: string; name: string; code: string | null } | null;
+  school: { id: number; name: string; code: string; logo: string | null; max_branches?: number } | null;
 };
 
 /** Current user from GET /auth/me, memoised per request. Redirects to /login when signed out. */

@@ -1,9 +1,12 @@
 import Link from "next/link";
-import { Card, ProgressBar } from "@/components/ui";
+import { Donut } from "@/components/charts/Donut";
+import { ProgressRing } from "@/components/charts/ProgressRing";
+import { EmptyState, Panel, tintTile } from "@/components/kit";
 import { getT } from "@/lib/i18n";
 import type { Dashboard } from "@/lib/student-api";
+import { Meter, plural } from "./parts";
 
-/** Legacy home.blade.php "Performance Overview": completion donut, subject scores, mini metrics, profile completion, achievements. */
+/** Legacy home.blade.php "Performance Overview": completion donut, subject scores, level, profile completion, achievements. */
 export async function PerformanceOverview({ data }: { data: Dashboard }) {
   const { stats, performance: perf, continue_learning } = data;
   const t = await getT();
@@ -12,12 +15,7 @@ export async function PerformanceOverview({ data }: { data: Dashboard }) {
   const done = stats.lessons_completed;
   const inProgress = Math.min(Math.max(0, total - done), continue_learning.length);
   const notStarted = Math.max(0, total - done - inProgress);
-  const doneP = total > 0 ? Math.round((done / total) * 100) : 0;
-  const inP = total > 0 ? Math.round((inProgress / total) * 100) : 0;
-  const nsP = Math.max(0, 100 - doneP - inP);
-
   const pc = Math.max(0, Math.min(100, data.profile_completion_percent));
-  const circ = 326.726;
 
   // Achievements derived from real stats (legacy `$ach`).
   const ach: { icon: string; name: string; sub: string; xp: string }[] = [];
@@ -26,120 +24,81 @@ export async function PerformanceOverview({ data }: { data: Dashboard }) {
   if (stats.lessons_completed >= 5) ach.push({ icon: "⚡", name: "Quick Learner", sub: `${stats.lessons_completed} lessons done`, xp: "+30 XP" });
 
   return (
-    <div className="mt-8 grid gap-6 [&>*]:min-w-0 lg:grid-cols-[2fr_1fr]">
-      <Card>
-        <h2 className="mb-4 text-lg font-bold text-brand">📊 {t("Performance Overview")}</h2>
-
-        <div className="grid gap-6 [&>*]:min-w-0 md:grid-cols-2">
+    <div className="grid gap-6 [&>*]:min-w-0 lg:grid-cols-[2fr_1fr] lg:items-start">
+      <Panel title={t("Performance Overview")} subtitle={`${plural(perf.quizzes_taken, "quiz", "quizzes")} taken · ${perf.tests_passed}/${perf.tests_total} passed`}>
+        <div className="grid gap-8 [&>*]:min-w-0 md:grid-cols-2">
           <div>
-            <p className="mb-3 text-sm font-semibold text-ink-2">Course completion status</p>
-            <div className="flex flex-wrap items-center gap-5">
-              <div
-                role="img"
-                aria-label={`${doneP}% of lessons completed`}
-                className="grid size-32 shrink-0 place-items-center rounded-full"
-                style={{
-                  background: `conic-gradient(var(--success) 0 ${doneP}%, #E0A93B ${doneP}% ${doneP + inP}%, var(--border) ${doneP + inP}% 100%)`,
-                }}
-              >
-                <div className="grid size-24 place-items-center rounded-full bg-card text-center">
-                  <div>
-                    <p className="text-2xl font-bold text-brand">{doneP}%</p>
-                    <p className="text-[11px] text-ink-3">{t("Completed")}</p>
-                  </div>
-                </div>
-              </div>
-              <ul className="space-y-1.5 text-sm text-ink-2">
-                <li><i className="mr-2 inline-block size-2.5 rounded-full bg-success" />{t("Completed")} <b className="text-ink">{doneP}% ({done})</b></li>
-                <li><i className="mr-2 inline-block size-2.5 rounded-full bg-[#E0A93B]" />In progress <b className="text-ink">{inP}% ({inProgress})</b></li>
-                <li><i className="mr-2 inline-block size-2.5 rounded-full bg-line" />Not started <b className="text-ink">{nsP}% ({notStarted})</b></li>
-              </ul>
-            </div>
+            <h3 className="mb-4 text-xs font-semibold uppercase tracking-wide text-ink-3">Course completion</h3>
+            {total ? (
+              <Donut
+                label="Lessons"
+                centerLabel="lessons"
+                size={136}
+                slices={[
+                  { label: t("Completed"), value: done, color: "var(--success)" },
+                  { label: "In progress", value: inProgress, color: "var(--primary)" },
+                  { label: "Not started", value: notStarted, color: "var(--border)" },
+                ]}
+              />
+            ) : (
+              <p className="text-sm text-ink-3">No lessons in your subjects yet.</p>
+            )}
           </div>
-
           <div>
-            <p className="mb-3 text-sm font-semibold text-ink-2">Subject-wise scores</p>
+            <h3 className="mb-4 text-xs font-semibold uppercase tracking-wide text-ink-3">Subject-wise scores</h3>
             {perf.subject_scores.length ? (
-              <div className="flex h-32 items-end gap-3">
+              <ul className="space-y-3">
                 {perf.subject_scores.map((s) => (
-                  <div key={s.name} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
-                    <span className="text-xs font-semibold text-ink">{s.percent}%</span>
-                    <div className="flex w-full flex-1 items-end overflow-hidden rounded-md bg-primary-light">
-                      <div className="w-full rounded-md bg-brand-lift" style={{ height: `${Math.max(6, s.percent)}%` }} />
+                  <li key={s.name} className="flex items-center gap-3">
+                    <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-lg text-base" style={tintTile(s.color)}>{s.icon}</span>
+                    <div className="min-w-0 flex-1">
+                      <p className="mb-1 flex items-baseline justify-between gap-2 text-sm">
+                        <span className="truncate text-ink-2">{s.name}</span>
+                        <span className="font-semibold tabular-nums text-ink">{s.percent}%</span>
+                      </p>
+                      <Meter value={s.percent} color={s.color || undefined} label={`${s.name} score`} />
                     </div>
-                    <span className="w-full truncate text-center text-[11px] text-ink-3" title={s.name}>{s.name}</span>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             ) : (
               <p className="text-sm text-ink-3">Take a quiz to see your subject-wise scores here.</p>
             )}
           </div>
         </div>
-
-        <div className="mt-6 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-xl bg-primary-light/60 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-ink-3">Enrolled subjects</p>
-            <p className="text-2xl font-bold text-brand">{stats.subjects_count}</p>
-            <p className="mb-2 text-xs text-ink-2">{stats.completion_percent}% of lessons complete</p>
-            <ProgressBar value={stats.completion_percent} />
-          </div>
-          <div className="rounded-xl bg-primary-light/60 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-ink-3">Average score</p>
-            <p className="text-2xl font-bold text-brand">{perf.overall_score}%</p>
-            <p className="mb-2 text-xs text-ink-2">{perf.tests_passed}/{perf.tests_total} quizzes passed</p>
-            <ProgressBar value={perf.overall_score} />
-          </div>
-          <div className="rounded-xl bg-primary-light/60 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-ink-3">Total XP earned</p>
-            <p className="text-2xl font-bold text-brand">{stats.xp.toLocaleString("en-IN")} XP</p>
-            <p className="mb-2 text-xs text-ink-2">Level {stats.level} · next level in {stats.xp_to_next} XP</p>
-            <ProgressBar value={stats.level_percent} done />
-          </div>
-        </div>
-      </Card>
+      </Panel>
 
       <div className="space-y-6">
-        <Card>
-          <p className="mb-3 text-sm font-semibold text-ink-2">Profile completion</p>
-          <div className="relative mx-auto size-28">
-            <svg viewBox="0 0 120 120" className="size-full" role="img" aria-label={`Profile ${pc}% complete`}>
-              <circle cx="60" cy="60" r="52" fill="none" stroke="var(--border)" strokeWidth="11" />
-              <circle
-                cx="60" cy="60" r="52" fill="none" stroke="var(--brand-lift)" strokeWidth="11" strokeLinecap="round"
-                strokeDasharray={circ} strokeDashoffset={circ * (1 - pc / 100)} transform="rotate(-90 60 60)"
-              />
-            </svg>
-            <span className="absolute inset-0 grid place-items-center text-xl font-bold text-brand">{pc}%</span>
+        <Panel title="Profile completion">
+          <div className="flex items-center gap-5">
+            <ProgressRing value={pc} label="Profile" size={84} />
+            <div className="min-w-0">
+              <p className="text-sm text-ink-2">{pc >= 100 ? "Your profile is complete." : "Complete your profile to unlock more features."}</p>
+              <Link href="/settings" className="mt-2 inline-block text-sm font-medium text-primary-dark hover:underline">
+                {pc >= 100 ? "Edit profile" : "Complete profile"} →
+              </Link>
+            </div>
           </div>
-          <p className="mt-3 text-center text-xs text-ink-2">Complete your profile to unlock more features.</p>
-          <Link href="/student/settings" className="mt-3 block text-center text-sm font-medium text-primary-dark hover:underline">
-            Complete profile
-          </Link>
-        </Card>
+        </Panel>
 
-        <Card>
-          <p className="mb-3 text-sm font-semibold text-ink-2">Recent achievements</p>
+        <Panel title="Recent achievements" action={ach.length ? <Link href="/profile" className="text-sm font-medium text-primary-dark hover:underline">View all →</Link> : undefined} flush>
           {ach.length ? (
-            <>
-              <ul className="space-y-3">
-                {ach.map((a) => (
-                  <li key={a.name} className="flex items-center gap-3">
-                    <span aria-hidden className="grid size-10 place-items-center rounded-xl bg-primary-light text-xl">{a.icon}</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-medium text-ink">{a.name}</span>
-                      <span className="block text-xs text-ink-3">{a.sub}</span>
-                    </span>
-                    <span className="text-xs font-bold text-success">{a.xp}</span>
-                  </li>
-                ))}
-              </ul>
-              <Link href="/student/profile" className="mt-3 block text-sm font-medium text-primary-dark hover:underline">View all →</Link>
-            </>
+            <ul className="divide-y divide-line">
+              {ach.map((a) => (
+                <li key={a.name} className="flex items-center gap-3 px-5 py-3">
+                  <span aria-hidden className="grid size-10 place-items-center rounded-xl bg-primary-light text-xl ring-1 ring-line">{a.icon}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-medium text-ink">{a.name}</span>
+                    <span className="block text-xs text-ink-3">{a.sub}</span>
+                  </span>
+                  <span className="rounded-full bg-success/10 px-2 py-0.5 text-xs font-semibold text-success">{a.xp}</span>
+                </li>
+              ))}
+            </ul>
           ) : (
-            <p className="text-sm text-ink-3">🏆 Start your journey! Complete lessons &amp; quizzes to earn badges.</p>
+            <EmptyState icon="🏆" title="Start your journey!" hint="Complete lessons & quizzes to earn badges." />
           )}
-        </Card>
+        </Panel>
       </div>
     </div>
   );

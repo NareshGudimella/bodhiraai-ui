@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/select";
 import { useActionState } from "react";
 import { setEnquiryStatus } from "@/lib/super-actions";
 
@@ -11,16 +12,16 @@ export function EnquiryStatus({ id, status }: { id: number; status: string }) {
   return (
     <form action={action} className="flex items-center gap-2">
       <label className="sr-only" htmlFor={`enq-${id}`}>Status</label>
-      <select
+      <Select
         id={`enq-${id}`}
         name="status"
         defaultValue={status}
         disabled={pending}
         onChange={(e) => e.currentTarget.form?.requestSubmit()}
-        className="rounded-md border border-line bg-card px-2 py-1 text-sm capitalize"
+        className="rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm font-medium capitalize text-ink shadow-xs"
       >
         {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-      </select>
+      </Select>
       {state?.ok === false && <span className="text-xs text-danger">{state.message}</span>}
     </form>
   );

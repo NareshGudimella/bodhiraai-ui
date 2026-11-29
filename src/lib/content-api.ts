@@ -25,6 +25,10 @@ export type ContentChapter = {
   description: string | null;
   sort_order: number;
   is_published: boolean;
+  /** not in legacy (2026-11-29): publishes itself once `readiness` is empty. */
+  publish_when_ready?: boolean;
+  /** not in legacy (2026-11-29): what still blocks publishing (chapter page only). */
+  readiness?: string[];
 };
 
 export type ContentLesson = {
@@ -44,7 +48,20 @@ export type ContentLesson = {
   sort_order: number;
   is_free: boolean;
   is_published: boolean;
+  /** not in legacy (2026-11-29): saved as published while incomplete; goes live once `readiness` is empty. */
+  publish_when_ready?: boolean;
+  /** not in legacy (2026-11-29): what still blocks publishing (empty: ready). */
+  readiness?: string[];
 };
+
+/** not in legacy (2026-11-29): the chapter page’s figures (GET /content/chapters/:id `insights`). */
+export type ChapterInsights = {
+  lessons: Record<string, { learners: number; completed: number; avg_percent: number | null; views: number }>;
+  learners: { started: number; finished: number; last_activity_at: string | null };
+  quizzes: { id: number; slug: string | null; title: string; is_published: boolean; questions: number; attempts: number }[];
+  chapters: { total: number; prev: SiblingChapter | null; next: SiblingChapter | null };
+};
+type SiblingChapter = { id: number; url_slug: string | null; title: string; sort_order: number; lessons: number; is_published: boolean };
 
 export type ContentQuiz = {
   id: number;
@@ -57,6 +74,8 @@ export type ContentQuiz = {
   total_marks: number;
   pass_marks: number;
   is_published: boolean;
+  /** not in legacy (2026-11-29): what is missing before it can be published; empty = ready. */
+  readiness?: string[];
 };
 
 export type ContentQuestion = {
@@ -79,14 +98,20 @@ export const contentApi = {
   subject: (id: string) =>
     load<{ subject: ContentSubject; chapters: (ContentChapter & { lessons_count: number })[] }>(`/content/subjects/${seg(id)}`),
   chapter: (id: string) =>
-    load<{ chapter: ContentChapter & { subject: ContentSubject; lessons: ContentLesson[] } }>(`/content/chapters/${seg(id)}`),
+    load<{ chapter: ContentChapter & { subject: ContentSubject; lessons: ContentLesson[] }; insights?: ChapterInsights }>(`/content/chapters/${seg(id)}`),
   lesson: (id: string) =>
     load<{ lesson: ContentLesson & { chapter: ContentChapter & { subject: ContentSubject } } }>(`/content/lessons/${seg(id)}`),
-  quizzes: () =>
+  /** `all` (super admin, content manager): every quiz, teachers' too; otherwise your own (legacy). */
+  quizzes: (scope?: 'all') =>
     load<{
       subjects: ContentSubject[];
-      quizzes: (ContentQuiz & { questions_count: number; subject: ContentSubject | null; chapter: ContentChapter | null })[];
-    }>('/content/quizzes'),
+      quizzes: (ContentQuiz & {
+        questions_count: number; subject: ContentSubject | null; chapter: ContentChapter | null;
+        /** not in legacy (2026-11-29): results and authorship */
+        attempts_count?: number; students_count?: number; avg_percent?: number | null; pass_percent?: number | null;
+        last_attempt_at?: string | null; author?: { name: string; role: string | null; mine: boolean } | null; school?: string | null;
+      })[];
+    }>(`/content/quizzes${scope ? `?scope=${scope}` : ''}`),
   quiz: (id: string) =>
     load<{ quiz: ContentQuiz & { questions: ContentQuestion[] }; subjects: ContentSubject[]; chapters: ContentChapter[] }>(
       `/content/quizzes/${seg(id)}`,

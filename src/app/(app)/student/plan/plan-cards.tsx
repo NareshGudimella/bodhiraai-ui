@@ -19,7 +19,7 @@ export function PlanCards({
   const [state, action, pending] = useActionState(paywallCheckout, undefined);
   return (
     <>
-      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-ink-3">All plans</h2>
+      <h2 className="mb-3 text-base font-semibold text-ink">All plans</h2>
       <div className="mb-5 [&_[role=tablist]]:bg-primary-light">
         <CycleToggle cycle={cycle} onChange={setCycle} saving="· save ~30%" />
       </div>
@@ -36,7 +36,7 @@ export function PlanCards({
           return (
             <article
               key={key}
-              className={`relative flex flex-col gap-3 rounded-3xl bg-card p-6 text-ink ${
+              className={`relative flex flex-col gap-3 rounded-2xl bg-card p-6 text-ink shadow-card ${
                 isCurrent ? "ring-2 ring-success" : featured ? "ring-2 ring-primary" : "ring-1 ring-line"
               }`}
             >
@@ -61,7 +61,7 @@ export function PlanCards({
                   <form action={action}>
                     <input type="hidden" name="plan" value={key} />
                     <input type="hidden" name="cycle" value={cycle} />
-                    <button type="submit" disabled={pending} className="w-full rounded-lg bg-brand py-2.5 text-sm font-semibold text-primary-light transition hover:bg-brand-mid disabled:opacity-60">
+                    <button type="submit" disabled={pending} className="w-full rounded-lg bg-brand py-2.5 text-sm font-semibold text-on-brand transition hover:bg-brand-mid disabled:opacity-60">
                       🔄 Renew plan →
                     </button>
                   </form>
@@ -70,7 +70,7 @@ export function PlanCards({
                   <form action={action}>
                     <input type="hidden" name="plan" value={key} />
                     <input type="hidden" name="cycle" value={cycle} />
-                    <button type="submit" disabled={pending} className="w-full rounded-lg bg-brand py-2.5 text-sm font-semibold text-primary-light transition hover:bg-brand-mid disabled:opacity-60">
+                    <button type="submit" disabled={pending} className="w-full rounded-lg bg-brand py-2.5 text-sm font-semibold text-on-brand transition hover:bg-brand-mid disabled:opacity-60">
                       {upgrade ? "⬆ Upgrade" : "Choose plan"} →
                     </button>
                   </form>

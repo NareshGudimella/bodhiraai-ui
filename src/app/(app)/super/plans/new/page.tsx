@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
-import { Card, PageHeader } from "@/components/ui";
+import { PageHero, Trail } from "@/components/kit";
 import { PlanForm } from "../plan-form";
+import { requireRole } from "@/lib/dal";
+import { MONEY } from "@/lib/roles";
 
 export const metadata: Metadata = { title: "Add plan" };
 
-export default function NewPlanPage() {
+export default async function NewPlanPage() {
+  await requireRole(...MONEY);
   return (
-    <>
-      <PageHeader back={{ href: "/super/plans", label: "Plans" }} title="Add plan" />
-      <Card className="max-w-3xl"><PlanForm /></Card>
-    </>
+    <div className="space-y-6">
+      <Trail items={[{ href: "/plans", label: "Plans & pricing" }, { label: "Add plan" }]} />
+      <PageHero eyebrow="Billing" title="Add plan" subtitle="Set the name, prices and features; the preview shows the card customers will see." icon="🏷️" />
+      <PlanForm />
+    </div>
   );
 }

@@ -61,7 +61,7 @@ export function SettingsForm({
           </div>
         );
       })}
-      <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
+      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-4 sm:col-span-2">
         <FormMessage state={state} />
         <button type="submit" disabled={pending} className={buttonClass}>{pending ? "Saving…" : "Save settings"}</button>
       </div>

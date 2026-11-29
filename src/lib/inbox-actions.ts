@@ -4,7 +4,6 @@ import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { api, ApiError } from './api';
 import { getCurrentUser } from './dal';
-import { homeFor } from './roles';
 import type { ChatMessage } from './inbox-api';
 import { idSeg, seg } from '@/lib/api-path';
 import { safeNextPath } from './safe-path';
@@ -25,9 +24,9 @@ export async function sendChatMessage(
 
 /** Open (or create) a conversation from the contacts list, then go to it. */
 export async function startChat(start: 'with-teacher' | 'with-parent', studentId: number) {
-  const user = await getCurrentUser();
+  await getCurrentUser(); // signed in (redirects to /login otherwise)
   const { id, public_id } = await api<{ id: number; public_id?: string }>(`/chat/${seg(start)}/${idSeg(studentId)}`, { method: 'POST' });
-  redirect(`${homeFor(user.role)}/chat/${public_id ?? id}`);
+  redirect(`/messages/${public_id ?? id}`);
 }
 
 export async function markNotificationRead(id: string, href: string | null) {

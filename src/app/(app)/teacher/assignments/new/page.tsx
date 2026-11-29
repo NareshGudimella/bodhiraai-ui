@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/ui";
+import { PageHero, Trail } from "@/components/kit";
 import { teacherApi } from "@/lib/teacher-api";
 import { AssignmentForm } from "./assignment-form";
 
@@ -14,9 +14,10 @@ export default async function NewAssignmentPage({ searchParams }: PageProps<"/te
   const classId = match ? String(match.id) : typeof requested === "string" ? requested : undefined;
   const subjects = classId ? (await teacherApi.class(match?.slug ?? classId)).class.subjects : [];
   return (
-    <>
-      <PageHeader back={{ href: "/teacher/assignments", label: "Assignments" }} title="New assignment" />
+    <div className="space-y-6">
+      <Trail items={[{ href: "/assignments", label: "Assignments" }, { label: "New assignment" }]} />
+      <PageHero icon="📝" eyebrow="Assignments" title="New assignment" subtitle="Set work for one of your classes. It is published straight away." />
       <AssignmentForm classes={classes} classId={classId} subjects={subjects} />
-    </>
+    </div>
   );
 }

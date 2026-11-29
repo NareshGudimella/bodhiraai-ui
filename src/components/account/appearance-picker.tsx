@@ -3,14 +3,15 @@
 import { useSyncExternalStore } from "react";
 import { CARDS_KEY, THEME_KEY, type CardStyle, type Theme } from "@/lib/appearance";
 
-const THEMES: { value: Theme; icon: string; label: string }[] = [
-  { value: "classic", icon: "☀️", label: "Classic" },
-  { value: "dark", icon: "🌙", label: "Dark Mode" },
-  { value: "light", icon: "🌗", label: "Light Mode" },
+/** Preview colours per theme: [page, card, sidebar, line, ink, brand button]. */
+const THEMES: { value: Theme; label: string; hint: string; swatch: [string, string, string, string, string, string] }[] = [
+  { value: "classic", label: "Classic", hint: "Warm cream with the Bodhira maroon sidebar", swatch: ["#e6ddd0", "#ffffff", "#2a0e13", "#e3d5c1", "#1a0a0c", "#2a0e13"] },
+  { value: "light", label: "Light", hint: "Cool white surfaces and a white sidebar", swatch: ["#eef1f6", "#ffffff", "#ffffff", "#dfe4ec", "#0f172a", "#2a0e13"] },
+  { value: "dark", label: "Dark", hint: "Easy on the eyes at night", swatch: ["#140d11", "#271a22", "#100a0d", "#3d2c34", "#f6ece0", "#e2b873"] },
 ];
-const CARDS: { value: CardStyle; icon: string; label: string; hint: string }[] = [
-  { value: "plain", icon: "🟤", label: "Plain", hint: "One gold tone" },
-  { value: "colorful", icon: "🌈", label: "Colorful", hint: "Color per card" },
+const CARDS: { value: CardStyle; label: string; hint: string; colors: string[] }[] = [
+  { value: "colorful", label: "Colorful", hint: "A colour per card, with matching buttons", colors: ["#7c3aed", "#15803d", "#b45309", "#be185d"] },
+  { value: "plain", label: "Plain", hint: "One calm tone; classic maroon buttons", colors: ["#a87840", "#a87840", "#a87840", "#a87840"] },
 ];
 
 // The <html> attributes are the source of truth (set before paint, see APPEARANCE_SCRIPT).
@@ -40,7 +41,38 @@ const setTheme = (t: Theme) => apply("data-theme", THEME_KEY, t, t !== "classic"
 const setCards = (c: CardStyle) => apply("data-cards", CARDS_KEY, c, c === "colorful");
 
 const optionClass =
-  "flex-1 rounded-xl border border-line bg-card px-3 py-3 text-center text-sm font-semibold text-ink-2 transition hover:bg-primary-light aria-pressed:border-primary aria-pressed:bg-primary-light aria-pressed:text-ink";
+  "group relative flex flex-col overflow-hidden rounded-xl bg-card text-left ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-card aria-pressed:ring-2 aria-pressed:ring-primary";
+
+function Check({ at = "right-2.5 top-2.5" }: { at?: string }) {
+  return (
+    <span aria-hidden className={`absolute ${at} hidden size-5 place-items-center rounded-full bg-brand text-[11px] font-bold text-on-brand shadow-xs group-aria-pressed:grid`}>✓</span>
+  );
+}
+
+/** A tiny app mock-up: sidebar, header bar, two cards and a button, in the theme’s colours. */
+function ThemePreview({ swatch: [page, card, side, line, ink, button] }: { swatch: string[] }) {
+  return (
+    <span aria-hidden className="flex h-24 w-full gap-1.5 p-2" style={{ background: page }}>
+      <span className="flex w-1/4 flex-col gap-1 rounded-md p-1.5" style={{ background: side, boxShadow: `inset 0 0 0 1px ${line}` }}>
+        {[0, 1, 2].map((i) => <span key={i} className="h-1 rounded-full opacity-60" style={{ background: side === "#ffffff" ? ink : "#fdf4e8", width: `${80 - i * 15}%` }} />)}
+      </span>
+      <span className="flex flex-1 flex-col gap-1.5">
+        <span className="flex h-5 items-center justify-between rounded-md px-1.5" style={{ background: card, boxShadow: `inset 0 0 0 1px ${line}` }}>
+          <span className="h-1 w-1/3 rounded-full" style={{ background: ink, opacity: 0.7 }} />
+          <span className="h-2.5 w-6 rounded" style={{ background: button }} />
+        </span>
+        <span className="flex flex-1 gap-1.5">
+          {[0, 1].map((i) => (
+            <span key={i} className="flex flex-1 flex-col justify-end gap-1 rounded-md p-1.5" style={{ background: card, boxShadow: `inset 0 0 0 1px ${line}` }}>
+              <span className="h-1 w-2/3 rounded-full" style={{ background: ink, opacity: 0.25 }} />
+              <span className="h-1.5 w-1/2 rounded-full" style={{ background: ink, opacity: 0.7 }} />
+            </span>
+          ))}
+        </span>
+      </span>
+    </span>
+  );
+}
 
 /** Settings → Appearance (legacy pmSetTheme / pmSetCards): switches instantly and is remembered in this browser. */
 export function AppearancePicker() {
@@ -48,27 +80,45 @@ export function AppearancePicker() {
   const theme = useSyncExternalStore(subscribe, readTheme, () => "classic" as Theme);
   const cards = useSyncExternalStore(subscribe, readCards, () => "colorful" as CardStyle);
   return (
-    <div className="space-y-4">
-      <div className="flex gap-2" role="group" aria-label="Theme">
-        {THEMES.map((o) => (
-          <button key={o.value} type="button" aria-pressed={theme === o.value} onClick={() => setTheme(o.value)} className={optionClass}>
-            <span aria-hidden className="block text-xl">{o.icon}</span>
-            {o.label}
-          </button>
-        ))}
-      </div>
+    <div className="space-y-6">
       <div>
-        <p className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-ink-3">Card Style</p>
-        <div className="flex gap-2" role="group" aria-label="Card style">
-          {CARDS.map((o) => (
-            <button key={o.value} type="button" aria-pressed={cards === o.value} onClick={() => setCards(o.value)} className={optionClass}>
-              <span aria-hidden className="block text-xl">{o.icon}</span>
-              {o.label}
-              <small className="block font-medium text-ink-3">{o.hint}</small>
+        <p className="mb-2.5 text-xs font-semibold text-ink">Theme</p>
+        <div className="grid gap-3 sm:grid-cols-3" role="group" aria-label="Theme">
+          {THEMES.map((o) => (
+            <button key={o.value} type="button" aria-pressed={theme === o.value} onClick={() => setTheme(o.value)} className={optionClass}>
+              <ThemePreview swatch={o.swatch} />
+              <Check at="bottom-3 right-3" />
+              <span className="border-t border-line px-3 py-2.5 pr-9">
+                <span className="block text-sm font-semibold text-ink">{o.label}</span>
+                <span className="block text-xs text-ink-3">{o.hint}</span>
+              </span>
             </button>
           ))}
         </div>
       </div>
+      <div>
+        <p className="mb-2.5 text-xs font-semibold text-ink">Card style</p>
+        <div className="grid gap-3 sm:grid-cols-2" role="group" aria-label="Card style">
+          {CARDS.map((o) => (
+            <button key={o.value} type="button" aria-pressed={cards === o.value} onClick={() => setCards(o.value)} className={`${optionClass} flex-row items-center gap-3 p-3`}>
+              <span aria-hidden className="grid shrink-0 grid-cols-4 gap-1 rounded-lg bg-page p-2 ring-1 ring-inset ring-line">
+                {o.colors.map((c, i) => (
+                  <span key={i} className="flex h-8 w-5 flex-col justify-end overflow-hidden rounded-sm bg-card">
+                    <span className="h-1 w-full" style={{ background: c }} />
+                    <span className="m-1 h-1 rounded-full" style={{ background: c }} />
+                  </span>
+                ))}
+              </span>
+              <span className="min-w-0 pr-6">
+                <span className="block text-sm font-semibold text-ink">{o.label}</span>
+                <span className="block text-xs text-ink-3">{o.hint}</span>
+              </span>
+              <Check />
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="text-[11px] text-ink-3">Saved in this browser and applied on every page; other devices keep their own choice.</p>
     </div>
   );
 }

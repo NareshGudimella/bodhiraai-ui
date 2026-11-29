@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { Card, Pill } from "@/components/ui";
-import { cardTone } from "@/lib/appearance";
+import { StatusPill } from "@/components/kit";
 import type { LiveClass } from "@/lib/student-api";
 
 export const STATUS: Record<LiveClass["live_status"], { label: string; tone: "success" | "brand" | "neutral" }> = {
@@ -17,21 +16,38 @@ export const STATUS: Record<LiveClass["live_status"], { label: string; tone: "su
 export const when = (iso: string) =>
   new Date(iso).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
 
-export function LiveCard({ c, href, subject, i = 0 }: { c: LiveClass; href?: string; subject?: string | null; i?: number }) {
-  const s = STATUS[c.live_status];
+/** StatusPill tones for the student cards (STATUS above keeps the Pill tones the teacher pages use). */
+export const PILL: Record<LiveClass["live_status"], "success" | "warning" | "neutral" | "danger"> = {
+  live: "success",
+  scheduled: "warning",
+  ended: "neutral",
+  cancelled: "danger",
+};
+const LABEL: Record<LiveClass["live_status"], string> = { live: "Live now", scheduled: "Upcoming", ended: "Ended", cancelled: "Cancelled" };
+
+export function LiveCard({ c, href, subject }: { c: LiveClass; href?: string; subject?: string | null; i?: number }) {
+  const d = new Date(c.scheduled_at);
+  const live = c.live_status === "live";
   return (
-    <Link href={href ?? `/student/live/${c.slug ?? c.id}`} className="block h-full">
-      <Card className="ccard h-full p-4 transition hover:ring-primary" style={cardTone(i)}>
-        <div className="mb-2 flex items-start justify-between gap-3">
-          <p className="font-semibold text-ink">{c.title}</p>
-          <Pill tone={s.tone}>{s.label}</Pill>
-        </div>
-        {(subject ?? c.subject) && <p className="mb-0.5 text-xs font-semibold text-primary-dark">📚 {subject ?? c.subject}</p>}
-        <p className="text-xs text-ink-2">
+    <Link
+      href={href ?? `/live-classes/${c.slug ?? c.id}`}
+      className={`group flex h-full items-start gap-4 rounded-2xl bg-card p-4 shadow-card ring-1 transition hover:-translate-y-0.5 hover:shadow-lg ${live ? "ring-success/40" : "ring-line"}`}
+    >
+      <span aria-hidden className={`grid w-14 shrink-0 rounded-xl py-1.5 text-center ring-1 ${live ? "bg-success/10 text-success ring-success/25" : "bg-primary-light text-ink ring-line"}`}>
+        <span className="text-[11px] font-semibold uppercase">{d.toLocaleDateString("en-IN", { month: "short", timeZone: "UTC" })}</span>
+        <span className="text-xl font-semibold leading-tight tabular-nums">{d.getUTCDate()}</span>
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-start justify-between gap-2">
+          <span className="font-semibold text-ink group-hover:underline">{c.title}</span>
+          <StatusPill tone={PILL[c.live_status]}>{LABEL[c.live_status]}</StatusPill>
+        </span>
+        {(subject ?? c.subject) && <span className="mt-0.5 block text-xs font-medium text-primary-dark">📚 {subject ?? c.subject}</span>}
+        <span className="mt-1 block text-xs text-ink-2">
           {when(c.scheduled_at)} · {c.duration_min} min
-        </p>
-        {c.host_name && <p className="mt-1 text-xs text-ink-3">with {c.host_name}</p>}
-      </Card>
+        </span>
+        {c.host_name && <span className="block text-xs text-ink-3">with {c.host_name}</span>}
+      </span>
     </Link>
   );
 }

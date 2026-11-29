@@ -1,51 +1,59 @@
 import Link from "next/link";
-import { Card, PageHeader, Pill, Stat, buttonClass, secondaryButtonClass } from "@/components/ui";
+import { ProgressRing } from "@/components/charts/ProgressRing";
+import { PageHero, Panel, StatusPill, Trail, heroPrimary, heroSecondary } from "@/components/kit";
+import { buttonClass, secondaryButtonClass } from "@/components/ui";
 import { canonical } from "@/lib/canonical";
 import { answerText, givenAnswers, optionParts } from "@/lib/student-answers";
 import { studentApi } from "@/lib/student-api";
+import { plural } from "../../parts";
 
 export default async function AttemptResultPage({ params }: PageProps<"/student/attempts/[id]">) {
   const { id } = await params;
   const a = await studentApi.attempt(id);
-  canonical(id, a.public_id, "/student/attempts");
+  canonical(id, a.public_id, "/quizzes/results");
   const subjectId = a.quiz.subject?.url_slug ?? a.quiz.subject?.id;
 
+  const correctCount = a.answers.filter((x) => x.is_correct).length;
+  const tone = a.passed ? "var(--success)" : "var(--primary-dark)";
+
   return (
-    <>
-      <PageHeader
-        back={{ href: "/student/quizzes", label: "Quizzes" }}
-        title={`${a.passed ? "🏆" : "📊"} ${a.quiz.title}`}
-        subtitle={a.passed ? "You passed. Great work!" : `You need ${a.quiz.pass_marks}/${a.total_marks} to pass. Review the answers below.`}
-        action={
-          subjectId ? (
-            <Link href={`/student/subjects/${subjectId}`} className={buttonClass}>
-              Back to {a.quiz.subject?.name}
-            </Link>
-          ) : undefined
+    <div className="space-y-6">
+      <Trail items={[{ href: "/quizzes", label: "Quizzes" }, { label: a.quiz.title }, { label: "Result" }]} />
+      <PageHero
+        accent={tone}
+        icon={a.passed ? "🏆" : "📊"}
+        eyebrow={[a.quiz.subject?.name, a.quiz.chapter?.title].filter(Boolean).join(" · ") || "Quiz result"}
+        title={a.passed ? "You passed. Great work!" : "Almost there. Keep going!"}
+        subtitle={a.passed ? a.quiz.title : `${a.quiz.title}: you need ${a.quiz.pass_marks}/${a.total_marks} to pass. Review the answers below.`}
+        chips={[{ label: a.passed ? "Passed" : "Not passed yet", tone: a.passed ? "success" : "warning" }]}
+        actions={
+          <>
+            <Link href={`/quizzes/${a.quiz.slug ?? a.quiz.id}`} className={heroSecondary}>🔁 Try again</Link>
+            {subjectId && <Link href={`/subjects/${subjectId}`} className={heroPrimary}>Back to {a.quiz.subject?.name}</Link>}
+          </>
         }
+        stats={[
+          { label: "Score", value: `${a.score}/${a.total_marks}`, hint: `pass mark ${a.quiz.pass_marks}` },
+          { label: "Correct", value: `${correctCount}/${a.answers.length}`, hint: "questions" },
+          { label: "Result", value: a.passed ? "Pass" : "Retry" },
+        ]}
+        aside={<ProgressRing value={a.percent} label="Your score" size={84} color={tone} />}
       />
 
-      <div className="grid grid-cols-3 gap-3">
-        <Stat label="Score" value={`${a.score}/${a.total_marks}`} />
-        <Stat label="Percent" value={`${a.percent}%`} />
-        <Stat label="Result" value={a.passed ? "Pass" : "Retry"} />
-      </div>
-
-      <ol className="mt-6 space-y-3">
+      <Panel title="Answers" subtitle={`${plural(correctCount, "correct answer")} · ${plural(a.answers.length - correctCount, "to review", "to review")}`} flush>
+      <ol className="divide-y divide-line">
         {a.answers.map((ans, i) => {
           const given = givenAnswers(ans.answer);
           const correct = (ans.correct_answer ?? []).map(String);
           const options = ans.options ?? [];
           return (
-            <li key={ans.question_id}>
-              <Card>
-                <div className="mb-2 flex items-start justify-between gap-3">
-                  <p className="font-medium text-ink">
-                    {i + 1}. {ans.body}
-                  </p>
-                  <Pill tone={ans.is_correct ? "success" : "neutral"}>
+            <li key={ans.question_id} className="px-5 py-5">
+                <div className="mb-3 flex items-start gap-3">
+                  <span aria-hidden className={`grid size-7 shrink-0 place-items-center rounded-lg text-xs font-bold tabular-nums ${ans.is_correct ? "bg-success/15 text-success" : "bg-danger-light text-danger"}`}>{i + 1}</span>
+                  <p className="min-w-0 flex-1 font-medium text-ink">{ans.body}</p>
+                  <StatusPill tone={ans.is_correct ? "success" : "danger"}>
                     {ans.is_correct ? `✓ ${ans.marks_awarded}/${ans.marks}` : `✗ 0/${ans.marks}`}
-                  </Pill>
+                  </StatusPill>
                 </div>
 
                 {options.length ? (
@@ -85,20 +93,20 @@ export default async function AttemptResultPage({ params }: PageProps<"/student/
                   </p>
                 )}
                 {ans.explanation && (
-                  <p className="mt-3 text-sm text-ink-3">
-                    <b>💡 Explanation:</b> {ans.explanation}
+                  <p className="mt-3 rounded-lg bg-primary-light/60 px-3 py-2 text-sm text-ink-2">
+                    <b className="text-ink">💡 Explanation:</b> {ans.explanation}
                   </p>
                 )}
-              </Card>
             </li>
           );
         })}
       </ol>
+      </Panel>
 
-      <div className="mt-6 flex flex-wrap gap-3">
-        <Link href="/student/quizzes" className={secondaryButtonClass}>← Back to quizzes</Link>
-        <Link href={`/student/quizzes/${a.quiz.slug ?? a.quiz.id}`} className={buttonClass}>🔁 Try again</Link>
+      <div className="flex flex-wrap gap-3">
+        <Link href="/quizzes" className={secondaryButtonClass}>← Back to quizzes</Link>
+        <Link href={`/quizzes/${a.quiz.slug ?? a.quiz.id}`} className={buttonClass}>🔁 Try again</Link>
       </div>
-    </>
+    </div>
   );
 }

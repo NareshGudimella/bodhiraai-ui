@@ -44,3 +44,30 @@ export async function accountLink(): Promise<{ href: string; label: string }> {
   const home = homeFor(jar.get(ROLE_COOKIE)?.value);
   return { href: home === '/' ? '/login' : home, label: 'My Account' };
 }
+
+/**
+ * not in legacy (2026-11-29): "Login as". While a super admin is signed in as someone
+ * else, their own session waits here (httpOnly, like the token) with the page to go
+ * back to. It lives no longer than the impersonation token (1 hour).
+ */
+export const IMPERSONATOR_COOKIE = 'bodhira_impersonator';
+export type Impersonator = { token: string; role: string; back: string; name: string };
+
+export async function getImpersonator(): Promise<Impersonator | null> {
+  const raw = (await cookies()).get(IMPERSONATOR_COOKIE)?.value;
+  if (!raw) return null;
+  try {
+    const v = JSON.parse(raw) as Impersonator;
+    return typeof v.token === 'string' && typeof v.role === 'string' ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function setImpersonator(v: Impersonator) {
+  (await cookies()).set(IMPERSONATOR_COOKIE, JSON.stringify(v), { ...base, maxAge: 60 * 60 });
+}
+
+export async function clearImpersonator() {
+  (await cookies()).delete(IMPERSONATOR_COOKIE);
+}

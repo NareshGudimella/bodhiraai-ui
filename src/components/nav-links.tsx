@@ -52,7 +52,7 @@ export function NavList({ items, active }: { items: NavItem[]; active?: string }
     <nav aria-label="Main" className="flex flex-col gap-0.5 px-3 pb-6 pt-2">
       {items.map((item, i) => [
         item.group && item.group !== items[i - 1]?.group && (
-          <p key={`g-${item.group}`} className="mb-1 mt-5 px-3 text-[11px] font-semibold uppercase tracking-[.14em] text-primary-light/65 first:mt-1">
+          <p key={`g-${item.group}`} className="mb-1 mt-4 border-t border-sidebar-line px-3 pt-4 text-[10.5px] font-semibold uppercase tracking-[.16em] text-sidebar-ink/55 first:mt-1 first:border-t-0 first:pt-0">
             {item.group}
           </p>
         ),
@@ -60,7 +60,7 @@ export function NavList({ items, active }: { items: NavItem[]; active?: string }
           key={item.href}
           href={item.href}
           aria-current={item.href === active ? "page" : undefined}
-          className="group relative flex items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2 text-sm text-primary-light/85 transition-colors hover:bg-brand-lift hover:text-white aria-[current=page]:bg-brand-lift aria-[current=page]:font-semibold aria-[current=page]:text-white aria-[current=page]:before:absolute aria-[current=page]:before:inset-y-1.5 aria-[current=page]:before:-left-3 aria-[current=page]:before:w-1 aria-[current=page]:before:rounded-r aria-[current=page]:before:bg-primary focus-visible:outline-primary"
+          className="group relative flex items-center gap-3 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm text-sidebar-ink/85 transition-colors hover:bg-sidebar-hover hover:text-sidebar-strong aria-[current=page]:bg-sidebar-hover aria-[current=page]:font-semibold aria-[current=page]:text-sidebar-strong aria-[current=page]:before:absolute aria-[current=page]:before:inset-y-1.5 aria-[current=page]:before:-left-3 aria-[current=page]:before:w-1 aria-[current=page]:before:rounded-r aria-[current=page]:before:bg-primary focus-visible:outline-primary"
         >
           {item.icon && <span aria-hidden className="w-5 shrink-0 text-center text-base leading-none">{item.icon}</span>}
           {item.label}
@@ -70,7 +70,8 @@ export function NavList({ items, active }: { items: NavItem[]; active?: string }
   );
 }
 
-const ROUTE_WORDS = new Set(["new", "edit", "attendance", "performance", "assignments", "subjects"]);
+// Fixed route words, shown as text; anything else in that position is a record (slug or id) and reads "Details".
+const ROUTE_WORDS = new Set(["new", "edit", "attendance", "performance", "assignments", "subjects", "notifications", "settings", "chat", "profile", "badges", "plan", "students", "chapters", "lessons", "admins"]);
 
 /** Top-bar trail: section / current page (/ New, Edit or Details below it). Render inside <Suspense>. */
 export function Breadcrumbs({ items, section }: { items: NavItem[]; section: string }) {
@@ -82,7 +83,7 @@ export function Breadcrumbs({ items, section }: { items: NavItem[]; section: str
   const last = rest.at(-1);
   // A record's slug / public_id (or old numeric id) reads "Details", as the numeric id did. Fixed route words and the
   // CMS pages and posts, which were always addressed by slug, keep their text.
-  const isRoute = ROUTE_WORDS.has(last ?? "") || item?.href === "/cms/pages" || item?.href === "/cms/posts";
+  const isRoute = ROUTE_WORDS.has(last ?? "") || item?.href === "/website/pages" || item?.href === "/website/posts";
   const tail = last ? (isRoute ? last.replace(/[-_]/g, " ") : "Details") : undefined;
   return (
     <nav aria-label="Breadcrumb" className="min-w-0">

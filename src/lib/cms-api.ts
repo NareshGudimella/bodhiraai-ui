@@ -107,7 +107,24 @@ const page = async <T>(path: string) => {
   return { data, meta: meta as PageMeta };
 };
 
+/** not in legacy: GET /cms/seo/overview. */
+export const SEO_ISSUES: Record<string, string> = {
+  missing_meta_title: 'Missing meta title',
+  meta_title_too_long: 'Meta title too long',
+  missing_meta_description: 'Missing meta description',
+  meta_description_too_long: 'Meta description too long',
+  missing_og_image: 'Missing OG image',
+  noindex: 'Noindex',
+  duplicate_meta_title: 'Duplicate meta title',
+};
+export type SeoOverview = {
+  counts: { pages: number; posts: number; with_issues: number; by_issue: Record<string, number> };
+  limits: { title: number; description: number };
+  items: { type: 'page' | 'post'; id: number; slug: string; title: string; status: string; meta_title: string | null; issues: string[] }[];
+};
+
 export const cmsApi = {
+  seoOverview: () => load<SeoOverview>('/cms/seo/overview'),
   dashboard: () =>
     load<{
       stats: { label: string; value: number; href: string }[];

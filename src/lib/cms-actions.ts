@@ -51,7 +51,8 @@ async function act(path: string, init: { method?: string; body?: unknown }, to?:
 
 // ---- CMS login (legacy /web-admin/login) ------------------------------
 
-const CMS_ROLES = ['super_admin', 'web_admin', 'content_manager'];
+// The Web Studio login (2026-11-29): super admin, CMS Manager and SEO; the Content Manager signs in at /login.
+const CMS_ROLES = ['super_admin', 'cms_manager', 'seo'];
 
 export async function cmsLogin(_: FormState, form: FormData): Promise<FormState> {
   const identifier = String(form.get('identifier') ?? '').trim();
@@ -76,8 +77,8 @@ export async function cmsLogin(_: FormState, form: FormData): Promise<FormState>
     if (e instanceof ApiError) return { ok: false, message: e.message, errors: e.errors, values: { identifier } };
     return { ok: false, message: 'Could not reach the server. Try again.', values: { identifier } };
   }
-  // Cms\AuthController::home(): content managers to the site images, everyone else to the studio.
-  redirect(role === 'content_manager' ? '/cms/images' : '/cms');
+  // Not in legacy: each role's own home (the SEO role has its own panel).
+  redirect(role === 'seo' ? '/website/seo' : '/website');
 }
 
 // ---- Collections -------------------------------------------------------
@@ -101,7 +102,7 @@ export async function saveResource(
   } catch (e) {
     return failure(e, 'Could not save.', form);
   }
-  redirect(`/cms/${slug}`);
+  redirect(`/website/${slug}`);
 }
 
 export async function toggleResource(slug: string, id: number) {
@@ -137,7 +138,7 @@ export async function deletePage(slug: string) {
   const { data, message } = await apiEnvelope<{ deleted: boolean }>(`/cms/pages/${seg(slug)}`, { method: 'DELETE' });
   await setFlash(message);
   updateTag('site');
-  if (data.deleted) redirect('/cms/pages');
+  if (data.deleted) redirect('/website/pages');
   refresh();
 }
 
@@ -186,7 +187,7 @@ export async function savePost(slug: string | null, _: FormState, form: FormData
   } catch (e) {
     return failure(e, 'Could not save the post.', form);
   }
-  redirect('/cms/posts');
+  redirect('/website/posts');
 }
 
 export async function deletePost(slug: string) {
@@ -280,7 +281,7 @@ export async function saveSettings(group: string, fields: string[], imageFields:
   } catch (e) {
     return failure(e, 'Could not save the settings.', form);
   }
-  redirect(`/cms/settings?tab=${group}`);
+  redirect(`/website/settings?tab=${group}`);
 }
 
 // ---- Leads -------------------------------------------------------------

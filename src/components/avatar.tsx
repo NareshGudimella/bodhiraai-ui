@@ -8,7 +8,7 @@ export function Avatar({ name, src, size = 32 }: { name: string; src?: string | 
     // eslint-disable-next-line @next/next/no-img-element -- stored media on another origin
     <img src={url} alt="" style={style} className="shrink-0 rounded-full bg-card object-cover ring-1 ring-line" />
   ) : (
-    <span style={style} aria-hidden className="inline-flex shrink-0 items-center justify-center rounded-full bg-brand font-bold text-primary-light">
+    <span style={style} aria-hidden className="inline-flex shrink-0 items-center justify-center rounded-full bg-brand font-bold text-on-brand">
       {name.trim().charAt(0).toUpperCase() || "?"}
     </span>
   );

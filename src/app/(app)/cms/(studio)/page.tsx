@@ -1,93 +1,93 @@
 import type { Metadata } from "next";
+import { cleanPath } from "@/lib/routes";
 import Link from "next/link";
-import { Card, Empty, PageHeader, Pill, SectionTitle, buttonClass, secondaryButtonClass } from "@/components/ui";
+import { EmptyState, PageHero, Panel, StatusPill, heroPrimary, heroSecondary, rowClass, rowLinkClass } from "@/components/kit";
 import { cmsApi } from "@/lib/cms-api";
 import { getCurrentUser } from "@/lib/dal";
 import { mjY } from "@/lib/money";
+import { requireRole } from "@/lib/dal";
+import { STUDIO } from "@/lib/roles";
+import { Chevron, capital, statusTone } from "./studio-ui";
 
 export const metadata: Metadata = { title: "Web Studio" };
 
 /** Legacy Cms\DashboardController. */
 export default async function CmsDashboardPage() {
+  await requireRole(...STUDIO);
   const [{ stats, content, recent_messages, recent_posts }, user] = await Promise.all([cmsApi.dashboard(), getCurrentUser()]);
   // Legacy linked "Student enquiries" nowhere ('#'); /super/enquiries is for super admins only.
+  // The API still sends the pages' own paths: shown as clean URLs (lib/routes.ts).
   const canOpen = (href: string) => !href.startsWith("/super") || user.role === "super_admin";
+  const to = (href: string) => cleanPath(href) ?? href;
+  // The API hides lead stats and messages from everyone but the super admin.
+  const leads = user.role === "super_admin";
   const snippet = (t: string, n = 70) => (t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t);
   return (
-    <>
-      <PageHeader
-        title="Web Studio"
-        subtitle="Your marketing site at a glance"
-        action={
-          <span className="flex flex-wrap gap-2">
-            <Link href="/cms/posts/new" className={secondaryButtonClass}>✍️ New post</Link>
-            <Link href="/cms/pages" className={buttonClass}>📄 Manage pages</Link>
-          </span>
+    <div className="space-y-6">
+      <PageHero
+        eyebrow="Web Studio"
+        title="Your marketing site"
+        subtitle="Pages, blog, collections and leads for the public website at a glance."
+        actions={
+          <>
+            <Link href="/website/posts/new" className={heroSecondary}>✍️ New post</Link>
+            <Link href="/website/pages" className={heroPrimary}>📄 Manage pages</Link>
+          </>
         }
+        stats={stats.map((s) => ({
+          label: s.label,
+          value: canOpen(s.href) ? <Link href={to(s.href)} className="hover:text-brand hover:underline">{s.value.toLocaleString("en-IN")}</Link> : s.value.toLocaleString("en-IN"),
+          hint: s.value === 0 ? "none yet" : undefined,
+        }))}
       />
-      <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0 lg:grid-cols-4">
-        {stats.map((s) => {
-          const body = (
-            <>
-              <p className="text-xs font-medium uppercase tracking-wide text-ink-3">{s.label}</p>
-              <p className="mt-1 text-2xl font-bold text-brand">{s.value}</p>
-            </>
-          );
-          return canOpen(s.href) ? (
-            <Link key={s.label} href={s.href} className="rounded-2xl bg-card p-4 shadow-sm ring-1 ring-line hover:ring-primary">{body}</Link>
-          ) : (
-            <div key={s.label} className="rounded-2xl bg-card p-4 shadow-sm ring-1 ring-line">{body}</div>
-          );
-        })}
-      </div>
-      <div className="mt-8 grid gap-6 [&>*]:min-w-0 lg:grid-cols-3">
-        <section>
-          <SectionTitle>Content</SectionTitle>
-          <Card className="space-y-2 text-sm">
-            {content.map((c) =>
-              canOpen(c.href) ? (
-                <Link key={c.label} href={c.href} className="flex justify-between hover:text-brand">
-                  <span>{c.label}</span><b>{c.value}</b>
-                </Link>
-              ) : (
-                <p key={c.label} className="flex justify-between"><span>{c.label}</span><b>{c.value}</b></p>
-              ),
-            )}
-          </Card>
-        </section>
-        <section>
-          <div className="mb-3 flex items-baseline justify-between gap-2">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-3">Recent messages</h2>
-            <Link href="/cms/contacts" className="text-xs font-semibold text-brand hover:underline">View all</Link>
-          </div>
-          {recent_messages.length ? (
-            <ul className="space-y-2 text-sm">
-              {recent_messages.map((m) => (
-                <li key={m.id} className="rounded-xl bg-card px-3 py-2 ring-1 ring-line">
-                  <span className="flex items-center justify-between gap-2">
-                    <span className="min-w-0 truncate font-medium">{m.name} <span className="font-normal text-ink-3">· {m.email}</span></span>
-                    <Pill tone={m.status === "new" ? "brand" : "neutral"}>{m.status}</Pill>
-                  </span>
-                  <span className="block truncate text-xs text-ink-3">{snippet(String(m.message || m.subject || ""))} · {mjY(m.created_at)}</span>
-                </li>
-              ))}
-            </ul>
-          ) : <Empty>No messages yet.</Empty>}
-        </section>
-        <section>
-          <SectionTitle>Recent posts</SectionTitle>
+
+      <div className={`grid items-start gap-6 [&>*]:min-w-0 ${leads ? "lg:grid-cols-3" : "lg:grid-cols-[1fr_2fr]"}`}>
+        <Panel title="Content" subtitle="Website collections" flush>
+          <ul className="divide-y divide-line text-sm">
+            {content.map((c) => (
+              <li key={c.label} className={`${rowClass} items-center py-3`}>
+                {canOpen(c.href) ? <Link href={to(c.href)} className={`${rowLinkClass} flex-1`}>{c.label}</Link> : <span className="flex-1 font-medium text-ink">{c.label}</span>}
+                <span className={`tabular-nums font-semibold ${c.value ? "text-ink" : "text-warning"}`}>{c.value || "None"}</span>
+                {canOpen(c.href) && <Chevron />}
+              </li>
+            ))}
+          </ul>
+        </Panel>
+
+        {leads && (
+          <Panel title="Recent messages" subtitle="From the contact form" flush action={<Link href="/website/contacts" className="text-xs font-semibold text-brand hover:underline">View all</Link>}>
+            {recent_messages.length ? (
+              <ul className="divide-y divide-line text-sm">
+                {recent_messages.map((m) => (
+                  <li key={m.id} className="space-y-1 px-5 py-3">
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="min-w-0 truncate font-medium text-ink">{m.name} <span className="font-normal text-ink-3">· {m.email}</span></span>
+                      <StatusPill tone={statusTone(m.status)}>{capital(m.status)}</StatusPill>
+                    </span>
+                    <span className="block truncate text-xs text-ink-3">{snippet(String(m.message || m.subject || ""))} · {mjY(m.created_at)}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : <EmptyState icon="📥" title="No messages yet" hint="Contact form messages show up here." />}
+          </Panel>
+        )}
+
+        <Panel title="Recent posts" subtitle="Latest blog articles" flush action={<Link href="/website/posts" className="text-xs font-semibold text-brand hover:underline">All posts</Link>}>
           {recent_posts.length ? (
-            <ul className="space-y-2 text-sm">
+            <ul className="divide-y divide-line text-sm">
               {recent_posts.map((p) => (
-                <li key={p.id} className="rounded-xl bg-card px-3 py-2 ring-1 ring-line">
-                  <Link href={`/cms/posts/${p.slug}`} className="block font-medium hover:text-brand">{p.title}</Link>
-                  <span className="block text-xs capitalize text-ink-3">{p.status}{p.category ? ` · ${p.category.name}` : ""}</span>
+                <li key={p.id} className={rowClass}>
+                  <span className="min-w-0 flex-1">
+                    <Link href={`/website/posts/${p.slug}`} className={`${rowLinkClass} block truncate`}>{p.title}</Link>
+                    <span className="block text-xs text-ink-3">{p.category?.name ?? "Uncategorised"}</span>
+                  </span>
+                  <StatusPill tone={statusTone(p.status)}>{capital(p.status)}</StatusPill>
                 </li>
               ))}
             </ul>
-          ) : <Empty>No posts yet.</Empty>}
-        </section>
+          ) : <EmptyState icon="✍️" title="No posts yet" action={<Link href="/website/posts/new" className={heroPrimary}>+ New post</Link>} />}
+        </Panel>
       </div>
-    </>
+    </div>
   );
 }

@@ -67,14 +67,14 @@ export function NavDrawer({ children }: { children: ReactNode }) {
         onClick={(e) => {
           if ((e.target as HTMLElement).closest("a")) setOpen(false);
         }}
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col overflow-y-auto overscroll-contain bg-brand text-primary-light shadow-xl transition-[transform,visibility] duration-200 motion-reduce:transition-none md:sticky md:top-0 md:z-30 md:h-dvh md:w-64 md:max-w-none md:shrink-0 md:translate-x-0 md:self-start md:shadow-none md:visible ${open ? "visible translate-x-0" : "invisible -translate-x-full"}`}
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col overflow-y-auto overscroll-contain app-sidebar bg-sidebar text-sidebar-ink shadow-xl transition-[transform,visibility] duration-200 motion-reduce:transition-none md:sticky md:top-0 md:z-30 md:h-dvh md:w-64 md:max-w-none md:shrink-0 md:translate-x-0 md:self-start md:shadow-none md:visible ${open ? "visible translate-x-0" : "invisible -translate-x-full"}`}
       >
         <button
           ref={closeRef}
           type="button"
           aria-label="Close menu"
           onClick={() => setOpen(false)}
-          className="absolute right-3 top-4 inline-flex size-8 items-center justify-center rounded-lg text-primary-light/80 hover:bg-brand-lift md:hidden"
+          className="absolute right-3 top-4 inline-flex size-8 items-center justify-center rounded-lg text-sidebar-ink/80 hover:bg-sidebar-hover md:hidden"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
             <path d="M6 6l12 12M18 6L6 18" />

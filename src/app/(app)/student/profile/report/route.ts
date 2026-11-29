@@ -6,7 +6,7 @@ import { siteUrl } from '@/lib/site-url';
 
 const API_URL = process.env.API_URL ?? 'http://localhost:4000/api/v1';
 
-/** Legacy `/student/profile/report`: streams the student's PDF progress report from the API with the session token. */
+/** Legacy `/profile/report`: streams the student's PDF progress report from the API with the session token. */
 export async function GET(request: Request) {
   const token = await getToken();
   if (!token) return NextResponse.redirect(siteUrl('/login', request.url), 302);

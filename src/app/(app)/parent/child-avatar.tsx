@@ -1,14 +1,16 @@
 import { mediaUrl } from "@/lib/media";
 
-/** A child's photo, or their initial when there is none (legacy `av-xl` / `avatar_letter`). */
-export function ChildAvatar({ name, avatar, size = "size-12" }: { name: string; avatar?: string | null; size?: string }) {
+/**
+ * A child's photo over their initial (legacy `av-xl` / `avatar_letter`). The photo is decorative
+ * (the name is always shown beside it) and painted as a background layer, so a photo that fails
+ * to load leaves the initial visible instead of a broken-image icon.
+ */
+export function ChildAvatar({ name, avatar, size = "size-12", className = "rounded-full text-lg" }: { name: string; avatar?: string | null; size?: string; className?: string }) {
   const src = mediaUrl(avatar);
-  const cls = `${size} shrink-0 rounded-full`;
-  // eslint-disable-next-line @next/next/no-img-element
-  if (src) return <img src={src} alt={name} className={`${cls} object-cover`} />;
   return (
-    <span aria-hidden className={`${cls} flex items-center justify-center bg-brand text-lg font-bold text-primary-light`}>
+    <span aria-hidden className={`relative grid ${size} shrink-0 place-items-center overflow-hidden bg-brand font-semibold text-on-brand ring-2 ring-card ${className}`}>
       {[...name][0]?.toUpperCase()}
+      {src && <span className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${JSON.stringify(src)})` }} />}
     </span>
   );
 }

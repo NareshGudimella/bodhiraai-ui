@@ -1,10 +1,14 @@
 import { DashboardShell } from "@/components/dashboard-shell";
-import { CMS_NAV } from "./nav";
+import { navFor, titleFor } from "../../super/nav";
 
-/** The Web Studio (legacy `/cms`): super admins and web admins. */
+/** The Web Studio (legacy `/website`): super admins and CMS managers; the seo, sales and accounts roles reach only their own pages (ROLE_AREAS). */
 export default function CmsLayout({ children }: { children: React.ReactNode }) {
   return (
-    <DashboardShell roles={["super_admin", "web_admin"]} title="Web Studio" nav={CMS_NAV}>
+    <DashboardShell
+      roles={["super_admin", "cms_manager", "seo", "sales", "accounts"]}
+      title={(u) => titleFor(u.role, "cms")}
+      nav={(u) => navFor(u.role, "cms")}
+    >
       {children}
     </DashboardShell>
   );

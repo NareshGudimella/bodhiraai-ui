@@ -8,10 +8,12 @@ import { idSeg } from '@/lib/api-path';
 import { setFlash } from './flash';
 import { INTEGRATIONS, PROVIDERS, type ProviderKey } from './integrations-spec';
 import { seg } from './api-path';
+import { syllabusPath } from './boards';
+import type { Syllabus } from './super-api';
 
 const SCHOOL_FIELDS = [
   'name', 'email', 'phone', 'city', 'state', 'country', 'plan', 'plan_expires_at',
-  'max_teachers', 'max_students', 'ai_daily_token_limit',
+  'max_teachers', 'max_students', 'ai_daily_token_limit', 'max_branches',
 ];
 
 const pick = (form: FormData, fields: string[]) =>
@@ -30,13 +32,34 @@ function schoolForm(form: FormData, extra: string[] = []) {
 
 export async function createSchool(_: FormState, form: FormData): Promise<FormState> {
   let ref: string | number;
+  let id: number;
   try {
     const r = await api<{ id: number; slug?: string }>('/super/schools/web', { body: schoolForm(form, ['code']) });
     ref = r.slug ?? r.id;
+    id = r.id;
   } catch (e) {
-    return failure(e, 'Could not create the school.', form);
+    // The admin password is never sent back to the browser.
+    const state = failure(e, 'Could not create the school.', form);
+    return state && { ...state, values: { ...state.values, admin_password: '' } };
   }
-  redirect(`/super/schools/${ref}`);
+  // Not in legacy (2026-11-29): the create flow's "Admin login" step creates the Institution Admin right after.
+  // The institution already exists then, so a failed login is reported on its page, not as a failed create.
+  const email = form.get('admin_email');
+  if (typeof email === 'string' && email.trim()) {
+    const admin: Record<string, string> = {};
+    for (const k of ['name', 'email', 'phone', 'password']) {
+      const v = form.get(`admin_${k}`);
+      if (typeof v === 'string' && v.trim()) admin[k] = k === 'password' ? v : v.trim();
+    }
+    try {
+      await api(`/super/schools/${idSeg(id)}/admins`, { body: admin });
+      await setFlash('Institution created with its admin login.');
+    } catch (e) {
+      const why = e instanceof Error ? e.message : 'unknown error';
+      await setFlash(`Institution created, but its admin login was not: ${why} Add the admin under Institution Admins.`);
+    }
+  }
+  redirect(`/institutions/${ref}`);
 }
 
 export async function updateSchool(id: number, _: FormState, form: FormData): Promise<FormState> {
@@ -54,7 +77,7 @@ export async function toggleSchool(id: number) {
   refresh();
 }
 
-// not in legacy: School Admin accounts (legacy only made them in seeders).
+// not in legacy: Institution Admin accounts (legacy only made them in seeders).
 const ADMIN_FIELDS = ['name', 'email', 'phone', 'password'];
 
 /** Only the fields the form has: the reset form leaves the phone alone. */
@@ -67,10 +90,10 @@ export async function createSchoolAdmin(schoolId: number, _: FormState, form: Fo
   try {
     await api(`/super/schools/${idSeg(schoolId)}/admins`, { body: present(form) });
   } catch (e) {
-    return withoutAdminPassword(failure(e, 'Could not create the School Admin.', form));
+    return withoutAdminPassword(failure(e, 'Could not create the Institution Admin.', form));
   }
   refresh();
-  return { ok: true, message: 'School Admin created.' };
+  return { ok: true, message: 'Institution Admin created.' };
 }
 
 /** Edit and password reset: a blank password keeps the current one. */
@@ -78,10 +101,10 @@ export async function updateSchoolAdmin(schoolId: number, userId: number, _: For
   try {
     await api(`/super/schools/${idSeg(schoolId)}/admins/${idSeg(userId)}`, { method: 'PATCH', body: present(form) });
   } catch (e) {
-    return withoutAdminPassword(failure(e, 'Could not update the School Admin.', form));
+    return withoutAdminPassword(failure(e, 'Could not update the Institution Admin.', form));
   }
   refresh();
-  return { ok: true, message: form.get('password') ? 'Password reset. The admin was signed out everywhere.' : 'School Admin updated.' };
+  return { ok: true, message: form.get('password') ? 'Password reset. The admin was signed out everywhere.' : 'Institution Admin updated.' };
 }
 
 export async function toggleSchoolAdmin(schoolId: number, userId: number) {
@@ -89,24 +112,37 @@ export async function toggleSchoolAdmin(schoolId: number, userId: number) {
   refresh();
 }
 
-const SYLLABUS_FIELDS = ['board', 'grade', 'name', 'description', 'sort_order', 'is_active'];
+const SYLLABUS_FIELDS = ['board', 'grade', 'academic_year', 'term', 'name', 'description', 'sort_order', 'is_active'];
+const BOARD_FIELDS = ['code', 'name', 'type', 'state', 'sort_order', 'is_active'];
 
 export async function saveSyllabus(id: number | null, _: FormState, form: FormData): Promise<FormState> {
-  let target: string | number;
+  let saved: { id: number; slug?: string };
   try {
-    const r = id
+    saved = id
       ? await api<{ id: number; slug?: string }>(`/super/syllabi/${idSeg(id)}`, { method: 'PATCH', body: pick(form, SYLLABUS_FIELDS) })
       : await api<{ id: number; slug?: string }>('/super/syllabi', { body: pick(form, SYLLABUS_FIELDS) });
-    target = r.slug ?? r.id;
   } catch (e) {
     return failure(e, 'Could not save the syllabus.', form);
   }
-  redirect(`/super/syllabi/${target}`);
+  // The save answers only id + slug; the web URL needs the stored board, class, year and term.
+  const s = await api<{ syllabus: Syllabus }>(`/super/syllabi/${idSeg(saved.id)}`).catch(() => null);
+  redirect(s ? syllabusPath(s.syllabus) : `/curriculum/${saved.slug ?? saved.id}`);
+}
+
+/** not in legacy: add or edit a board (the code is fixed once created). */
+export async function saveBoard(id: number | null, _: FormState, form: FormData): Promise<FormState> {
+  try {
+    if (id) await api(`/super/boards/${idSeg(id)}`, { method: 'PATCH', body: pick(form, BOARD_FIELDS.slice(1)) });
+    else await api('/super/boards', { body: pick(form, BOARD_FIELDS) });
+  } catch (e) {
+    return failure(e, 'Could not save the board.', form);
+  }
+  redirect('/curriculum');
 }
 
 export async function deleteSyllabus(id: number) {
   await api(`/super/syllabi/${idSeg(id)}`, { method: 'DELETE' });
-  redirect('/super/syllabi');
+  redirect('/curriculum');
 }
 
 async function mutate(path: string, method: string, body?: object, form?: FormData): Promise<FormState> {
@@ -143,7 +179,7 @@ export async function savePlan(id: number | null, _: FormState, form: FormData):
   } catch (e) {
     return failure(e, 'Could not save the plan.', form);
   }
-  redirect('/super/plans');
+  redirect('/plans');
 }
 
 export async function togglePlan(id: number) {
@@ -174,7 +210,7 @@ export async function saveMailSettings(_: FormState, form: FormData): Promise<Fo
     return withoutPassword(failure(e, 'Could not save the mail settings.', form));
   }
   await setFlash('Mail settings saved.');
-  redirect('/super/mail-settings');
+  redirect('/system/email');
 }
 
 export async function sendTestMail(_: FormState, form: FormData): Promise<FormState> {
@@ -243,4 +279,38 @@ export async function testIntegration(provider: string, _: FormState, form: Form
   } catch (e) {
     return failure(e, 'The test could not run.', form);
   }
+}
+
+// not in legacy: platform staff accounts (/super/staff), super admin only.
+const STAFF_FIELDS = ['name', 'email', 'phone', 'role', 'password'];
+
+export async function saveStaff(id: number | null, _: FormState, form: FormData): Promise<FormState> {
+  const body = pick(form, STAFF_FIELDS.filter((f) => form.has(f)));
+  try {
+    await api(id ? `/super/staff/${idSeg(id)}` : '/super/staff', { method: id ? 'PATCH' : 'POST', body });
+  } catch (e) {
+    const s = failure(e, 'Could not save the staff account.', form);
+    return s && { ...s, values: { ...s.values, password: '' } };
+  }
+  await setFlash(id ? 'Staff account updated.' : 'Staff account created.');
+  redirect('/staff');
+}
+
+export async function toggleStaff(id: number) {
+  await api(`/super/staff/${idSeg(id)}/toggle`, { method: 'POST' });
+  refresh();
+}
+
+// not in legacy: individual students (Bodhira Direct), added by staff with the self sign-up trial.
+export async function createDirectStudent(_: FormState, form: FormData): Promise<FormState> {
+  try {
+    await api('/super/direct-students', {
+      body: pick(form, ['name', 'email', 'phone', 'username', 'gender', 'grade', 'dob', 'password', 'plan_key', 'syllabus_id']),
+    });
+  } catch (e) {
+    const s = failure(e, 'Could not add the student.', form);
+    return s && { ...s, values: { ...s.values, password: '' } };
+  }
+  await setFlash('Student added with a trial subscription.');
+  redirect('/individual-students');
 }

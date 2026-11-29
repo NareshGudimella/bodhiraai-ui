@@ -5,7 +5,8 @@ import { api, apiEnvelope, ApiError } from './api';
 import { setFlash } from './flash';
 import { homeFor } from './roles';
 import { safeNextPath } from './safe-path';
-import { clearSession, getToken, setSession } from './session';
+import { clearImpersonator, clearSession, getImpersonator, getToken, setSession } from './session';
+import { returnToAccount } from './impersonation-actions';
 
 export type LoginState = { message?: string; errors?: Record<string, string[]>; identifier?: string };
 
@@ -23,6 +24,7 @@ export async function login(_: LoginState | undefined, form: FormData): Promise<
       token: null,
     });
     await setSession(data.token, data.user.role);
+    await clearImpersonator(); // not in legacy: a stale "Login as" session never outlives a real sign-in
     role = data.user.role;
   } catch (e) {
     if (e instanceof ApiError) return { identifier, message: e.message, errors: e.errors };
@@ -34,6 +36,8 @@ export async function login(_: LoginState | undefined, form: FormData): Promise<
 }
 
 export async function logout() {
+  // not in legacy: during "Login as", Logout ends it and returns to the super admin’s account.
+  if (await getImpersonator()) return returnToAccount();
   const token = await getToken();
   if (token) {
     await api('/auth/logout', { method: 'POST', token }).catch(() => undefined);

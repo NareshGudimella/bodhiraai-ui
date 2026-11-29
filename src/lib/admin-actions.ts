@@ -12,7 +12,7 @@ import { idSeg } from '@/lib/api-path';
 const pick = (form: FormData, fields: string[]) =>
   Object.fromEntries(fields.filter((f) => typeof form.get(f) === 'string').map((f) => [f, form.get(f)]));
 
-const USER_FIELDS = ['name', 'email', 'phone', 'username', 'role', 'gender', 'grade', 'dob', 'password'];
+const USER_FIELDS = ['name', 'email', 'phone', 'username', 'role', 'gender', 'grade', 'dob', 'password', 'branch_id'];
 
 export async function saveUser(userId: number | null, _: FormState, form: FormData): Promise<FormState> {
   try {
@@ -25,7 +25,7 @@ export async function saveUser(userId: number | null, _: FormState, form: FormDa
     const state = failure(e, 'Could not save the user.', form);
     return state && { ...state, values: { ...state.values, password: '' } };
   }
-  redirect('/admin/users');
+  redirect('/users');
 }
 
 export async function toggleUser(id: number) {
@@ -37,13 +37,13 @@ export async function createClass(_: FormState, form: FormData): Promise<FormSta
   let ref: string | number;
   try {
     const r = await api<{ id: number; slug?: string }>('/admin/classes', {
-      body: pick(form, ['grade', 'section', 'academic_year', 'class_teacher_id']),
+      body: pick(form, ['grade', 'section', 'academic_year', 'class_teacher_id', 'branch_id']),
     });
     ref = r.slug ?? r.id;
   } catch (e) {
     return failure(e, 'Could not create the class.', form);
   }
-  redirect(`/admin/classes/${ref}`);
+  redirect(`/classes/${ref}`);
 }
 
 async function mutate(path: string, method: string, body?: object, form?: FormData): Promise<FormState> {

@@ -15,13 +15,13 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/student/live
   // security: not in legacy. The id (or slug) goes into an API path as one encoded segment; `.` and `..` are refused.
   if (id === "." || id === "..") return new NextResponse("Not Found", { status: 404 });
   // security: not in legacy. A join started from another site records nothing: show the class page.
-  if (isCrossSite(request)) return NextResponse.redirect(siteUrl(`/student/live/${encodeURIComponent(id)}`, request.url), 302);
+  if (isCrossSite(request)) return NextResponse.redirect(siteUrl(`/live-classes/${encodeURIComponent(id)}`, request.url), 302);
   const back = async (message: string) => {
     await setFlash(message); // shown once on the class page, not taken from the URL
-    return NextResponse.redirect(siteUrl(`/student/live/${encodeURIComponent(id)}`, request.url), 302);
+    return NextResponse.redirect(siteUrl(`/live-classes/${encodeURIComponent(id)}`, request.url), 302);
   };
 
-  if (!(await getToken())) return NextResponse.redirect(siteUrl(`/login?next=${encodeURIComponent(`/student/live/${encodeURIComponent(id)}`)}`, request.url), 302);
+  if (!(await getToken())) return NextResponse.redirect(siteUrl(`/login?next=${encodeURIComponent(`/live-classes/${encodeURIComponent(id)}`)}`, request.url), 302);
   try {
     // Same paywall as the rest of /student (legacy `subscribed` middleware).
     const { has_access } = await api<{ has_access: boolean }>("/student/access");
