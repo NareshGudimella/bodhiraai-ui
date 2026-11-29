@@ -6,16 +6,16 @@ export const CARDS_KEY = "bodhira-cards";
 /** not in legacy (2026-11-29): the desktop sidebar collapsed to an icon rail. */
 export const SIDEBAR_KEY = "bodhira-sidebar";
 
-/** `light` is Modern, the default (stored as legacy's "light" so a choice carries over). */
+/** `light` is Modern (stored as legacy's "light"); Classic is the default when nothing is saved (2026-11-29). */
 export type Theme = "light" | "classic" | "dark";
 export type CardStyle = "plain" | "colorful";
 
 /**
- * Runs in <head> before paint: the saved theme (Modern when none or "light"; Classic and Dark
- * set `data-theme`), Colorful cards only when chosen (Plain is the default since 2026-11-29),
+ * Runs in <head> before paint: the saved theme (Classic when none is saved; Modern only when
+ * "light" was chosen; Classic and Dark set `data-theme`), Colorful cards only when chosen (Plain is the default since 2026-11-29),
  * and the collapsed sidebar, so nothing jumps after load.
  */
-export const APPEARANCE_SCRIPT = `try{var d=document.documentElement,t=localStorage.getItem('${THEME_KEY}');if(t==='dark'||t==='classic')d.setAttribute('data-theme',t);if(localStorage.getItem('${CARDS_KEY}')==='colorful')d.setAttribute('data-cards','colorful');if(localStorage.getItem('${SIDEBAR_KEY}')==='collapsed')d.setAttribute('data-sidebar','collapsed');}catch(e){}`;
+export const APPEARANCE_SCRIPT = `try{var d=document.documentElement,t=localStorage.getItem('${THEME_KEY}');if(t==='dark')d.setAttribute('data-theme','dark');else if(t!=='light')d.setAttribute('data-theme','classic');if(localStorage.getItem('${CARDS_KEY}')==='colorful')d.setAttribute('data-cards','colorful');if(localStorage.getItem('${SIDEBAR_KEY}')==='collapsed')d.setAttribute('data-sidebar','collapsed');}catch(e){}`;
 
 // Legacy's per-card palette: [soft, mid, light].
 const PALETTE = [

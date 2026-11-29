@@ -2,7 +2,7 @@
 
 /* Brand tokens ported from the legacy design system
    (bodhiraai.com/public_html/assets/app-web/styles.css). */
-/* Modern (default, 2026-11-29): a soft neutral canvas, white cards, hairline
+/* Modern (the base tokens; default from 2026-11-29 until Classic became the default the same day): a soft neutral canvas, white cards, hairline
    borders, slate text and the Bodhira maroon/gold as the accent. Classic (the
    warm original) and Dark override these below; see Settings → Appearance. */
 :root {
@@ -70,7 +70,7 @@ html[data-theme="classic"] {
 }
 
 /* Settings → Appearance (legacy pmSetTheme): html[data-theme] is set before
-   paint by the inline script in layout.tsx; no attribute means Classic. */
+   paint by the inline script in layout.tsx: Classic unless Modern (no attribute) or Dark was chosen. */
 html[data-theme="dark"] {
   color-scheme: dark;
   --bg: #1b1216;

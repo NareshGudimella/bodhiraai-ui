@@ -5,8 +5,8 @@ import { CARDS_KEY, THEME_KEY, type CardStyle, type Theme } from "@/lib/appearan
 
 /** Preview colours per theme: [page, card, sidebar, line, ink, brand button]. */
 const THEMES: { value: Theme; label: string; hint: string; swatch: [string, string, string, string, string, string] }[] = [
-  { value: "light", label: "Modern", hint: "Clean neutral surfaces and a light sidebar (default)", swatch: ["#f6f7f9", "#ffffff", "#fbfbfc", "#e6e8ec", "#0f172a", "#2a0e13"] },
-  { value: "classic", label: "Classic", hint: "Warm cream with the Bodhira maroon sidebar", swatch: ["#e6ddd0", "#ffffff", "#2a0e13", "#e3d5c1", "#1a0a0c", "#2a0e13"] },
+  { value: "classic", label: "Classic", hint: "Warm cream with the Bodhira maroon sidebar (default)", swatch: ["#e6ddd0", "#ffffff", "#2a0e13", "#e3d5c1", "#1a0a0c", "#2a0e13"] },
+  { value: "light", label: "Modern", hint: "Clean neutral surfaces and a light sidebar", swatch: ["#f6f7f9", "#ffffff", "#fbfbfc", "#e6e8ec", "#0f172a", "#2a0e13"] },
   { value: "dark", label: "Dark", hint: "Easy on the eyes at night", swatch: ["#140d11", "#271a22", "#100a0d", "#3d2c34", "#f6ece0", "#e2b873"] },
 ];
 const CARDS: { value: CardStyle; label: string; hint: string; colors: string[] }[] = [
@@ -77,7 +77,7 @@ function ThemePreview({ swatch: [page, card, side, line, ink, button] }: { swatc
 /** Settings → Appearance (legacy pmSetTheme / pmSetCards): switches instantly and is remembered in this browser. */
 export function AppearancePicker() {
   // Server render shows the defaults; the client reads the real values after hydration.
-  const theme = useSyncExternalStore(subscribe, readTheme, () => "light" as Theme);
+  const theme = useSyncExternalStore(subscribe, readTheme, () => "classic" as Theme);
   const cards = useSyncExternalStore(subscribe, readCards, () => "plain" as CardStyle);
   return (
     <div className="space-y-6">
