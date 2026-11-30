@@ -111,7 +111,8 @@ export async function saveLessonFields(chapterId: number | string, lessonId: num
   }
 }
 
-export type VideoUpload = { mode: 'stream'; upload_url: string; expires_at: string } | { mode: 'multipart' };
+// not in legacy (2026-11-30): direct upload is the only path (no storage configured: a 503 message).
+export type VideoUpload = { mode: 'stream'; upload_url: string; expires_at: string };
 
 /** Forwards the size and type check to the API; `stream` gives the browser a token URL on the API's own host. */
 export async function startLessonVideoUpload(lessonId: number, file: { filename: string; size: number; content_type: string }): Promise<{ data: VideoUpload } | { message: string }> {

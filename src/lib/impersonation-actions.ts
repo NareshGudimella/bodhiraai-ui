@@ -22,15 +22,16 @@ export async function loginAs(userId: number, back: string) {
   const path = me.role === 'admin' ? `/admin/branches/managers/${idSeg(String(userId))}/impersonate` : `/super/users/${idSeg(String(userId))}/impersonate`;
   if (await getImpersonator()) {
     await setFlash('Return to your own account before signing in as someone else.');
-    redirect(back);
+    redirect(safeNextPath(back) ?? '/app/dashboard'); // security: `back` is a client-supplied action argument
   }
   const [own, ownRefresh] = await Promise.all([getToken(), getRefreshToken()]);
   let role: string;
   try {
     const data = await api<{ token: string; refresh_token?: string; user: { role: string } }>(path, { method: 'POST' });
     // Their own session waits aside; its refresh token keeps it usable after its access token expires.
-    await setImpersonator({ token: own!, refresh: ownRefresh, role: me.role, back: safeNextPath(back) ?? '/app/dashboard', name: me.name });
+    // After setSession, which drops any parked session.
     await setSession(data.token, data.user.role, data.refresh_token);
+    await setImpersonator({ token: own!, refresh: ownRefresh, role: me.role, back: safeNextPath(back) ?? '/app/dashboard', name: me.name });
     role = data.user.role;
   } catch (e) {
     await setFlash(e instanceof ApiError ? e.message : 'Could not sign in as that account.');

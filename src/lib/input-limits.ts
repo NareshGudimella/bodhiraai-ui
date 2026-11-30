@@ -211,14 +211,15 @@ export const settingProps = (group: string, key: string, type: string) =>
 const KB = 1024;
 /** Upload caps in KB (the rule size, "Uploaded files" in the doc) and the types each accepts. */
 export const FILE = {
-  avatar: { kb: 4096, accept: "image/*" },
+  // `side`: longest side sent for an image (lib/shrink-image.ts; the API keeps the same, image-fit.ts).
+  avatar: { kb: 4096, accept: "image/*", side: 512 },
   /** Student submission, teacher attachment. */
   document: { kb: 51200, accept: ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip" },
   lessonPdf: { kb: 204800, accept: "application/pdf,.pdf" },
   lessonVideo: { kb: 5_000_000_000 / KB, accept: "video/mp4,video/quicktime,video/webm,video/x-matroska,.mp4,.mov,.webm,.mkv" },
-  image: { kb: 10240, accept: "image/*" },
-  mediaImage: { kb: 10240, accept: "image/jpeg,image/png,image/gif,image/webp,image/bmp" },
-  logo: { kb: 5120, accept: "image/png,image/jpeg,image/webp,image/gif" },
+  image: { kb: 10240, accept: "image/*", side: 2560 },
+  mediaImage: { kb: 10240, accept: "image/jpeg,image/png,image/gif,image/webp,image/bmp", side: 2560 },
+  logo: { kb: 5120, accept: "image/png,image/jpeg,image/webp,image/gif", side: 1024 },
   siteVideo: { kb: 153600, accept: "video/mp4,video/webm,.mp4,.webm" },
 } as const;
 export const MEDIA_MAX_FILES = 20;

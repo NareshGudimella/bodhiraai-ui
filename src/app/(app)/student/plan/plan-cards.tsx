@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { CycleToggle, type Cycle } from "@/components/billing/cycle-toggle";
 import { paywallCheckout } from "@/lib/billing-actions";
 import type { IndividualPlan } from "@/lib/billing-api";
+import { bestSaving } from "../../paywall/paywall-plans";
 
 /** All individual plans with the monthly/yearly switch; Renew, Upgrade and Choose Plan all post to the paywall checkout. */
 export function PlanCards({
@@ -21,7 +22,7 @@ export function PlanCards({
     <>
       <h2 className="mb-3 text-base font-semibold text-ink">All plans</h2>
       <div className="mb-5 [&_[role=tablist]]:bg-primary-light">
-        <CycleToggle cycle={cycle} onChange={setCycle} saving="· save ~30%" />
+        <CycleToggle cycle={cycle} onChange={setCycle} saving={bestSaving(plans) ? `· save up to ${bestSaving(plans)}%` : ""} />
       </div>
       {state?.message && (
         <p role="alert" className="mb-4 max-w-md rounded-lg bg-danger-light px-3 py-2 text-sm text-danger">

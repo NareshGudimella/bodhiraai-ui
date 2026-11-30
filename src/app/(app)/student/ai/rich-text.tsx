@@ -7,9 +7,15 @@ import { Fragment } from "react";
 export function RichText({ text }: { text: string }) {
   return (
     <div className="whitespace-pre-line">
-      {text.split(/(\*\*[^\n]+?\*\*)/g).map((part, i) =>
-        /^\*\*[^\n]+\*\*$/.test(part) ? <strong key={i}>{part.slice(2, -2)}</strong> : <Fragment key={i}>{part}</Fragment>,
-      )}
+      {text
+        .split(/(\*\*[^\n]+?\*\*)/g)
+        .map((part, i) =>
+          /^\*\*[^\n]+\*\*$/.test(part) ? (
+            <strong key={i}>{part.slice(2, -2)}</strong>
+          ) : (
+            <Fragment key={i}>{part}</Fragment>
+          ),
+        )}
     </div>
   );
 }

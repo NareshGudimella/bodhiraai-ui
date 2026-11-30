@@ -5,7 +5,7 @@ import { api, apiEnvelope, ApiError } from './api';
 import { setFlash } from './flash';
 import { homeFor } from './roles';
 import { safeNextPath } from './safe-path';
-import { clearImpersonator, clearSession, getImpersonator, getToken, setSession } from './session';
+import { clearSession, getImpersonator, getToken, setSession } from './session';
 import { returnToAccount } from './impersonation-actions';
 
 export type LoginState = { message?: string; errors?: Record<string, string[]>; identifier?: string };
@@ -24,7 +24,6 @@ export async function login(_: LoginState | undefined, form: FormData): Promise<
       token: null,
     });
     await setSession(data.token, data.user.role, data.refresh_token);
-    await clearImpersonator(); // not in legacy: a stale "Login as" session never outlives a real sign-in
     role = data.user.role;
   } catch (e) {
     if (e instanceof ApiError) return { identifier, message: e.message, errors: e.errors };

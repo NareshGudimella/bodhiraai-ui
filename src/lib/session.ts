@@ -31,9 +31,14 @@ export async function getRefreshToken(): Promise<string | undefined> {
   return (await cookies()).get(REFRESH_COOKIE)?.value;
 }
 
-/** Stores a sign-in: the access token, the refresh token and the role hint. */
+/**
+ * Stores a sign-in: the access token, the refresh token and the role hint. Any parked
+ * "Login as" session is dropped (loginAs parks it after this call), so a later sign-in on this
+ * browser can't Log out into the super admin's account. security: not in legacy
+ */
 export async function setSession(token: string, role: string, refresh?: string | null) {
   const store = await cookies();
+  store.delete(IMPERSONATOR_COOKIE);
   store.set(TOKEN_COOKIE, token, base);
   store.set(ROLE_COOKIE, role, base);
   if (refresh) store.set(REFRESH_COOKIE, refresh, base);

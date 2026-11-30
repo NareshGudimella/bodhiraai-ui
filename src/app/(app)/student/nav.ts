@@ -1,7 +1,13 @@
 import type { User } from "@/lib/dal";
-import { studentApi } from "@/lib/student-api";
 
-type Item = { label: string; href: string; icon: string; group: string; schoolOnly?: boolean; individualOnly?: boolean };
+type Item = {
+  label: string;
+  href: string;
+  icon: string;
+  group: string;
+  schoolOnly?: boolean;
+  individualOnly?: boolean;
+};
 
 /**
  * Student sidebar, shared by /student and the checkout pages.
@@ -12,16 +18,50 @@ type Item = { label: string; href: string; icon: string; group: string; schoolOn
 const ITEMS: Item[] = [
   { label: "Dashboard", href: "/app/dashboard", icon: "🏠", group: "Overview" },
   { label: "Planner", href: "/app/planner", icon: "🗓️", group: "Overview" },
-  { label: "Notifications", href: "/app/notifications", icon: "🔔", group: "Overview" },
+  {
+    label: "Notifications",
+    href: "/app/notifications",
+    icon: "🔔",
+    group: "Overview",
+  },
   { label: "Subjects", href: "/app/subjects", icon: "📚", group: "Learn" },
   { label: "Tests", href: "/app/tests", icon: "📝", group: "Learn" },
-  { label: "Assignments", href: "/app/assignments", icon: "📂", group: "Learn", schoolOnly: true },
+  {
+    label: "Assignments",
+    href: "/app/assignments",
+    icon: "📂",
+    group: "Learn",
+    schoolOnly: true,
+  },
   { label: "AI Tutor", href: "/app/ai-tutor", icon: "🤖", group: "Learn" },
-  { label: "My progress", href: "/app/progress", icon: "📈", group: "Progress" },
-  { label: "Attendance", href: "/app/attendance", icon: "📊", group: "Progress", schoolOnly: true },
+  {
+    label: "My progress",
+    href: "/app/progress",
+    icon: "📈",
+    group: "Progress",
+  },
+  {
+    label: "Attendance",
+    href: "/app/attendance",
+    icon: "📊",
+    group: "Progress",
+    schoolOnly: true,
+  },
   { label: "Badges", href: "/app/badges", icon: "🏅", group: "Progress" },
-  { label: "My class", href: "/app/my-class", icon: "🏫", group: "School", schoolOnly: true },
-  { label: "My plan", href: "/app/plan", icon: "💳", group: "Account", individualOnly: true },
+  {
+    label: "My class",
+    href: "/app/my-class",
+    icon: "🏫",
+    group: "School",
+    schoolOnly: true,
+  },
+  {
+    label: "My plan",
+    href: "/app/plan",
+    icon: "💳",
+    group: "Account",
+    individualOnly: true,
+  },
   { label: "Profile", href: "/app/profile", icon: "👤", group: "Account" },
   { label: "Settings", href: "/app/settings", icon: "⚙️", group: "Account" },
 ];
@@ -29,11 +69,22 @@ const ITEMS: Item[] = [
 /** A school student has a school; an individual student (Bodhira Direct, or none) doesn't. */
 export const isIndividual = (u: Pick<User, "school">) => !u.school;
 
-export async function studentNav(u: Pick<User, "school">) {
+/**
+ * The student's sidebar. `features` (GET /student/features, individual students only): a Basic
+ * plan keeps the AI tutor in the menu, marked Premium; opening it offers the upgrade.
+ */
+export function studentNavItems(
+  u: Pick<User, "school">,
+  features: { ai_tutor?: boolean } | null,
+) {
   const individual = isIndividual(u);
-  const items = ITEMS.filter((i) => (individual ? !i.schoolOnly : !i.individualOnly));
+  const items = ITEMS.filter((i) =>
+    individual ? !i.schoolOnly : !i.individualOnly,
+  );
   if (!individual) return items;
-  // Basic: the AI tutor stays in the menu, marked Premium; opening it offers the upgrade.
-  const features = await studentApi.features().catch(() => null);
-  return features && !features.ai_tutor ? items.map((i) => (i.href === "/app/ai-tutor" ? { ...i, label: "AI Tutor · Premium" } : i)) : items;
+  return features && !features.ai_tutor
+    ? items.map((i) =>
+        i.href === "/app/ai-tutor" ? { ...i, label: "AI Tutor · Premium" } : i,
+      )
+    : items;
 }

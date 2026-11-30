@@ -17,23 +17,34 @@ const STARTERS = [
 ];
 
 const time = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) : "";
+  iso
+    ? new Date(iso).toLocaleTimeString("en-IN", {
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : "";
 
 export function Chat({
   sessionId,
   initialMessages,
   initialTokens,
+  onSent,
 }: {
   sessionId: string | number | null;
   initialMessages: AiMessage[];
   initialTokens: TokenStatus;
+  /** The conversation list is loaded in the browser: reload it after each answer. */
+  onSent?: () => void;
 }) {
   const router = useRouter();
   const [messages, setMessages] = useState(initialMessages);
   const [tokens, setTokens] = useState(initialTokens);
   const [draft, setDraft] = useState("");
   const [pendingText, setPendingText] = useState<string | null>(null);
-  const [error, setError] = useState<{ message: string; retry: string | null } | null>(null);
+  const [error, setError] = useState<{
+    message: string;
+    retry: string | null;
+  } | null>(null);
   const [pending, startTransition] = useTransition();
   const bottom = useRef<HTMLDivElement>(null);
   const exhausted = tokens.remaining <= 0;
@@ -56,13 +67,21 @@ export function Chat({
       // not in legacy
       let result: AiResult;
       try {
-        result = sessionId ? await aiReply(sessionId, body) : await aiStart(body);
+        result = sessionId
+          ? await aiReply(sessionId, body)
+          : await aiStart(body);
       } catch {
-        result = { ok: false, status: 0, message: "The tutor is unavailable right now. Please try again in a moment." };
+        result = {
+          ok: false,
+          status: 0,
+          message:
+            "The tutor is unavailable right now. Please try again in a moment.",
+        };
       }
       setPendingText(null);
       if (!result.ok) {
-        const retryable = result.status === 0 || result.status === 429 || result.status >= 500;
+        const retryable =
+          result.status === 0 || result.status === 429 || result.status >= 500;
         setError({ message: result.message, retry: retryable ? body : null });
         setDraft(body);
         if (result.tokens) setTokens(result.tokens);
@@ -72,18 +91,30 @@ export function Chat({
       setTokens(result.tokens);
       // A new conversation gets its own URL and appears in the list.
       if (!sessionId) router.replace(`/app/ai-tutor/${result.sessionId}`);
-      else router.refresh();
+      else onSent?.();
     });
   }
 
   return (
     <div className="flex min-h-[60vh] min-w-0 flex-1 flex-col overflow-hidden rounded-2xl bg-card shadow-card ring-1 ring-line">
-      <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6" aria-live="polite">
+      <div
+        className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6"
+        aria-live="polite"
+      >
         {messages.length === 0 && !pendingText && (
           <div className="py-10 text-center">
-            <span aria-hidden className="mx-auto grid size-16 place-items-center rounded-2xl bg-primary-light text-4xl ring-1 ring-line">🤖</span>
-            <p className="mt-4 text-lg font-semibold tracking-tight text-ink">Ask your AI tutor anything</p>
-            <p className="text-sm text-ink-2">Concepts, homework steps, or exam revision.</p>
+            <span
+              aria-hidden
+              className="mx-auto grid size-16 place-items-center rounded-2xl bg-primary-light text-4xl ring-1 ring-line"
+            >
+              🤖
+            </span>
+            <p className="mt-4 text-lg font-semibold tracking-tight text-ink">
+              Ask your AI tutor anything
+            </p>
+            <p className="text-sm text-ink-2">
+              Concepts, homework steps, or exam revision.
+            </p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               {STARTERS.map((s) => (
                 <button
@@ -101,7 +132,11 @@ export function Chat({
         )}
         {messages.map((m) => (
           <Bubble key={m.id} role={m.role} at={time(m.created_at)}>
-            {m.role === "assistant" ? <RichText text={m.content} /> : <div className="whitespace-pre-line">{m.content}</div>}
+            {m.role === "assistant" ? (
+              <RichText text={m.content} />
+            ) : (
+              <div className="whitespace-pre-line">{m.content}</div>
+            )}
           </Bubble>
         ))}
         {pendingText && (
@@ -119,7 +154,10 @@ export function Chat({
 
       <div className="border-t border-line bg-page/40 p-3 sm:p-4">
         {error && (
-          <div role="alert" className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-danger-light px-3 py-2 text-sm text-danger">
+          <div
+            role="alert"
+            className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-danger-light px-3 py-2 text-sm text-danger"
+          >
             <span>{error.message}</span>
             {error.retry && (
               <button
@@ -134,7 +172,9 @@ export function Chat({
           </div>
         )}
         {exhausted ? (
-          <p className="text-center text-sm font-semibold text-danger">⚡ Daily AI token limit reached. It resets tomorrow.</p>
+          <p className="text-center text-sm font-semibold text-danger">
+            ⚡ Daily AI token limit reached. It resets tomorrow.
+          </p>
         ) : (
           <form
             onSubmit={(e) => {
@@ -143,7 +183,9 @@ export function Chat({
             }}
             className="flex items-end gap-2"
           >
-            <label className="sr-only" htmlFor="ai-input">Your question</label>
+            <label className="sr-only" htmlFor="ai-input">
+              Your question
+            </label>
             <textarea
               id="ai-input"
               value={draft}
@@ -159,7 +201,11 @@ export function Chat({
               placeholder="Type your question…"
               className="max-h-40 min-h-11 min-w-0 flex-1 resize-y rounded-xl border border-line bg-card px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
             />
-            <button type="submit" disabled={pending || !draft.trim()} className={buttonClass}>
+            <button
+              type="submit"
+              disabled={pending || !draft.trim()}
+              className={buttonClass}
+            >
               {pending ? "…" : "Send"}
             </button>
           </form>
@@ -174,7 +220,8 @@ export function Chat({
           </div>
           <ProgressBar value={tokens.percent} />
           <p className="mt-1 text-xs text-ink-3">
-            {tokens.used.toLocaleString("en-IN")} / {tokens.limit.toLocaleString("en-IN")} used · resets tomorrow
+            {tokens.used.toLocaleString("en-IN")} /{" "}
+            {tokens.limit.toLocaleString("en-IN")} used · resets tomorrow
           </p>
         </div>
       </div>
@@ -182,17 +229,33 @@ export function Chat({
   );
 }
 
-function Bubble({ role, at, children }: { role: "user" | "assistant"; at: string; children: React.ReactNode }) {
+function Bubble({
+  role,
+  at,
+  children,
+}: {
+  role: "user" | "assistant";
+  at: string;
+  children: React.ReactNode;
+}) {
   const mine = role === "user";
   return (
     <div className={`flex ${mine ? "justify-end" : "justify-start"}`}>
       <div
         className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-6 ${
-          mine ? "rounded-br-md bg-brand text-on-brand" : "rounded-bl-md bg-primary-light text-ink"
+          mine
+            ? "rounded-br-md bg-brand text-on-brand"
+            : "rounded-bl-md bg-primary-light text-ink"
         }`}
       >
         {children}
-        {at && <p className={`mt-1 text-[11px] ${mine ? "text-primary" : "text-ink-3"}`}>{at}</p>}
+        {at && (
+          <p
+            className={`mt-1 text-[11px] ${mine ? "text-primary" : "text-ink-3"}`}
+          >
+            {at}
+          </p>
+        )}
       </div>
     </div>
   );

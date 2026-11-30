@@ -30,7 +30,6 @@
   "preview_urls": false,
   "r2_buckets": [
     // Legacy uploads and site videos, copied before cut-over (docs/cutover-runbook.md).
-    { "binding": "LEGACY_FILES", "bucket_name": "bodhira-legacy" },
     // Private uploads behind signed /files/* links: the API's R2_PRIVATE_BUCKET. Never public.
     // security: not in legacy
     { "binding": "PRIVATE_FILES", "bucket_name": "bodhira-private" },
@@ -50,8 +49,8 @@
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "ba-ui" }],
   "vars": {
     // The Elastic Beanstalk environment, through a proxied Cloudflare hostname.
-    // The Next server's API_URL is `${API_ORIGIN}/api/v1` and LEGACY_URL is
-    // SITE_URL (worker/index.ts, nextEnv); set them here only to override.
+    // The Next server's API_URL is `${API_ORIGIN}/api/v1` (worker/index.ts,
+    // nextEnv); set it here only to override.
     "API_ORIGIN": "https://api.bodhiraai.com",
     "SITE_URL": "https://bodhiraai.com"
   },
@@ -70,7 +69,6 @@
       "workers_dev": false,
       "preview_urls": false,
       "r2_buckets": [
-        { "binding": "LEGACY_FILES", "bucket_name": "bodhira-legacy" },
         // security: not in legacy
         { "binding": "PRIVATE_FILES", "bucket_name": "bodhira-private" },
         { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "bodhiraai-web-opennext-cache" }
@@ -102,7 +100,6 @@
       "preview_urls": false,
       "r2_buckets": [
         // A copy of a production files snapshot (runbook §4 step 4).
-        { "binding": "LEGACY_FILES", "bucket_name": "bodhira-legacy-staging" },
         // The staging API's R2_PRIVATE_BUCKET. Never public.
         // security: not in legacy
         { "binding": "PRIVATE_FILES", "bucket_name": "bodhira-private-staging" },

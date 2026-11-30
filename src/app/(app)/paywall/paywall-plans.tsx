@@ -4,6 +4,11 @@ import { useActionState, useState } from "react";
 import { CycleToggle, type Cycle } from "@/components/billing/cycle-toggle";
 import { paywallCheckout } from "@/lib/billing-actions";
 import type { IndividualPlan } from "@/lib/billing-api";
+import { yearlySavingPct } from "@/lib/plan-savings";
+
+/** not in legacy (2026-11-30): legacy hard-coded "save 16%" / "~30%" / "2 months"; this is the plans' real best yearly saving. */
+export const bestSaving = (plans: Record<string, IndividualPlan>) =>
+  Math.max(0, ...Object.values(plans).map((p) => yearlySavingPct({ monthly_price: p.monthly, yearly_price: p.yearly })));
 
 /** The paywall's B2C plans with the cycle switch; choosing one activates it. */
 export function PaywallPlans({ plans }: { plans: Record<string, IndividualPlan> }) {
@@ -12,7 +17,7 @@ export function PaywallPlans({ plans }: { plans: Record<string, IndividualPlan> 
   return (
     <>
       <div className="mb-7 flex justify-center">
-        <CycleToggle cycle={cycle} onChange={setCycle} saving="· save 16%" />
+        <CycleToggle cycle={cycle} onChange={setCycle} saving={bestSaving(plans) ? `· save up to ${bestSaving(plans)}%` : ""} />
       </div>
       {state?.message && (
         <p role="alert" className="mx-auto mb-4 max-w-md rounded-lg bg-danger-light px-3 py-2 text-center text-sm text-danger">

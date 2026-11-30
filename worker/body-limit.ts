@@ -12,9 +12,12 @@
 const MB = 1024 * 1024;
 
 export function bodyLimit(path: string): number {
-  if (path.startsWith('/content/chapters/') || path.startsWith('/content/lessons/')) return 205 * MB;
-  if (path === '/cms/images' || path.startsWith('/cms/images/')) return 155 * MB;
-  if (path.startsWith('/cms/') || path.startsWith('/student/assignments/') || path.startsWith('/teacher/assignments/')) return 60 * MB;
+  // Forms post to the page's own address: since 2026-11-29 the clean /app URLs (src/lib/routes.ts),
+  // so those are matched here as well as the older internal paths.
+  const under = (...prefixes: string[]) => prefixes.some((p) => path === p || path.startsWith(`${p}/`));
+  if (under('/content/chapters', '/content/lessons', '/app/chapters', '/app/lessons')) return 205 * MB;
+  if (under('/cms/images', '/app/website/images')) return 155 * MB;
+  if (under('/cms', '/app/website', '/student/assignments', '/teacher/assignments', '/app/assignments')) return 60 * MB;
   return 12 * MB;
 }
 

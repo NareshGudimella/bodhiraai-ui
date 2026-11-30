@@ -7,13 +7,11 @@ import { getChrome } from './site-api';
 import { absoluteUrl, publicOrigin } from './site-url';
 import { preferWebp } from './webp';
 
-const LEGACY_URL = (process.env.LEGACY_URL ?? 'http://localhost:8001').replace(/\/$/, '');
-
 /**
  * Resolves theme asset paths (`assets/img/...`) for the marketing pages:
  * a file replaced in the Site Image Manager wins, else the bundled copy in
- * public/assets. The demo video isn't bundled (374 MB): until it is replaced
- * through the manager it streams from the legacy server. A bundled redesign
+ * public/assets (not in legacy (2026-11-30): nothing streams from the legacy server any more;
+ * the old demo video is shown only once replaced in the manager). A bundled redesign
  * photo with a WebP copy (scripts/webp-images.mjs, src/lib/webp-manifest.json)
  * is served as .webp (performance: not in legacy).
  */
@@ -23,7 +21,6 @@ export async function assetResolver() {
   return (path: string) => {
     const rel = path.replace(/^\/+/, '');
     if (images[rel]) return images[rel];
-    if (rel.endsWith('.mp4')) return `${LEGACY_URL}/${rel.split('/').map(encodeURIComponent).join('/')}`;
     return preferWebp(`/${rel}`);
   };
 }
@@ -131,7 +128,7 @@ export async function siteMetadata(path: string, title?: string, opts: SiteMetaO
   };
 }
 
-/** A CMS image value (`/assets/…` bundled or replaced, `/media/…` upload, or a full URL) as a URL. */
+/** A CMS image value (`/assets/…` bundled or replaced, or a full upload URL) as a URL. */
 function shareImageUrl(v: string, original: (p: string) => string): string {
   if (/^https?:\/\//i.test(v)) return v;
   if (/^\/?assets\//.test(v)) return original(v);

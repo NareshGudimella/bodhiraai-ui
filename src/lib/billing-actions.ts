@@ -48,7 +48,7 @@ export async function registerStudent(_: FormState, form: FormData): Promise<For
     await setFlash(message);
     target = data.checkout
       ? `/app/checkout/${data.checkout.subscription_public_id ?? data.checkout.subscription_id}?cycle=${data.checkout.cycle}`
-      : '/student';
+      : '/app/dashboard';
   } catch (e) {
     return failure(e, 'Could not create your account.', withoutPasswords(form));
   }
@@ -60,7 +60,7 @@ export async function registerStudent(_: FormState, form: FormData): Promise<For
  * it and opens the dashboard; with live billing the API sends us to checkout.
  */
 export async function paywallCheckout(_: FormState, form: FormData): Promise<FormState> {
-  let target = '/student';
+  let target = '/app/dashboard';
   try {
     const { data, message } = await apiEnvelope<{ checkout?: { subscription_id: number; subscription_public_id?: string; cycle: string } }>(
       '/billing/paywall/checkout',

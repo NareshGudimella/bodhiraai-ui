@@ -196,7 +196,7 @@ export default async function CourseDetailsPage() {
                   </li>
                 ))}
               </ul>
-              <button type="button" className={btn("ghost", "md", "mt-4 w-full focus-visible:outline-maroon!")}><CIcon name="share" size={18} /> Share This Course</button>
+              {/* not in legacy (2026-11-30): the "Share This Course" button is gone (it had no handler, in legacy either) */}
             </div>
           </aside>
         </div>

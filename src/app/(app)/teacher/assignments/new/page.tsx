@@ -1,23 +1,14 @@
 import type { Metadata } from "next";
-import { PageHero, Trail } from "@/components/kit";
-import { teacherApi } from "@/lib/teacher-api";
-import { AssignmentForm } from "./assignment-form";
+import { Suspense } from "react";
+import { NewAssignmentClient } from "./new-client";
 
 export const metadata: Metadata = { title: "New assignment" };
 
-/** `?class=` picks which class's subjects to offer. */
-export default async function NewAssignmentPage({ searchParams }: PageProps<"/teacher/assignments/new">) {
-  const classes = await teacherApi.classes();
-  const requested = (await searchParams).class;
-  // The URL carries the class slug; the form posts the numeric id (`class_id`). An old `?class=<id>` still works.
-  const match = typeof requested === "string" ? classes.find((c) => c.slug === requested || String(c.id) === requested) : classes[0];
-  const classId = match ? String(match.id) : typeof requested === "string" ? requested : undefined;
-  const subjects = classId ? (await teacherApi.class(match?.slug ?? classId)).class.subjects : [];
+/** 2026-11-30: loaded in the browser from the API (new-client.tsx), not by the web server. */
+export default function NewAssignmentPage() {
   return (
-    <div className="space-y-6">
-      <Trail items={[{ href: "/app/assignments", label: "Assignments" }, { label: "New assignment" }]} />
-      <PageHero icon="📝" eyebrow="Assignments" title="New assignment" subtitle="Set work for one of your classes. It is published straight away." />
-      <AssignmentForm classes={classes} classId={classId} subjects={subjects} />
-    </div>
+    <Suspense>
+      <NewAssignmentClient />
+    </Suspense>
   );
 }

@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
-import { NotificationsView } from "@/components/inbox/notifications-view";
+import { Suspense } from "react";
+import { NotificationsClient } from "@/components/inbox/notifications-client";
 
 export const metadata: Metadata = { title: "Notifications" };
 
-export default async function StudentNotificationsPage({ searchParams }: PageProps<"/student/notifications">) {
-  const sp = await searchParams;
-  const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
-  return <NotificationsView basePath="/app/notifications" page={Number(sp.page) || 1} filter={one(sp.filter)} category={one(sp.category)} />;
+/** 2026-11-29: loads in the browser from the API (components/inbox/notifications-client.tsx). */
+export default function StudentNotificationsPage() {
+  return (
+    <Suspense>
+      <NotificationsClient basePath="/app/notifications" />
+    </Suspense>
+  );
 }

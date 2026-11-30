@@ -1,11 +1,21 @@
-import { DashboardShell } from "@/components/dashboard-shell";
-import { studentNav } from "../../student/nav";
+import { Suspense } from "react";
+import { ClientShell } from "@/components/client-shell";
+import { Flash } from "@/components/flash";
 
 /** The thank-you page sits in the student frame (legacy layouts.student) without the paywall gate. */
-export default function CheckoutSuccessLayout({ children }: LayoutProps<"/checkout/success">) {
+export default function CheckoutSuccessLayout({
+  children,
+}: LayoutProps<"/checkout/success">) {
   return (
-    <DashboardShell roles={["student"]} title="Student" nav={studentNav}>
+    <ClientShell
+      shell="checkout"
+      flash={
+        <Suspense>
+          <Flash />
+        </Suspense>
+      }
+    >
       {children}
-    </DashboardShell>
+    </ClientShell>
   );
 }

@@ -5,21 +5,80 @@ import { useActionState, useState } from "react";
 import { DetailList } from "@/components/kit";
 import { Field, FormMessage, inputClass } from "@/components/form";
 import { buttonClass, secondaryButtonClass } from "@/components/ui";
-import { saveMailSettings, sendTestMail } from "@/lib/super-actions";
+import type { FormState } from "@/lib/action-result";
+import { browserApi } from "@/lib/browser-api";
+import { sendTestMail } from "@/lib/super-actions";
+import { pickForm, writeForm } from "../browser-kit";
 import { L, N, emailProps, numberProps } from "@/lib/input-limits";
 
 type Values = Partial<
-  Record<"mailer" | "host" | "port" | "encryption" | "username" | "from_address" | "from_name", string>
+  Record<
+    | "mailer"
+    | "host"
+    | "port"
+    | "encryption"
+    | "username"
+    | "from_address"
+    | "from_name",
+    string
+  >
 >;
 
-export function MailSettingsForm({ initial, passwordSet, onCancel }: { initial: Values; passwordSet: boolean; onCancel?: () => void }) {
-  const [state, action, pending] = useActionState(saveMailSettings, undefined);
+const MAIL_FIELDS = [
+  "mailer",
+  "host",
+  "port",
+  "encryption",
+  "username",
+  "password",
+  "from_address",
+  "from_name",
+];
+
+/** 2026-11-30: saves from the browser straight to the API (not in legacy); `onSaved` reloads the page's data. */
+export function MailSettingsForm({
+  initial,
+  passwordSet,
+  onCancel,
+  onSaved,
+}: {
+  initial: Values;
+  passwordSet: boolean;
+  onCancel?: () => void;
+  onSaved: () => void;
+}) {
+  const [state, action, pending] = useActionState(
+    async (_: FormState, form: FormData) => {
+      const r = await writeForm(
+        () =>
+          browserApi("/super/mail-settings", {
+            method: "PUT",
+            body: pickForm(form, MAIL_FIELDS),
+          }),
+        form,
+        "Could not save the mail settings.",
+        "Mail settings saved.",
+        ["password"],
+      );
+      if (r.ok) onSaved();
+      return r;
+    },
+    undefined,
+  );
   const e = state?.errors ?? {};
   const v: Values = { ...initial, ...state?.values };
   return (
     <form action={action} className="space-y-4" key={JSON.stringify(v)}>
-      <Field label="Mailer" error={e.mailer} hint="Log writes messages to the server log and sends nothing (not for production)">
-        <Select name="mailer" defaultValue={v.mailer ?? "smtp"} className={inputClass}>
+      <Field
+        label="Mailer"
+        error={e.mailer}
+        hint="Log writes messages to the server log and sends nothing (not for production)"
+      >
+        <Select
+          name="mailer"
+          defaultValue={v.mailer ?? "smtp"}
+          className={inputClass}
+        >
           <option value="smtp">SMTP</option>
           <option value="log">Log (development)</option>
         </Select>
@@ -27,15 +86,31 @@ export function MailSettingsForm({ initial, passwordSet, onCancel }: { initial: 
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="sm:col-span-2">
           <Field label="SMTP host" error={e.host}>
-            <input name="host" maxLength={L.emailSetting} autoComplete="off" spellCheck={false} defaultValue={v.host} className={inputClass} />
+            <input
+              name="host"
+              maxLength={L.emailSetting}
+              autoComplete="off"
+              spellCheck={false}
+              defaultValue={v.host}
+              className={inputClass}
+            />
           </Field>
         </div>
         <Field label="Port" error={e.port}>
-          <input name="port" {...numberProps(N.port)} defaultValue={v.port} className={inputClass} />
+          <input
+            name="port"
+            {...numberProps(N.port)}
+            defaultValue={v.port}
+            className={inputClass}
+          />
         </Field>
       </div>
       <Field label="Encryption" error={e.encryption}>
-        <Select name="encryption" defaultValue={v.encryption ?? "none"} className={inputClass}>
+        <Select
+          name="encryption"
+          defaultValue={v.encryption ?? "none"}
+          className={inputClass}
+        >
           <option value="tls">TLS (STARTTLS, usually port 587)</option>
           <option value="ssl">SSL (implicit, usually port 465)</option>
           <option value="none">None</option>
@@ -43,26 +118,63 @@ export function MailSettingsForm({ initial, passwordSet, onCancel }: { initial: 
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Username" error={e.username}>
-          <input name="username" maxLength={L.emailSetting} autoComplete="off" defaultValue={v.username} className={inputClass} />
+          <input
+            name="username"
+            maxLength={L.emailSetting}
+            autoComplete="off"
+            defaultValue={v.username}
+            className={inputClass}
+          />
         </Field>
-        <Field label="Password" error={e.password} hint="Leave blank to keep the saved password">
-          <input name="password" type="password" maxLength={500} autoComplete="new-password" className={inputClass} />
-          <span className={`mt-1.5 block text-xs font-medium ${passwordSet ? "text-success" : "text-ink-3"}`}>
+        <Field
+          label="Password"
+          error={e.password}
+          hint="Leave blank to keep the saved password"
+        >
+          <input
+            name="password"
+            type="password"
+            maxLength={500}
+            autoComplete="new-password"
+            className={inputClass}
+          />
+          <span
+            className={`mt-1.5 block text-xs font-medium ${passwordSet ? "text-success" : "text-ink-3"}`}
+          >
             Password: {passwordSet ? "set ✓" : "not set"}
           </span>
         </Field>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="From address" error={e.from_address}>
-          <input name="from_address" {...emailProps(L.emailSetting)} required defaultValue={v.from_address} className={inputClass} />
+          <input
+            name="from_address"
+            {...emailProps(L.emailSetting)}
+            required
+            defaultValue={v.from_address}
+            className={inputClass}
+          />
         </Field>
         <Field label="From name" error={e.from_name}>
-          <input name="from_name" maxLength={L.name} defaultValue={v.from_name} className={inputClass} />
+          <input
+            name="from_name"
+            maxLength={L.name}
+            defaultValue={v.from_name}
+            className={inputClass}
+          />
         </Field>
       </div>
       <FormMessage state={state} />
       <div className="flex justify-end gap-2 border-t border-line pt-4">
-        {onCancel && <button type="button" onClick={onCancel} className={secondaryButtonClass}>Cancel</button>}
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className={secondaryButtonClass}
+          >
+            Cancel
+          </button>
+        )}
         <button disabled={pending} className={buttonClass}>
           {pending ? "Saving…" : "Save settings"}
         </button>
@@ -76,7 +188,13 @@ export function TestMailForm() {
   return (
     <form action={action} className="space-y-3">
       <Field label="Send to" error={state?.errors?.to}>
-        <input name="to" {...emailProps(L.emailSetting)} required defaultValue={state?.values?.to} className={inputClass} />
+        <input
+          name="to"
+          {...emailProps(L.emailSetting)}
+          required
+          defaultValue={state?.values?.to}
+          className={inputClass}
+        />
       </Field>
       <FormMessage state={state} />
       <button disabled={pending} className={buttonClass}>
@@ -86,40 +204,96 @@ export function TestMailForm() {
   );
 }
 
-const ENCRYPTION: Record<string, string> = { tls: "TLS (STARTTLS)", ssl: "SSL (implicit)", none: "None" };
+const ENCRYPTION: Record<string, string> = {
+  tls: "TLS (STARTTLS)",
+  ssl: "SSL (implicit)",
+  none: "None",
+};
 
 /** not in legacy layout: the SMTP settings read-only first; Edit opens the form, Cancel closes it unsaved. */
-export function MailSettingsPanel({ initial, passwordSet, startEditing }: { initial: Values; passwordSet: boolean; startEditing: boolean }) {
+export function MailSettingsPanel({
+  initial,
+  passwordSet,
+  startEditing,
+  onSaved,
+}: {
+  initial: Values;
+  passwordSet: boolean;
+  startEditing: boolean;
+  onSaved: () => void;
+}) {
   const [editing, setEditing] = useState(startEditing);
   const v = initial;
   const none = (x?: string) => x || <span className="text-ink-3">Not set</span>;
   return (
-    <section aria-labelledby="smtp-title" className="overflow-hidden rounded-2xl bg-card shadow-card ring-1 ring-line">
+    <section
+      aria-labelledby="smtp-title"
+      className="overflow-hidden rounded-2xl bg-card shadow-card ring-1 ring-line"
+    >
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4">
         <div className="min-w-0">
-          <h2 id="smtp-title" className="text-base font-semibold text-ink">SMTP server</h2>
-          <p className="mt-0.5 text-sm text-ink-2">{editing ? "Change the fields, then save." : "Where outgoing mail is sent from."}</p>
+          <h2 id="smtp-title" className="text-base font-semibold text-ink">
+            SMTP server
+          </h2>
+          <p className="mt-0.5 text-sm text-ink-2">
+            {editing
+              ? "Change the fields, then save."
+              : "Where outgoing mail is sent from."}
+          </p>
         </div>
-        <button type="button" onClick={() => setEditing(!editing)} aria-expanded={editing} className={`${secondaryButtonClass} shrink-0 px-3 py-1.5`}>
+        <button
+          type="button"
+          onClick={() => setEditing(!editing)}
+          aria-expanded={editing}
+          className={`${secondaryButtonClass} shrink-0 px-3 py-1.5`}
+        >
           {editing ? "Cancel" : "Edit"}
         </button>
       </header>
       <div className="px-5 py-5">
         {editing ? (
-          <MailSettingsForm initial={initial} passwordSet={passwordSet} onCancel={() => setEditing(false)} />
+          <MailSettingsForm
+            initial={initial}
+            passwordSet={passwordSet}
+            onCancel={() => setEditing(false)}
+            onSaved={onSaved}
+          />
         ) : (
-          <DetailList items={[
-            ["Mailer", v.mailer === "log" ? "Log (development)" : "SMTP"],
-            ["SMTP host", v.host ? <span className="font-mono text-[13px]">{v.host}</span> : none()],
-            ["Port", none(v.port)],
-            ["Encryption", ENCRYPTION[v.encryption ?? "none"] ?? v.encryption],
-            ["Username", none(v.username)],
-            ["Password", passwordSet
-              ? <span className="inline-flex items-center gap-1.5 text-success"><span aria-hidden className="size-1.5 rounded-full bg-success" />Set ••••••••</span>
-              : <span className="text-ink-3">Not set</span>],
-            ["From address", none(v.from_address)],
-            ["From name", none(v.from_name)],
-          ]} />
+          <DetailList
+            items={[
+              ["Mailer", v.mailer === "log" ? "Log (development)" : "SMTP"],
+              [
+                "SMTP host",
+                v.host ? (
+                  <span className="font-mono text-[13px]">{v.host}</span>
+                ) : (
+                  none()
+                ),
+              ],
+              ["Port", none(v.port)],
+              [
+                "Encryption",
+                ENCRYPTION[v.encryption ?? "none"] ?? v.encryption,
+              ],
+              ["Username", none(v.username)],
+              [
+                "Password",
+                passwordSet ? (
+                  <span className="inline-flex items-center gap-1.5 text-success">
+                    <span
+                      aria-hidden
+                      className="size-1.5 rounded-full bg-success"
+                    />
+                    Set ••••••••
+                  </span>
+                ) : (
+                  <span className="text-ink-3">Not set</span>
+                ),
+              ],
+              ["From address", none(v.from_address)],
+              ["From name", none(v.from_name)],
+            ]}
+          />
         )}
       </div>
     </section>

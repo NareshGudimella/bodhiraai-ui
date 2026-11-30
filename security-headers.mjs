@@ -9,6 +9,18 @@
  * scripts/cf-assets-headers.mjs (static files on Cloudflare, which Workers
  * static assets serve without the Next server). Plain .mjs, like next.config.mjs.
  */
+/**
+ * not in legacy (2026-11-29): signed-in pages load their data in the browser, straight from the API at
+ * NEXT_PUBLIC_API_URL (a Cloudflare-proxied API host; lib/browser-api.ts). Its origin joins connect-src.
+ */
+const browserApiOrigin = (() => {
+  try {
+    return process.env.NEXT_PUBLIC_API_URL ? new URL(process.env.NEXT_PUBLIC_API_URL).origin : "";
+  } catch {
+    return "";
+  }
+})();
+
 export const LEGACY_CSP = [
   "default-src 'self'",
   "img-src 'self' data: blob: https:",
@@ -24,7 +36,7 @@ export const LEGACY_CSP = [
   // body cap). Hard-coded: this plain .mjs has no config for the API origin (not in legacy).
   // Cloudflare Web Analytics: Cloudflare injects its cookieless beacon (static.cloudflareinsights.com)
   // and it reports to cloudflareinsights.com.
-  "connect-src 'self' https://api.razorpay.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.facebook.com https://api.bodhiraai.com https://cloudflareinsights.com",
+  `connect-src 'self' https://api.razorpay.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.facebook.com https://api.bodhiraai.com https://cloudflareinsights.com${browserApiOrigin ? ` ${browserApiOrigin}` : ""}`,
   // Embeds: Razorpay checkout, the contact map (Google Maps), the homepage/popup video (YouTube, no-cookie). security: not in legacy
   "frame-src 'self' https://api.razorpay.com https://www.google.com https://www.youtube-nocookie.com https://www.youtube.com",
   "object-src 'none'",

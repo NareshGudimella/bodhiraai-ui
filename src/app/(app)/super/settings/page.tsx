@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import { SettingsView } from "@/components/account/settings-view";
-import { requireRole } from "@/lib/dal";
-import { STAFF_ALL } from "@/lib/roles";
 
 export const metadata: Metadata = { title: "Settings" };
 
-export default async function SuperSettingsPage() {
-  await requireRole(...STAFF_ALL);
+/** 2026-11-30: no server work; the role check is the proxy's (ROLE_AREAS gives /super to super admin, sales and accounts, as STAFF_ALL did) and the API's. */
+export default function SuperSettingsPage() {
   return <SettingsView />;
 }

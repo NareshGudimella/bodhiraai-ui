@@ -1,15 +1,19 @@
-import { DashboardShell } from "@/components/dashboard-shell";
-import { navFor, titleFor } from "../../super/nav";
+import { Suspense, type ReactNode } from "react";
+import { ClientShell } from "@/components/client-shell";
+import { Flash } from "@/components/flash";
 
 /** The Web Studio (legacy `/app/website`): super admins and CMS managers; the seo, sales and accounts roles reach only their own pages (ROLE_AREAS). */
-export default function CmsLayout({ children }: { children: React.ReactNode }) {
+export default function CmsLayout({ children }: { children: ReactNode }) {
   return (
-    <DashboardShell
-      roles={["super_admin", "cms_manager", "seo", "sales", "accounts"]}
-      title={(u) => titleFor(u.role, "cms")}
-      nav={(u) => navFor(u.role, "cms")}
+    <ClientShell
+      shell="cms"
+      flash={
+        <Suspense>
+          <Flash />
+        </Suspense>
+      }
     >
       {children}
-    </DashboardShell>
+    </ClientShell>
   );
 }

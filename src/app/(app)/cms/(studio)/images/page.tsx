@@ -10,7 +10,6 @@ import { WEBSITE } from "@/lib/roles";
 
 export const metadata: Metadata = { title: "Site Images" };
 
-const LEGACY_URL = (process.env.LEGACY_URL ?? "http://localhost:8001").replace(/\/$/, "");
 
 /**
  * Legacy Cms\SiteImageController: replace the public site's images without
@@ -73,7 +72,7 @@ export default async function SiteImagesPage({ searchParams }: PageProps<"/cms/i
           {videos.map((v) => (
             <VideoCard
               key={v.path}
-              video={{ ...v, url: overrides[v.path] ?? `${LEGACY_URL}/${v.path.split("/").map(encodeURIComponent).join("/")}`, replaced: Boolean(overrides[v.path]) }}
+              video={{ ...v, url: overrides[v.path] ?? null, replaced: Boolean(overrides[v.path]) }}
             />
           ))}
         </ul>

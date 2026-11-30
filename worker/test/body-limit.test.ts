@@ -15,7 +15,16 @@ test('limits per path', () => {
   assert.equal(bodyLimit('/student/assignments/3'), 60 * MB);
   assert.equal(bodyLimit('/teacher/assignments/new'), 60 * MB);
   assert.equal(bodyLimit('/contact'), 12 * MB);
-  assert.equal(bodyLimit('/cms'), 12 * MB);
+  assert.equal(bodyLimit('/cms'), 60 * MB);
+  // The clean /app URLs the forms post to since 2026-11-29.
+  assert.equal(bodyLimit('/app/chapters/intro-to-algebra'), 205 * MB);
+  assert.equal(bodyLimit('/app/lessons/5'), 205 * MB);
+  assert.equal(bodyLimit('/app/website/images'), 155 * MB);
+  assert.equal(bodyLimit('/app/website/media'), 60 * MB);
+  assert.equal(bodyLimit('/app/assignments/new'), 60 * MB);
+  assert.equal(bodyLimit('/app/assignments/abc123'), 60 * MB);
+  assert.equal(bodyLimit('/app/settings'), 12 * MB);
+  assert.equal(bodyLimit('/app/chaptersx'), 12 * MB);
 });
 
 test('declared Content-Length', () => {

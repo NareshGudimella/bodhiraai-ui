@@ -10,7 +10,7 @@ import { businessDetails } from "@/lib/site-business";
 import { CookieSettingsButton } from "./cookie-consent";
 import { BackToTop } from "./footer-client";
 import { FlashClear } from "./flash-clear";
-import { BrandIcon, brandFor, Icon, type BrandName } from "./icons";
+import { BrandIcon, brandFor, Icon } from "./icons";
 import { KfConsent } from "./kit-forms-fields";
 import { KfFocusResult } from "./kit-forms-focus";
 import { Tba } from "./tba";
@@ -110,8 +110,6 @@ const LEGAL_LINKS = [
   ["Refund Policy", "/refund"],
   ["Cookie Policy", "/cookies"], // not in legacy
 ];
-/** Social links when the CMS has none (legacy placeholders). */
-const FALLBACK_SOCIAL: [string, BrandName][] = [["Facebook", "facebook-f"], ["Instagram", "instagram"], ["YouTube", "youtube"]];
 
 /** A link's path for comparing menu entries: no query, hash or trailing slash, lower case. */
 const pathKey = (url: string) => (url.split(/[?#]/)[0].replace(/\/+$/, "") || "/").toLowerCase();
@@ -164,9 +162,10 @@ export async function SiteFooter() {
               <a href="/" className="focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold-bright"><img src={asset("assets/img/logo/bodhira-logo-light.png")} alt={siteName} width={708} height={162} loading="lazy" decoding="async" className="block h-[38px] w-auto" /></a>
               <p className={cx("font-sans text-[14px] leading-[1.65] font-semibold tracking-[.01em] text-gold-bright", "mt-3.5 mb-2")}>Learn. Visualize. Understand. Excel.</p>
               <p className={cx(P, P_TEXT, "mt-0 mb-[15px]")}>{setting("footer.about", "A modern learning platform built around the way your school already teaches.")}</p>
-              <ul className="m-0 mt-5 flex list-none flex-wrap gap-2 p-0" aria-label="Follow us">
-                {social.length ? (
-                  social.map((s) => {
+              {/* not in legacy (2026-11-30): no CMS social links → no row (legacy showed "#" placeholders), as the header does */}
+              {social.length > 0 && (
+                <ul className="m-0 mt-5 flex list-none flex-wrap gap-2 p-0" aria-label="Follow us">
+                  {social.map((s) => {
                     const brand = brandFor(s.platform, s.icon);
                     return (
                       <li key={s.id}>
@@ -175,13 +174,9 @@ export async function SiteFooter() {
                         </a>
                       </li>
                     );
-                  })
-                ) : (
-                  FALLBACK_SOCIAL.map(([label, brand]) => (
-                    <li key={brand}><a href="#" aria-label={label} className={SOCIAL_LINK}><BrandIcon name={brand} size={15} className={SOCIAL_ICON} /></a></li>
-                  ))
-                )}
-              </ul>
+                  })}
+                </ul>
+              )}
             </div>
 
             <div>

@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { SettingsView } from "@/components/account/settings-view";
-import { requireRole } from "@/lib/dal";
 
 export const metadata: Metadata = { title: "Settings" };
 
-export default async function AccountSettingsPage() {
-  await requireRole("cms_manager", "seo", "content_manager");
+/** 2026-11-30: loaded in the browser (not in legacy). proxy.ts keeps other roles out (ROLE_AREAS '/account'). */
+export default function AccountSettingsPage() {
   return <SettingsView />;
 }

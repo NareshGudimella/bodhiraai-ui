@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { CIcon } from "@/components/site/kit-content-icons";
-import { FOCUS, FOCUS_BUTTON, LIST, PAGE, PAGER_LIST, badge, pagerItem, section } from "@/components/site/kit-content-ui";
+import { LIST, PAGE, badge, section } from "@/components/site/kit-content-ui";
 import { PageHero } from "@/components/site/page-hero";
 import { SeoSchema } from "@/components/site/seo-schema";
 import { cx } from "@/components/site/ui";
@@ -32,26 +32,8 @@ const TONES = [
   "bg-[linear-gradient(160deg,#FFFBF5,#EFDDBF)] text-maroon",
 ] as const;
 
-/** The kit's select (was `.bp-select`) at the toolbar's size, with its chevron. */
-const SELECT = cx(
-  "min-h-[46px] w-full min-w-[210px] cursor-pointer appearance-none rounded-[14px] border border-line-2 bg-white py-0 pr-11 pl-4 font-sans text-[15.5px] leading-[1.4] font-medium text-ink shadow-xs outline-0 max-sm:min-w-0",
-  "kf-select-chevron", // site-forms.css
-  "[transition:border-color_.2s,box-shadow_.2s] hover:border-[rgba(92,26,38,.3)] focus:border-wine focus:shadow-[0_0_0_4px_rgba(122,36,55,.12)]",
-  FOCUS_BUTTON,
-);
-
-/** The quick actions on a product photo: hidden until the card is hovered or focused, on devices that can hover. */
-const ACTION = cx(
-  "grid h-10 w-10 place-items-center rounded-full bg-white text-ink shadow-sm hover:bg-maroon hover:text-white max-sm:h-[34px] max-sm:w-[34px]",
-  "[transition:background_.2s,color_.2s,translate_.2s_var(--ease-bh),scale_.2s_var(--ease-bh),opacity_.2s] [@media(hover:none)]:hover:scale-[1.06]",
-  "[@media(hover:hover)]:translate-x-2 [@media(hover:hover)]:opacity-0",
-  "[@media(hover:hover)]:group-hover/product:translate-x-0 [@media(hover:hover)]:group-hover/product:opacity-100",
-  "[@media(hover:hover)]:group-focus-within/product:translate-x-0 [@media(hover:hover)]:group-focus-within/product:opacity-100",
-  FOCUS,
-);
 const TITLES = [...new Set(PRODUCTS.map((p) => p[2]))];
 
-const SORT = [["", "Default Sorting"], ["vdt", "Most Popular"], ["can", "Date"], ["uk", "Trending"], ["dk", "Featured"], ["dl", "Discounted"]];
 
 export async function generateMetadata(): Promise<Metadata> {
   // Theme demo page: kept out of search results and the sitemap (SEO: not in legacy).
@@ -61,16 +43,14 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * Legacy resources/views/shop.blade.php (the theme's demo shop), redesigned in
  * 2026 with the page design kit (not in legacy; docs/site-design-kit.md). Same
- * eight demo products, prices, review counts and links ("#" on the cart /
- * wishlist / quick-view and pagination links; the theme never had pages
- * behind them). The theme's product images are grey
+ * eight demo products and prices. The "#" cart / wishlist / quick-view and
+ * pagination links, the result count and the sort control (none wired to
+ * anything; the theme never had a shop) are removed (not in legacy, 2026-11-30). The theme's product images are grey
  * placeholders, so each card shows a typographic book cover unless the Site
  * Image Manager has a replacement for its key (`assets/img/shop/shop-N.png`).
- * The sort control was a non-functional nice-select <div>; it is now a native
- * <select> with the same options (still not wired to anything, as in legacy).
  * Compliance pass (not in legacy, 2026-11-22): the invented five-star
  * "(15 Reviews)" line on every product is gone.
- * Differences from legacy: "Default Shorting" / "Tranding" corrected; product
+ * Differences from legacy: product
  * titles are no longer links to the theme's missing /shop-details page (a 404).
  * Tailwind since the migration's phase 2 (was `.bh-page` kit classes and
  * site-ui-content.css).
@@ -88,16 +68,7 @@ export default async function ShopPage() {
       <section className={cx(section("cream", { flushTop: true }), "pt-6")} aria-labelledby="shop-products">
         <div className="site-container">
           <h2 id="shop-products" className="sr-only">Products</h2>
-          <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line bg-white py-3 pr-3 pl-6 shadow-xs max-sm:p-4" data-reveal>
-            <p className="m-0 font-sans text-[15px] leading-[1.65] font-semibold text-ink">Showing 1–12 of 88 results</p>
-            <label className="flex items-center gap-2.5 text-wine max-sm:w-full max-sm:min-w-0">
-              <CIcon name="sort" size={18} />
-              <span className="sr-only">Sort products</span>
-              <select className={SELECT} defaultValue="">
-                {SORT.map(([v, l]) => <option key={l} value={v}>{l}</option>)}
-              </select>
-            </label>
-          </div>
+          {/* not in legacy (2026-11-30): the fake "Showing 1–12 of 88 results" and the unwired sort select are gone (no shop behind them) */}
 
           <ul className={cx(LIST, "grid grid-cols-4 gap-6 *:min-w-0 max-xl:grid-cols-3 max-lg:grid-cols-2 max-sm:gap-3")}>
             {PRODUCTS.map(([key, author, title, was, price], i) => {
@@ -129,11 +100,7 @@ export default async function ShopPage() {
                       </span>
                     )}
                     <span className={badge("maroon", undefined, "absolute top-3.5 left-3.5 z-2 max-sm:hidden")}>{author}</span>
-                    <ul className={cx(LIST, "absolute top-3.5 right-3.5 z-2 grid gap-2 max-sm:top-2 max-sm:right-2 max-sm:gap-1.5")}>
-                      <li><a href="#" aria-label={`Add ${title} to cart`} className={ACTION}><CIcon name="cart" size={18} /></a></li>
-                      <li><a href="#" aria-label={`Add ${title} to wishlist`} className={ACTION}><CIcon name="heart" size={18} /></a></li>
-                      <li><a href="#" aria-label={`Quick view: ${title}`} className={ACTION}><CIcon name="eye" size={18} /></a></li>
-                    </ul>
+                    {/* not in legacy (2026-11-30): the "#" cart / wishlist / quick-view buttons are gone (no shop behind them) */}
                   </div>
                   <div className="px-5 pt-[18px] pb-[22px] max-sm:p-3.5">
                     <h3 className="m-0 mb-2 font-sans text-[17px] leading-[1.2] font-bold tracking-[-.01em] text-ink transition-none max-sm:text-[15px]">{title}</h3>
@@ -146,14 +113,7 @@ export default async function ShopPage() {
             })}
           </ul>
 
-          <nav className="mt-14 flex justify-center" aria-label="Pagination Navigation">
-            <ul className={PAGER_LIST}>
-              <li><a href="#" className={cx(pagerItem(), FOCUS)}>01</a></li>
-              <li><a href="#" aria-current="page" className={cx(pagerItem("current", true), FOCUS)}>02</a></li>
-              <li><a href="#" className={cx(pagerItem(), FOCUS)}>03</a></li>
-              <li><a href="#" aria-label="Next page" className={cx(pagerItem(), FOCUS)}><CIcon name="arrowRight" size={18} /></a></li>
-            </ul>
-          </nav>
+          {/* not in legacy (2026-11-30): the fake "#" pagination is gone (all eight demo products fit one page) */}
         </div>
       </section>
 

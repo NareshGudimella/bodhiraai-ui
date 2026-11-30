@@ -96,9 +96,8 @@ async function Summary({ params, searchParams }: PageProps<"/checkout/[subscript
             {s.demo_mode ? "Demo checkout, nothing is charged" : "Secure payment by Razorpay"}
           </p>
           <p className="mt-4 border-t border-line pt-4 text-xs leading-relaxed text-ink-3">
+            {/* not in legacy (2026-11-30): dropped "Cancel anytime from your account settings": settings has no cancel (nor does the API). */}
             Your invoice will be emailed to <b className="break-all text-ink-2">{user.email}</b> the moment payment clears.
-            <br />
-            Cancel anytime from your account settings.
           </p>
         </section>
       </div>

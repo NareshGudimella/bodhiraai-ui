@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { PeopleList } from "../people/people-list";
 
 export const metadata: Metadata = { title: "Parents" };
 
-export default async function Page({ searchParams }: PageProps<"/admin/parents">) {
-  return <PeopleList section="parents" searchParams={await searchParams} />;
+/** 2026-11-30: loaded in the browser from the API (people/people-list.tsx), not by the web server. */
+export default function Page() {
+  return (
+    <Suspense>
+      <PeopleList section="parents" />
+    </Suspense>
+  );
 }

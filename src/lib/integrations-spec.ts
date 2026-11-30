@@ -20,7 +20,7 @@ export type IntegrationField = {
 /** Presentation for the integrations page (not in legacy). */
 export type IntegrationMeta = { icon: string; powers: string[]; fallback: string; docs?: [string, string] };
 
-/** R2 bucket names (3 to 63 lowercase letters, digits and dashes). */
+/** Bucket names (3 to 63 lowercase letters, digits and dashes). */
 const BUCKET = '[a-z0-9][a-z0-9\\-]{1,61}[a-z0-9]';
 
 export const PROVIDERS = ['storage', 'sms', 'payments', 'ai'] as const;
@@ -28,20 +28,21 @@ export type ProviderKey = (typeof PROVIDERS)[number];
 
 export const INTEGRATIONS: Record<ProviderKey, { title: string; blurb: string; fields: IntegrationField[]; test?: string; meta: IntegrationMeta }> = {
   storage: {
-    title: 'Storage (Cloudflare R2)',
-    blurb: 'Where uploads and lesson files are kept.',
+    title: 'Storage (Cloudflare R2 or AWS S3)',
+    blurb: 'Where uploads and lesson files are kept. Uploads need it.',
     fields: [
-      { name: 'account_id', required: true, label: 'Account ID', maxLength: 64, pattern: '[A-Za-z0-9]+' },
+      { name: 'account_id', label: 'Account ID', maxLength: 64, pattern: '[A-Za-z0-9]+', hint: 'Cloudflare R2: set this, leave Region empty' },
+      { name: 'region', label: 'Region', maxLength: 32, pattern: '[a-z0-9\\-]+', placeholder: 'ap-south-1', hint: 'AWS S3: set this, leave Account ID empty' },
+      { name: 'endpoint', label: 'Endpoint', kind: 'url', maxLength: 190, hint: 'Optional: another S3-compatible server, e.g. MinIO (http://localhost:9000) for local development' },
       { name: 'access_key_id', required: true, label: 'Access key ID', maxLength: 190 },
       { name: 'secret_access_key', required: true, label: 'Secret access key', kind: 'secret', maxLength: 500 },
       { name: 'bucket', required: true, label: 'Bucket', maxLength: 63, pattern: BUCKET },
       { name: 'public_url', required: true, label: 'Public URL', kind: 'url', maxLength: 190 },
       { name: 'private_bucket', required: true, label: 'Private bucket', maxLength: 63, pattern: BUCKET, hint: 'Signed links only: submissions, photos, invoices, lesson files' },
       { name: 'video_bucket', label: 'Video bucket', maxLength: 63, pattern: BUCKET, hint: 'Optional, private: lesson videos waiting to be transcoded (else the private bucket)' },
-      { name: 'legacy_bucket', label: 'Legacy bucket', maxLength: 63, pattern: BUCKET },
     ],
     test: 'Test connection',
-    meta: { icon: '☁️', powers: ['Lesson files and videos', 'Uploads and photos', 'Invoices'], fallback: 'Uploads go to local disk in development; production refuses uploads.', docs: ['Cloudflare R2 dashboard', 'https://dash.cloudflare.com/?to=/:account/r2/overview'] },
+    meta: { icon: '☁️', powers: ['Lesson files and videos', 'Uploads and photos', 'Invoices'], fallback: 'Uploads are refused (503) until storage is configured.', docs: ['Cloudflare R2 dashboard', 'https://dash.cloudflare.com/?to=/:account/r2/overview'] },
   },
   sms: {
     title: 'SMS (MSG91)',

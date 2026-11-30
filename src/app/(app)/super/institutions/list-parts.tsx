@@ -7,22 +7,15 @@ import type { ReactNode } from "react";
  * individual students, enquiries). Server-safe.
  */
 
-export const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString("en-IN")} ${n === 1 ? one : many}`;
-
-/** `meta.total` of a list call made only to count (per_page=1), keeping the given filters. */
-export const countOf = (list: (p: URLSearchParams) => Promise<{ meta: { total: number } }>, base: URLSearchParams, set: Record<string, string>) => {
-  const p = new URLSearchParams(base);
-  p.delete("page");
-  for (const [k, v] of Object.entries(set)) {
-    if (v) p.set(k, v);
-    else p.delete(k);
-  }
-  p.set("per_page", "1");
-  return list(p).then((r) => r.meta.total);
-};
+export const plural = (n: number, one: string, many = `${one}s`) =>
+  `${n.toLocaleString("en-IN")} ${n === 1 ? one : many}`;
 
 /** Link to the list with `next` merged into the current filters (blank values drop out, page resets). */
-export const hrefWith = (base: string, params: URLSearchParams, next: Record<string, string>) => {
+export const hrefWith = (
+  base: string,
+  params: URLSearchParams,
+  next: Record<string, string>,
+) => {
   const p = new URLSearchParams(params);
   p.delete("page");
   for (const [k, v] of Object.entries(next)) {
@@ -32,41 +25,105 @@ export const hrefWith = (base: string, params: URLSearchParams, next: Record<str
   return `${base}${p.size ? `?${p}` : ""}`;
 };
 
-
 /** Search box (GET form) that keeps the other filters as hidden fields; `children` adds more controls. */
-export function SearchForm({ action, value, placeholder, label, keep = {}, children }: {
-  action: string; value: string; placeholder: string; label: string; keep?: Record<string, string>; children?: ReactNode;
+export function SearchForm({
+  action,
+  value,
+  placeholder,
+  label,
+  keep = {},
+  children,
+}: {
+  action: string;
+  value: string;
+  placeholder: string;
+  label: string;
+  keep?: Record<string, string>;
+  children?: ReactNode;
 }) {
   return (
-    <Form action={action} role="search" className="flex min-w-52 flex-1 flex-wrap items-center gap-2">
-      {Object.entries(keep).map(([k, v]) => v && <input key={k} type="hidden" name={k} value={v} />)}
-      <SearchField value={value} placeholder={placeholder} label={label} clearHref={(() => {
-        const p = new URLSearchParams(Object.entries(keep).filter(([, v]) => v));
-        return p.size ? `${action}?${p}` : action;
-      })()} />
+    <Form
+      action={action}
+      role="search"
+      className="flex min-w-52 flex-1 flex-wrap items-center gap-2"
+    >
+      {Object.entries(keep).map(
+        ([k, v]) => v && <input key={k} type="hidden" name={k} value={v} />,
+      )}
+      <SearchField
+        value={value}
+        placeholder={placeholder}
+        label={label}
+        clearHref={(() => {
+          const p = new URLSearchParams(
+            Object.entries(keep).filter(([, v]) => v),
+          );
+          return p.size ? `${action}?${p}` : action;
+        })()}
+      />
       {children}
     </Form>
   );
 }
 
 /** Toolbar surface above a list (not sticky on small screens). */
-export function Toolbar({ children, summary }: { children: ReactNode; summary?: ReactNode }) {
+export function Toolbar({
+  children,
+  summary,
+}: {
+  children: ReactNode;
+  summary?: ReactNode;
+}) {
   return (
     <div className="space-y-3 rounded-2xl bg-card p-3 shadow-card ring-1 ring-line">
-      <div className="flex flex-wrap items-center gap-2 [&>nav]:max-w-full">{children}</div>
-      {summary && <div className="flex flex-wrap items-center gap-2 px-0.5 text-xs text-ink-3">{summary}</div>}
+      <div className="flex flex-wrap items-center gap-2 [&>nav]:max-w-full">
+        {children}
+      </div>
+      {summary && (
+        <div className="flex flex-wrap items-center gap-2 px-0.5 text-xs text-ink-3">
+          {summary}
+        </div>
+      )}
     </div>
   );
 }
 
 /** Initials tile for a person or institution. */
-export function Initials({ name, className = "size-10 text-sm" }: { name: string; className?: string }) {
-  const ini = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
-  return <span aria-hidden className={`grid shrink-0 place-items-center rounded-xl bg-primary-light font-semibold text-brand ring-1 ring-line ${className}`}>{ini}</span>;
+export function Initials({
+  name,
+  className = "size-10 text-sm",
+}: {
+  name: string;
+  className?: string;
+}) {
+  const ini =
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0]!.toUpperCase())
+      .join("") || "?";
+  return (
+    <span
+      aria-hidden
+      className={`grid shrink-0 place-items-center rounded-xl bg-primary-light font-semibold text-brand ring-1 ring-line ${className}`}
+    >
+      {ini}
+    </span>
+  );
 }
 
 export const ARROW = (
-  <svg aria-hidden viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 size-4 shrink-0 text-ink-3 transition group-hover:translate-x-0.5 group-hover:text-ink">
+  <svg
+    aria-hidden
+    viewBox="0 0 20 20"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className="mt-0.5 size-4 shrink-0 text-ink-3 transition group-hover:translate-x-0.5 group-hover:text-ink"
+  >
     <path d="M7.5 5l5 5-5 5" />
   </svg>
 );
@@ -74,11 +131,23 @@ export const ARROW = (
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Title block of a create page (eyebrow, title, one line of help). */
-export function FormHeader({ eyebrow, title, subtitle }: { eyebrow: string; title: string; subtitle: string }) {
+export function FormHeader({
+  eyebrow,
+  title,
+  subtitle,
+}: {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+}) {
   return (
     <header>
-      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-3">{eyebrow}</p>
-      <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink sm:text-[28px]">{title}</h1>
+      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-3">
+        {eyebrow}
+      </p>
+      <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink sm:text-[28px]">
+        {title}
+      </h1>
       <p className="mt-1 text-sm text-ink-2">{subtitle}</p>
     </header>
   );

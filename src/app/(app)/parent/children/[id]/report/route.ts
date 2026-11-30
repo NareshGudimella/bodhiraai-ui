@@ -9,6 +9,7 @@ const API_URL = process.env.API_URL ?? 'http://localhost:4000/api/v1';
 /** not in legacy (2026-11-29): `/app/children/:id/report`, the child's PDF report card for the parent. */
 export async function GET(request: NextRequest, ctx: RouteContext<'/parent/children/[id]/report'>) {
   const { id } = await ctx.params;
+  if (id === '.' || id === '..') return new NextResponse('Not Found', { status: 404 }); // security: one encoded API path segment, as the invoice download
   const back = siteUrl(`/app/children/${encodeURIComponent(id)}`, request.url);
   const token = await getToken();
   if (!token) return NextResponse.redirect(siteUrl('/login', request.url), 302);

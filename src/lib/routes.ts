@@ -177,11 +177,16 @@ export function cleanPath(path: string): string | null {
   return null;
 }
 
+/** Public site pages whose address is also an app page name: never redirected to /app. */
+const PUBLIC_PAGES = new Set(['/teachers']);
+
 /**
  * The /app URL for a clean URL from before the prefix (/dashboard, /classes/5, /subjects):
  * bookmarks from the first clean-URL release keep working. Null when the path isn't one.
  */
 export function prefixedPath(path: string): string | null {
+  // The public "Our Instructors" page shares its name with the admin's /app/teachers.
+  if (PUBLIC_PAGES.has(path)) return null;
   if (path === APP_PREFIX || path.startsWith(`${APP_PREFIX}/`) || isAppPath(path)) return null;
   const p = `${APP_PREFIX}${path}`;
   return isAppPath(p) ? p : null;
