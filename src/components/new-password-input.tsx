@@ -34,9 +34,12 @@ export function NewPasswordInput({ auth, ...props }: Omit<ComponentProps<"input"
     ...newPasswordProps(),
     ...props,
     ref,
-    onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
-      setValue(e.target.value);
-      props.onChange?.(e);
+    // The value comes from onInput: after a form reset React skips onChange when the same text
+    // is pasted or autofilled again (its value tracker still holds it), which left the field
+    // marked invalid. The native input event always fires. (2026-12-05)
+    onInput: (e: React.InputEvent<HTMLInputElement>) => {
+      setValue(e.currentTarget.value);
+      props.onInput?.(e);
     },
   };
   return (

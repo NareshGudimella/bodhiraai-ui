@@ -240,7 +240,7 @@ export default async function HomePage() {
   /** A Site Image Manager replacement under the legacy key, else the new default (through asset()). */
   const img = (legacyKey: string, fallback: string) => images[legacyKey] ?? asset(fallback);
   const team = allTeam.slice(0, 3);
-  const phone = setting("contact.phone", "+91 99852 52786");
+  const phone = setting("contact.phone", "+91 91334 56737");
   const tel = `tel:${phone.replace(/[^0-9+]/g, "")}`;
   const banner = bannerSlides(asset, trialDays);
   const trust = (

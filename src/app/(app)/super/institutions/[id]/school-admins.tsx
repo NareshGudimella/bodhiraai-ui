@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { ResetPasswordButton } from "@/components/reset-password";
 import { LoginAsButton } from "@/components/login-as-button";
 import { Field, FormMessage, inputClass } from "@/components/form";
 import { EmptyState, Panel, StatusPill, heroPrimary } from "@/components/kit";
@@ -40,7 +41,7 @@ const when = (iso: string | null) =>
 const small =
   "relative z-10 rounded-md px-2 py-1 text-xs font-semibold text-brand ring-1 ring-inset ring-line transition hover:bg-primary-light";
 
-/** not in legacy: the school's Institution Admin accounts (list, add, edit, reset password, activate/deactivate). */
+/** not in legacy: the school's Institution Admin accounts (list, add, edit, reset password (2026-12-05: reset link or temporary password), activate/deactivate). */
 /** `loginAsBack`: shows "Login as" on active admins (super admins only), returning to that page. */
 /** 2026-11-30: `onChanged` loads the page's data again after a save (it is read in the browser). */
 export function SchoolAdmins({
@@ -109,18 +110,8 @@ export function SchoolAdmins({
                       onChanged={onChanged}
                     />
                   </ModalButton>
-                  <ModalButton
-                    label="Reset password"
-                    title="Reset password"
-                    description={`A new password for ${a.name}. Signs the admin out everywhere.`}
-                    className={small}
-                  >
-                    <ResetPassword
-                      schoolId={schoolId}
-                      admin={a}
-                      onChanged={onChanged}
-                    />
-                  </ModalButton>
+                  {/* not in legacy (2026-12-05): the same two options as everywhere (reset link, or a temporary password they must change). */}
+                  <ResetPasswordButton user={a} onDone={onChanged} className={small} />
                   <button
                     type="button"
                     onClick={() =>
@@ -228,40 +219,6 @@ function EditAdmin({
       </Field>
       <FormMessage state={state} />
       <Actions pending={pending} label="Save" busy="Saving…" />
-    </form>
-  );
-}
-
-/** The update endpoint with a new password; name and email go along unchanged. */
-function ResetPassword({
-  schoolId,
-  admin: a,
-  onChanged,
-}: {
-  schoolId: number;
-  admin: SchoolAdmin;
-  onChanged: () => void;
-}) {
-  const [state, action, pending] = useActionState(
-    updateSchoolAdmin.bind(null, schoolId, a.id),
-    undefined,
-  );
-  useCloseOnSuccess(state);
-  useOnOk(state, onChanged);
-  const e = state?.errors;
-  return (
-    <form action={action} className="space-y-4">
-      <input type="hidden" name="name" value={a.name} />
-      <input type="hidden" name="email" value={a.email} />
-      <Field
-        label="New password"
-        error={e?.password ?? e?.name ?? e?.email}
-        hint="Signs the admin out everywhere."
-      >
-        <NewPasswordInput name="password" required className={inputClass} />
-      </Field>
-      <FormMessage state={state} />
-      <Actions pending={pending} label="Reset password" busy="Saving…" />
     </form>
   );
 }

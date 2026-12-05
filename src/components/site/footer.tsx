@@ -3,6 +3,7 @@ import { Fragment } from "react";
 import { connection } from "next/server";
 import { mediaUrl } from "@/lib/media";
 import { assetResolver, currentYear, fmtDate, settingResolver, strLimit } from "@/lib/site";
+
 import { getChrome } from "@/lib/site-api";
 import { newsletterSubscribe } from "@/lib/site-actions";
 import { getSiteFlash } from "@/lib/site-flash";
@@ -16,6 +17,9 @@ import { KfFocusResult } from "./kit-forms-focus";
 import { Tba } from "./tba";
 import { btn, cx } from "./ui";
 import { L, emailProps } from "@/lib/input-limits";
+
+/** BODHIRA.AI PRIVATE LIMITED's D-U-N-S® Registered profile ("line of code" from D&B, 2026-12-05). */
+const DNB_PROFILE_URL = "https://dunsregistered.dnb.com/DunsRegisteredProfileAnywhere.aspx?Key1=3208746&PaArea=Email";
 
 /** Paragraph font in the footer (was `.bh-footer p`: 15px/1.65, cream at 72%); callers add size, colour, line height. */
 const P = "font-sans font-normal";
@@ -134,6 +138,15 @@ export async function SiteFooter() {
   const { email, phone } = biz;
   const address = setting("contact.address", "Pragathi Nagar, Hyderabad");
   const hours = setting("contact.hours", "Mon - Sat: 8:00 - 15:00");
+  // not in legacy (2026-12-05): the Dun & Bradstreet D-U-N-S® Registered seal (Web Studio → Settings →
+  // D&B D-U-N-S® seal). Shown once a seal or QR image is uploaded, unless switched off; both open the
+  // company's D&B profile ("Profile Anywhere" floating seal, as D&B's installation guide describes).
+  const dnb = {
+    url: setting("dnb.profile_url", DNB_PROFILE_URL),
+    seal: mediaUrl(setting("dnb.seal_image")),
+    qr: mediaUrl(setting("dnb.qr_image")),
+    on: !["0", "false"].includes(setting("dnb.enabled", "1")),
+  };
   // Each link appears once (not in legacy): legal pages only in the bottom bar, and
   // Useful Links skips whatever the CMS Company Info menu already lists.
   const company = (footer_menu.length
@@ -159,8 +172,9 @@ export async function SiteFooter() {
 
           <div className="grid grid-cols-[1.5fr_1fr_1fr_1.3fr_1.4fr] gap-10 pt-14 pb-12 *:min-w-0 max-xl:grid-cols-3 max-md:grid-cols-2 max-md:gap-x-5 max-md:gap-y-8 max-md:pt-10 max-md:pb-8 max-xs:[&>:nth-child(4)]:col-span-full max-xs:[&>:nth-child(5)]:col-span-full">
             <div className="max-xl:col-span-full max-xl:max-w-[560px]">
-              <a href="/" className="focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold-bright"><img src={asset("assets/img/logo/bodhira-logo-light.png")} alt={siteName} width={708} height={162} loading="lazy" decoding="async" className="block h-[38px] w-auto" /></a>
-              <p className={cx("font-sans text-[14px] leading-[1.65] font-semibold tracking-[.01em] text-gold-bright", "mt-3.5 mb-2")}>Learn. Visualize. Understand. Excel.</p>
+              <a href="/" className="focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold-bright"><img src={asset("assets/img/logo/bodhira-logo-light.png")} alt={siteName} width={1517} height={324} loading="lazy" decoding="async" className="block h-[38px] w-auto" /></a>
+              <p className={cx("font-sans text-[14px] leading-[1.65] font-semibold tracking-[.01em] text-gold-bright", "mt-3.5 mb-2")}>AI • LEARN • EVOLVE</p>
+              <p className={cx(P, "mt-0 mb-2 text-[14px] font-medium text-ivory")}>Connecting Ideas. Empowering the World.</p>
               <p className={cx(P, P_TEXT, "mt-0 mb-[15px]")}>{setting("footer.about", "A modern learning platform built around the way your school already teaches.")}</p>
               {/* not in legacy (2026-11-30): no CMS social links → no row (legacy showed "#" placeholders), as the header does */}
               {social.length > 0 && (
@@ -176,6 +190,18 @@ export async function SiteFooter() {
                     );
                   })}
                 </ul>
+              )}
+              {dnb.on && (dnb.seal || dnb.qr) && (
+                <a
+                  href={dnb.url}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label={`D-U-N-S® Registered: confirm ${siteName}'s Dun & Bradstreet profile (opens in a new tab)`}
+                  className="mt-5 inline-flex items-center gap-3 rounded-lg bg-white p-2 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold-bright"
+                >
+                  {dnb.seal && <img src={dnb.seal} alt="Dun & Bradstreet D-U-N-S® Registered seal" loading="lazy" decoding="async" className="block h-16 w-auto" />}
+                  {dnb.qr && <img src={dnb.qr} alt="QR code for the D-U-N-S® Registered profile" loading="lazy" decoding="async" className="block h-16 w-16" />}
+                </a>
               )}
             </div>
 
@@ -204,7 +230,7 @@ export async function SiteFooter() {
               <h3 className={HEAD}>Contact Us</h3>
               <ul className="m-0 list-none p-0">
                 {[
-                  ["phone", <a key="v" href={`tel:${phone.replace(/[^0-9+]/g, "")}`} className={cx(LINK, "[word-break:break-word]")}>{phone}</a>],
+                  ["phone", <span key="v" className="[word-break:break-word]">Global Connect: <a href={`tel:${phone.replace(/[^0-9+]/g, "")}`} className={LINK}>{phone}</a></span>],
                   // One location: the registered office when set, else the contact address.
                   ["mapPin", <span key="v" className="[word-break:break-word]">{biz.address || address}</span>],
                   ["mail", <a key="v" href={`mailto:${email}`} className={cx(LINK, "[word-break:break-word]")}>{email}</a>],

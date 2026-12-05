@@ -199,6 +199,10 @@ const SETTING_OVERRIDES: Record<string, string[]> = {
   "contact.phone": ["max:40"],
   "contact.whatsapp": ["max:40"],
   "grievance.phone": ["max:40"],
+  // not in legacy (2026-12-05): store listings for /get-app (the API also requires https).
+  "app.android_url": ["url", "max:255"],
+  "dnb.profile_url": ["url", "max:500"],
+  "app.ios_url": ["url", "max:255"],
   "home.video_url": ["max:500"],
   "theme.radius": ["integer", "min:0", "max:64"],
   "theme.mode": ["max:20"],

@@ -486,7 +486,7 @@ export function IntegrationCard({
                   Uses the saved settings, so save first.
                 </p>
               </div>
-              {provider === "sms" && (
+              {(provider === "sms" || provider === "whatsapp") && (
                 <Field
                   label="Phone number"
                   error={test?.errors?.phone}

@@ -20,7 +20,7 @@ import {
   InstitutionAvatar,
   daysUntil,
 } from "../institutions/institution-parts";
-import { ARROW } from "../institutions/list-parts";
+import { DeliveryBadges, ResendButton } from "../billing/invoice-delivery";
 import { useStatusCounts } from "../billing/status-counts";
 import {
   ListHead,
@@ -40,7 +40,7 @@ const STATUSES: [string, string][] = [
   ["refunded", "Refunded"],
 ];
 const COLS =
-  "lg:grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1.2fr)_1rem]";
+  "lg:grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.5fr)]";
 
 /** shortcut: figures from the rows shown, for an API without `meta.summary` (exact on one unfiltered page); drop once every API has it. */
 function fromRows(rows: PlatformInvoice[]): InvoiceSummary {
@@ -72,7 +72,7 @@ function Settled({ r }: { r: PlatformInvoice }) {
   return null;
 }
 
-/** not in legacy: invoices of individual students (institutions' payments are under Billing). */
+/** not in legacy: invoices of individual students and (2026-12-05) of institutions, with their email / WhatsApp delivery and Resend. */
 export function InvoicesClient() {
   const sp = useSearchParams();
   const params = toParams(Object.fromEntries(sp), ["status", "q", "page"]);
@@ -82,6 +82,7 @@ export function InvoicesClient() {
     data: rows,
     meta: rawMeta,
     gate,
+    reload,
   } = usePageData<PlatformInvoice[]>(
     "/super/invoices",
     Object.fromEntries(params),
@@ -126,10 +127,10 @@ export function InvoicesClient() {
   return (
     <div className="space-y-6">
       <PageHero
-        eyebrow="Billing · Individual students"
+        eyebrow="Billing · Invoices"
         icon="🧾"
         title="Invoices"
-        subtitle="Invoices issued to individual students for their plans, with what was collected and what is still outstanding. Institutions' payments are under Payments."
+        subtitle="Invoices issued after each successful payment, to individual students and institutions, with what was collected, what is outstanding and whether the invoice reached them by email and WhatsApp."
         chips={q ? [{ label: `Search: “${q}”`, tone: "outline" }] : undefined}
         actions={
           <>
@@ -224,11 +225,11 @@ export function InvoicesClient() {
               cols={COLS}
               labels={[
                 ["Invoice"],
-                ["Student"],
+                ["Billed to"],
                 ["Plan"],
                 ["Total", "text-right"],
                 ["Status"],
-                [""],
+                ["Delivery"],
               ]}
             />
             <ul className="divide-y divide-line">
@@ -255,17 +256,35 @@ export function InvoicesClient() {
                     {paise(r.total_paise)}
                   </p>
                   <div className="col-span-2 flex min-w-0 items-center gap-3 lg:col-span-1">
-                    <InstitutionAvatar name={r.student.name} size="sm" />
+                    <InstitutionAvatar
+                      name={r.student?.name ?? r.school?.name ?? "?"}
+                      size="sm"
+                    />
                     <div className="min-w-0">
-                      <Link
-                        href={`/app/individual-students/${r.student.id}?name=${encodeURIComponent(r.student.name)}`}
-                        className={`${rowLinkClass} block truncate text-sm`}
-                      >
-                        {r.student.name}
-                      </Link>
+                      {r.student ? (
+                        <Link
+                          href={`/app/individual-students/${r.student.id}?name=${encodeURIComponent(r.student.name)}`}
+                          className={`${rowLinkClass} block truncate text-sm`}
+                        >
+                          {r.student.name}
+                        </Link>
+                      ) : r.school ? (
+                        <Link
+                          href={`/app/institutions/${r.school.id}`}
+                          className={`${rowLinkClass} block truncate text-sm`}
+                        >
+                          {r.school.name}
+                        </Link>
+                      ) : null}
                       <p className="truncate text-xs text-ink-2">
-                        {r.student.email ?? (
-                          <span className="text-ink-3">No email</span>
+                        {r.student ? (
+                          (r.student.email ?? (
+                            <span className="text-ink-3">No email</span>
+                          ))
+                        ) : (
+                          <span className="text-ink-3">
+                            Institution{r.manual ? " · manual grant" : ""}
+                          </span>
                         )}
                       </p>
                     </div>
@@ -290,9 +309,19 @@ export function InvoicesClient() {
                     </StatusPill>
                     <Settled r={r} />
                   </div>
-                  <span className="absolute right-4 top-4 lg:static">
-                    {ARROW}
-                  </span>
+                  <div className="relative z-10 col-span-2 flex min-w-0 flex-wrap items-start gap-2 lg:col-span-1">
+                    {r.status === "paid" ? (
+                      <>
+                        <DeliveryBadges d={r.delivery} />
+                        <ResendButton
+                          path={`/super/invoices/${r.id}/resend`}
+                          onDone={() => void reload()}
+                        />
+                      </>
+                    ) : (
+                      <span className="text-xs text-ink-3">—</span>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>

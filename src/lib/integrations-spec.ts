@@ -23,7 +23,7 @@ export type IntegrationMeta = { icon: string; powers: string[]; fallback: string
 /** Bucket names (3 to 63 lowercase letters, digits and dashes). */
 const BUCKET = '[a-z0-9][a-z0-9\\-]{1,61}[a-z0-9]';
 
-export const PROVIDERS = ['storage', 'sms', 'payments', 'ai'] as const;
+export const PROVIDERS = ['storage', 'sms', 'whatsapp', 'payments', 'ai'] as const;
 export type ProviderKey = (typeof PROVIDERS)[number];
 
 export const INTEGRATIONS: Record<ProviderKey, { title: string; blurb: string; fields: IntegrationField[]; test?: string; meta: IntegrationMeta }> = {
@@ -56,6 +56,26 @@ export const INTEGRATIONS: Record<ProviderKey, { title: string; blurb: string; f
     test: 'Send test SMS',
     meta: { icon: '📱', powers: ['Phone sign-in codes (OTP)'], fallback: 'Phone sign-in is unavailable in production; email sign-in still works.', docs: ['MSG91 control panel', 'https://control.msg91.com/'] },
   },
+  // not in legacy (2026-12-05): WhatsApp through CM.com Business Messaging.
+  whatsapp: {
+    title: 'WhatsApp (CM.com)',
+    blurb: 'WhatsApp messages through CM.com Business Messaging.',
+    fields: [
+      { name: 'enabled', label: 'WhatsApp enabled', kind: 'bool', required: true },
+      { name: 'account_id', label: 'Account ID', maxLength: 64, pattern: '[A-Za-z0-9\\-]+', hint: 'Your CM.com account ID (for reference)' },
+      { name: 'api_key', required: true, label: 'API key (product token)', kind: 'secret', maxLength: 200 },
+      { name: 'namespace', required: true, label: 'Template namespace', maxLength: 64, pattern: '[A-Za-z0-9_\\-]+', hint: 'facebook_namespace_id from CM.com' },
+      { name: 'sender', label: 'WhatsApp Business number', maxLength: 20, placeholder: '+91 91334 56737', hint: 'Optional: else CM.com uses the first number you onboarded' },
+      { name: 'test_template', label: 'Test template name', maxLength: 100, pattern: '[a-z0-9_]+', hint: 'An approved template with no variables. Empty: a plain text test, which only reaches a number that messaged you in the last 24 hours' },
+      { name: 'invite_template', label: 'Invite template name', maxLength: 100, pattern: '[a-z0-9_]+', hint: 'An approved template for invites (students, teachers and parents). Body variables: {{1}} name of the person, {{2}} school name, {{3}} invite link. Empty: invites go by email only' },
+      // not in legacy (2026-12-05): payment confirmation and invoice delivery.
+      { name: 'payment_template', label: 'Payment confirmation template name', maxLength: 100, pattern: '[a-z0-9_]+', hint: 'An approved template sent after a successful payment. Body variables: {{1}} name, {{2}} amount with ₹, {{3}} plan, {{4}} invoice number. Empty: only the invoice template (if any) is sent' },
+      { name: 'invoice_template', label: 'Invoice template name', maxLength: 100, pattern: '[a-z0-9_]+', hint: 'An approved template with the invoice link. Body variables: {{1}} name, {{2}} invoice number, {{3}} amount, {{4}} invoice download link (valid for 7 days). With only one of the two templates set, just that one message is sent' },
+      { name: 'language', label: 'Template language', maxLength: 10, pattern: '[a-z]{2}(_[A-Z]{2})?', placeholder: 'en' },
+    ],
+    test: 'Send test WhatsApp',
+    meta: { icon: '💬', powers: ['WhatsApp messages to parents, students and staff'], fallback: 'No WhatsApp messages are sent.', docs: ['CM.com WhatsApp docs', 'https://docs.cm.com/messaging/whatsapp'] },
+  },
   payments: {
     title: 'Payments',
     blurb: 'The gateway that takes subscription payments.',
@@ -66,6 +86,7 @@ export const INTEGRATIONS: Record<ProviderKey, { title: string; blurb: string; f
         kind: 'select',
         options: [['razorpay', 'Razorpay'], ['stripe', 'Stripe'], ['none', 'None']],
       },
+      { name: 'razorpay_merchant_id', label: 'Razorpay merchant ID', maxLength: 32, pattern: '[A-Za-z0-9]+', gateway: 'razorpay', hint: 'For reference: Razorpay Dashboard → Account & Settings' },
       { name: 'razorpay_key_id', required: true, label: 'Razorpay key ID', maxLength: 190, pattern: 'rzp_[A-Za-z0-9_]+', gateway: 'razorpay' },
       { name: 'razorpay_key_secret', required: true, label: 'Razorpay key secret', kind: 'secret', maxLength: 500, gateway: 'razorpay' },
       { name: 'razorpay_webhook_secret', label: 'Razorpay webhook secret', kind: 'secret', maxLength: 500, gateway: 'razorpay' },

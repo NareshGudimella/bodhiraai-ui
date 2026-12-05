@@ -8,7 +8,8 @@ import { authButton, authInput, authLink } from "@/components/auth/auth-styles";
 import { login } from "@/lib/auth-actions";
 import { L, currentPasswordProps } from "@/lib/input-limits";
 
-export function LoginForm() {
+/** `school`: the slug of a school's own sign-in page (/login/<slug>); only its members can sign in there. */
+export function LoginForm({ school }: { school?: string }) {
   const next = useSearchParams().get("next") ?? "";
   const [state, action, pending] = useActionState(login, undefined);
   const identifierError = state?.errors?.identifier?.[0];
@@ -19,6 +20,7 @@ export function LoginForm() {
   return (
     <form action={action} className="mt-7 space-y-5">
       <input type="hidden" name="next" value={next} />
+      {school && <input type="hidden" name="school" value={school} />}
       <AuthField label="Email, phone or username" error={identifierError}>
         {(c) => (
           <input

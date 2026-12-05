@@ -25,6 +25,8 @@ import { ROLE_LABELS, type Role } from "@/lib/roles";
 import type { Branch } from "@/lib/super-api";
 import { SECTIONS, personHref, sectionOf, type Section } from "@/lib/people";
 import { plural } from "../admin-kit";
+import { InviteActions } from "./invite";
+import { ResetPasswordButton } from "@/components/reset-password";
 import { LinkForm } from "./link-form";
 import { ProfilePanel } from "./profile-panel";
 import {
@@ -57,7 +59,7 @@ export function PersonPage({
   const id = idProp ?? routeId ?? "";
   const { user: me } = useShell();
   const path = `/admin/users/${encodeURIComponent(id)}`;
-  const { data: u, gate } = usePageData<AdminUser>(path, {}, "this person");
+  const { data: u, gate, reload: reloadUser } = usePageData<AdminUser>(path, {}, "this person");
   const linksRes = useBrowserData<Links>(`${path}/links`);
   // Branch choices: the admin's own; a branch manager is pinned to its branch by the API.
   const branchRes = useBrowserData<{ branches: Branch[] }>(
@@ -183,6 +185,55 @@ export function PersonPage({
     </ModalButton>
   );
 
+  // not in legacy (2026-12-05): the parent contact a student added in onboarding.
+  const setContact = async (id: number, status: "linked" | "dismissed") => {
+    setWriteError(null);
+    try {
+      await browserApi(`/admin/parent-contacts/${id}/status`, { body: { status } });
+      void reloadUser();
+    } catch (e) {
+      setWriteError(e instanceof BrowserApiError ? e.message : "Something went wrong. Try again.");
+    }
+  };
+  const contactPanel = u.role === "student" && !!u.parent_contact_requests?.length && (
+    <Panel title="Parent contact added by the student" subtitle="Check it, then add them as a parent or dismiss it." flush>
+      <ul className="divide-y divide-line">
+        {u.parent_contact_requests.map((c) => (
+          <li key={c.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-medium text-ink">{c.name}</span>
+              <span className="block text-xs text-ink-3">
+                {[c.relation && cap(c.relation), c.phone, c.email].filter(Boolean).join(" · ")}
+              </span>
+            </span>
+            <ModalButton
+              label="Add as parent"
+              title="Add as parent"
+              description={`Create the parent account for ${u.name}. Check the details first.`}
+              className={heroPrimary}
+            >
+              <LinkForm
+                userId={u.id}
+                otherKey="parent_id"
+                options={linkable}
+                allowNew
+                prefill={c}
+                onSaved={() => (void setContact(c.id, "linked"), reloadLinks())}
+              />
+            </ModalButton>
+            <button
+              type="button"
+              onClick={() => void setContact(c.id, "dismissed")}
+              className="rounded-lg px-2.5 py-1 text-xs font-medium text-ink-2 ring-1 ring-line transition hover:bg-page hover:text-ink"
+            >
+              Dismiss
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+
   const linksPanel = linksTo && (
     <Panel
       title={linksTo}
@@ -270,7 +321,15 @@ export function PersonPage({
         }
         icon={<Avatar name={u.name} src={u.avatar} size={56} />}
         chips={chips}
-        actions={addLink || undefined}
+        actions={
+          addLink || u.status === "invited" || ["student", "parent"].includes(u.role) ? (
+            <>
+              {u.status === "invited" && ["student", "teacher", "parent"].includes(u.role) && <InviteActions userId={u.id} />}
+              {["student", "parent"].includes(u.role) && u.status !== "invited" && <ResetPasswordButton user={u} />}
+              {addLink}
+            </>
+          ) : undefined
+        }
         stats={
           view?.stats ??
           (linksTo
@@ -307,6 +366,7 @@ export function PersonPage({
                 branches={branches}
                 rows={rows}
               />
+              {contactPanel}
               {linksPanel}
               {view.side}
             </div>
@@ -319,7 +379,10 @@ export function PersonPage({
               branches={branches}
               rows={rows}
             />
-            {linksPanel}
+            <div className="space-y-6">
+              {contactPanel}
+              {linksPanel}
+            </div>
           </>
         )}
       </div>

@@ -49,6 +49,7 @@ export function BranchManager({
   branches,
   unassigned,
   loginAs = false,
+  canAdd = false,
   onChanged,
 }: {
   schoolId: number | null;
@@ -56,6 +57,8 @@ export function BranchManager({
   branches: Branch[];
   unassigned?: BranchUnassigned;
   loginAs?: boolean;
+  /** not in legacy (2026-12-05): only the Super Admin adds and deletes branches. */
+  canAdd?: boolean;
   onChanged?: () => void;
 }) {
   const full = branches.length >= max;
@@ -64,7 +67,7 @@ export function BranchManager({
     (n, b) => n + (b.students_count ?? 0),
     0,
   );
-  const add = (
+  const add = !canAdd ? null : (
     <ModalButton
       label="+ Add branch"
       title="Add branch"
@@ -110,6 +113,11 @@ export function BranchManager({
           </div>
           {!full && add}
         </div>
+      )}
+      {!canAdd && (
+        <p className="rounded-2xl bg-card px-5 py-3 text-sm text-ink-2 ring-1 ring-line">
+          New branches are added by Bodhira. Contact support.
+        </p>
       )}
 
       {own &&
@@ -159,10 +167,11 @@ export function BranchManager({
               accent={ACCENTS[i % ACCENTS.length]}
               totalStudents={totalStudents}
               loginAs={loginAs}
+              canDelete={canAdd}
               onChanged={onChanged}
             />
           ))}
-          {!full && (
+          {!full && canAdd && (
             <li className="grid min-h-48 place-items-center rounded-2xl border-2 border-dashed border-line p-6 text-center">
               <div className="space-y-3">
                 <p className="text-sm text-ink-3">
@@ -180,7 +189,7 @@ export function BranchManager({
           <EmptyState
             icon="🏬"
             title="No branches yet"
-            hint="Add the first campus or centre. Each one gets its own manager, teachers and classes."
+            hint={canAdd ? "Add the first campus or centre. Each one gets its own manager, teachers and classes." : "New branches are added by Bodhira. Contact support."}
             action={!full && add}
           />
         </Panel>
@@ -200,6 +209,7 @@ function BranchCard({
   accent,
   totalStudents,
   loginAs,
+  canDelete,
   onChanged,
 }: {
   schoolId: number | null;
@@ -207,6 +217,7 @@ function BranchCard({
   accent: string;
   totalStudents: number;
   loginAs: boolean;
+  canDelete: boolean;
   onChanged?: () => void;
 }) {
   const [state, remove, pending] = useActionState(
@@ -411,19 +422,21 @@ function BranchCard({
             {active ? "Deactivate" : "Activate"}
           </button>
         </form>
-        <form
-          action={remove}
-          onSubmit={(e) => {
-            if (!confirm(`Delete ${b.name}?`)) e.preventDefault();
-          }}
-        >
-          <button
-            disabled={pending}
-            className={`${smallBtn} text-danger hover:bg-danger-light`}
+        {canDelete && (
+          <form
+            action={remove}
+            onSubmit={(e) => {
+              if (!confirm(`Delete ${b.name}?`)) e.preventDefault();
+            }}
           >
-            Delete
-          </button>
-        </form>
+            <button
+              disabled={pending}
+              className={`${smallBtn} text-danger hover:bg-danger-light`}
+            >
+              Delete
+            </button>
+          </form>
+        )}
       </div>
     </li>
   );

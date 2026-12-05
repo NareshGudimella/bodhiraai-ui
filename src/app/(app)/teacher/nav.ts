@@ -24,6 +24,8 @@ export const TEACHER_NAV: NavItem[] = [
     icon: "📝",
     group: "Teaching",
   },
+  // not in legacy (2026-12-05): study notes.
+  { label: "Notes", href: "/app/notes", icon: "📒", group: "Teaching" },
   { label: "Grading", href: "/app/grading", icon: "📥", group: "Teaching" },
   { label: "Tests", href: "/app/tests", icon: "📊", group: "Teaching" },
   {

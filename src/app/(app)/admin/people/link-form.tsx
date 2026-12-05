@@ -75,17 +75,20 @@ export function LinkForm({
   otherKey,
   options,
   allowNew = false,
+  prefill,
   onSaved,
 }: {
   userId: number;
   otherKey: "student_id" | "parent_id";
   options: Option[];
   allowNew?: boolean;
+  /** not in legacy (2026-12-05): the parent contact a student added; opens "Add new parent" filled in. */
+  prefill?: { name: string; phone: string | null; email: string | null; relation: string | null };
   onSaved?: () => void;
 }) {
   const canCreate = allowNew && otherKey === "parent_id";
   const [mode, setMode] = useState<"existing" | "new">(
-    options.length ? "existing" : "new",
+    options.length && !prefill ? "existing" : "new",
   );
   if (!canCreate)
     return (
@@ -133,7 +136,7 @@ export function LinkForm({
           onSaved={onSaved}
         />
       ) : (
-        <NewParentForm studentId={userId} onSaved={onSaved} />
+        <NewParentForm studentId={userId} prefill={prefill} onSaved={onSaved} />
       )}
     </div>
   );
@@ -187,9 +190,11 @@ function ExistingForm({
 
 function NewParentForm({
   studentId,
+  prefill,
   onSaved,
 }: {
   studentId: number;
+  prefill?: { name: string; phone: string | null; email: string | null; relation: string | null };
   onSaved?: () => void;
 }) {
   // Creates the parent account, then links it. If linking fails after the account was made, the message says so:
@@ -223,6 +228,7 @@ function NewParentForm({
           name="name"
           required
           autoFocus
+          defaultValue={prefill?.name}
           maxLength={L.name}
           placeholder="e.g. Suresh Verma"
           className={inputClass}
@@ -235,6 +241,7 @@ function NewParentForm({
             type="tel"
             inputMode="tel"
             maxLength={20}
+            defaultValue={prefill?.phone ?? undefined}
             className={inputClass}
           />
         </Field>
@@ -243,6 +250,7 @@ function NewParentForm({
             name="email"
             type="email"
             maxLength={160}
+            defaultValue={prefill?.email ?? undefined}
             className={inputClass}
           />
         </Field>
@@ -254,7 +262,7 @@ function NewParentForm({
       >
         <NewPasswordInput name="password" required className={inputClass} />
       </Field>
-      <Relation error={e.relation} />
+      <Relation error={e.relation} defaultValue={prefill?.relation ?? ""} />
       {state?.ok === false && <FormMessage state={state} />}
       <Buttons
         close={close}
@@ -267,7 +275,7 @@ function NewParentForm({
 }
 
 /** Stored lowercase, as typed before (2026-11-29: a list instead of free text). */
-const RELATIONS = [
+export const RELATIONS = [
   "mother",
   "father",
   "guardian",
@@ -280,14 +288,14 @@ const RELATIONS = [
   "other",
 ];
 
-function Relation({ error }: { error?: string[] }) {
+export function Relation({ error, defaultValue = "" }: { error?: string[]; defaultValue?: string }) {
   return (
     <Field
       label="Relation"
       error={error}
       hint="Optional: how they are related."
     >
-      <Select name="relation" defaultValue="" className={inputClass}>
+      <Select name="relation" defaultValue={RELATIONS.includes(defaultValue) ? defaultValue : ""} className={inputClass}>
         <option value="">Not specified</option>
         {RELATIONS.map((r) => (
           <option key={r} value={r}>

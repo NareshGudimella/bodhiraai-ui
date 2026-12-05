@@ -32,6 +32,8 @@ import { SECTIONS, personHref, type Section } from "@/lib/people";
 import { academicYears, currentAcademicYear } from "@/lib/academic-year";
 import { LoginAsButton } from "@/components/login-as-button";
 import { plural } from "../admin-kit";
+import { InviteActions } from "./invite";
+import { ResetPasswordButton } from "@/components/reset-password";
 
 /** not in legacy (2026-11-29): quick filters by account status and last sign-in. */
 const VIEWS: { key: string; label: string; params: Record<string, string> }[] =
@@ -61,6 +63,7 @@ const STATUS: Record<string, string> = {
   inactive: "Inactive",
   blocked: "Blocked",
   on_hold: "On hold",
+  invited: "Invited", // not in legacy (2026-12-05): a student who has not opened the invite link yet
 };
 
 const DAY = 86_400_000;
@@ -809,7 +812,7 @@ function UserRow({
               ? "success"
               : u.status === "blocked"
                 ? "danger"
-                : u.status === "on_hold"
+                : u.status === "on_hold" || u.status === "invited"
                   ? "warning"
                   : "neutral"
           }
@@ -823,12 +826,14 @@ function UserRow({
           {loginAs && u.role === "branch_manager" && u.status === "active" && (
             <LoginAsButton id={u.id} name={u.name} back={back} />
           )}
+          {u.status === "invited" && ["student", "teacher", "parent"].includes(u.role) && <InviteActions userId={u.id} />}
+          {["student", "parent"].includes(u.role) && u.status !== "invited" && <ResetPasswordButton user={u} />}
           <button
             type="button"
             onClick={onToggle}
-            className="rounded-lg px-2.5 py-1 text-xs font-medium text-ink-2 ring-1 ring-line transition hover:bg-page hover:text-ink"
+            className="self-start rounded-lg px-2.5 py-1 text-xs font-medium text-ink-2 ring-1 ring-line transition hover:bg-page hover:text-ink"
           >
-            {u.status === "active"
+            {u.status === "active" || u.status === "invited"
               ? "Deactivate"
               : u.status === "on_hold"
                 ? "Approve"

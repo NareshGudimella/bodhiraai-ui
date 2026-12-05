@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -72,7 +73,7 @@ async function Confirm({ searchParams }: { searchParams: Promise<Record<string, 
         </button>
       </form>
       <p className="mt-5 text-center text-sm">
-        <a href="/login" className={authLink}>Not you? Sign in instead</a>
+        <Link href="/login" prefetch={false} className={authLink}>Not you? Sign in instead</Link>
       </p>
     </>
   );

@@ -18,6 +18,7 @@ import type { studentApi } from "@/lib/student-api";
 import { CHECK, DOC, Icon, PLAY, RowArrow, plural } from "../../parts";
 import { ChapterQuizView } from "../../chapter-quiz-view";
 import { usePageData } from "@/components/browser-page";
+import { NotesViewer } from "@/components/notes/notes-viewer";
 
 const TYPE_ICON: Record<string, string> = { video: PLAY, pdf: DOC, text: DOC };
 
@@ -156,6 +157,8 @@ export function ChapterClient() {
           />
         )}
       </Panel>
+      {/* not in legacy (2026-12-05): the class's study notes for this chapter. */}
+      <NotesViewer path="/student/notes" filter={{ chapter_id: chapter.id }} compact hideWhenEmpty />
       <ChapterQuizView state={quiz_state} t={t} />
     </div>
   );

@@ -371,7 +371,7 @@ export async function testIntegration(
       `/super/integrations/${seg(key)}/test`,
       {
         method: "POST",
-        body: key === "sms" ? pick(form, ["phone"]) : {},
+        body: key === "sms" || key === "whatsapp" ? pick(form, ["phone"]) : {},
       },
     );
     return {

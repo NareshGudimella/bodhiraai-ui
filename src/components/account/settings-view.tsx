@@ -13,6 +13,8 @@ import type { User } from "@/lib/dal";
 import type { Session } from "@/lib/account-actions";
 import type { adminApi } from "@/lib/admin-api";
 import { AppearancePicker } from "./appearance-picker";
+import { CopyLink } from "@/app/(app)/admin/people/invite";
+import { BrandingPanel } from "./branding-panel";
 import { AvatarBadge, PasswordPanel, ProfilePanel } from "./settings-forms";
 import { InstitutionContact, SessionsPanel } from "./settings-extra";
 import Link from "next/link";
@@ -102,6 +104,7 @@ export function SettingsView() {
             "Institution",
             [
               ["institution", "🏫", "Institution profile"],
+              ["branding", "🖌️", "Branding"],
               ["limits", "📊", "Plan & limits"],
               ["access", "🛡️", "Access & security"],
             ],
@@ -253,6 +256,17 @@ export function SettingsView() {
             <AppearancePicker viewing={viewing} />
           </Section>
 
+          {!isAdmin && user.school?.branding?.login_url && (
+            <Section
+              id="signin"
+              icon="🔗"
+              title="Your institution's sign-in page"
+              hint="Where you sign in. Keep the link handy."
+            >
+              <CopyLink url={user.school.branding.login_url} label="Sign-in link" button="Copy link" />
+            </Section>
+          )}
+
           {school && (
             <>
               <Section
@@ -318,8 +332,8 @@ export function SettingsView() {
                       )}
                     </dl>
                     <p className="mt-4 text-[11px] leading-relaxed text-ink-3">
-                      Name, code and logo are managed by the Bodhira team. Ask
-                      them to change these.
+                      Name and code are managed by the Bodhira team. Ask them
+                      to change these. Your logo is in Branding.
                     </p>
                   </div>
                   <div>
@@ -332,6 +346,16 @@ export function SettingsView() {
                     />
                   </div>
                 </div>
+              </Section>
+
+              {/* not in legacy (2026-12-05): white-label name, logo and colours for the institution's students. */}
+              <Section
+                id="branding"
+                icon="🖌️"
+                title="Branding"
+                hint="Your name, logo and colours for everyone in your institution, and your own sign-in page."
+              >
+                <BrandingPanel slug={user.school?.slug} schoolName={school.name} />
               </Section>
 
               <Section

@@ -5,6 +5,8 @@ import type { Role } from "@/lib/roles";
 export const ADMIN_NAV: NavItem[] = [
   { label: "Dashboard", href: "/app/dashboard", icon: "🏠", group: "Overview" },
   { label: "Analytics", href: "/app/analytics", icon: "📈", group: "Overview" },
+  // not in legacy (2026-12-05): attendance, academics, assignments, teachers, seats and fees reports.
+  { label: "Reports", href: "/app/reports", icon: "📊", group: "Overview" },
   // People: one section per kind of account (2026-11-29).
   { label: "Students", href: "/app/students", icon: "🎓", group: "People" },
   { label: "Teachers", href: "/app/teachers", icon: "🧑‍🏫", group: "People" },
@@ -17,6 +19,8 @@ export const ADMIN_NAV: NavItem[] = [
   },
   { label: "Classes", href: "/app/classes", icon: "🏫", group: "Academics" },
   { label: "Subjects", href: "/app/subjects", icon: "📚", group: "Academics" },
+  // not in legacy (2026-12-05): study notes.
+  { label: "Notes", href: "/app/notes", icon: "📒", group: "Academics" },
   {
     label: "Curriculum",
     href: "/app/curriculum",

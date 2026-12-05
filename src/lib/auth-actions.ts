@@ -20,7 +20,8 @@ export async function login(_: LoginState | undefined, form: FormData): Promise<
   let role: string;
   try {
     const data = await api<{ token: string; refresh_token?: string; user: { role: string } }>('/auth/login', {
-      body: { identifier, password, device: 'web' },
+      // not in legacy (2026-12-05): `school` from a school's own sign-in page (/login/<slug>).
+      body: { identifier, password, device: 'web', ...(form.get('school') && { school: String(form.get('school')) }) },
       token: null,
     });
     await setSession(data.token, data.user.role, data.refresh_token);
@@ -108,4 +109,35 @@ export async function confirmHandoff(form: FormData): Promise<void> {
     redirect(failed(e instanceof ApiError && (e.status === 422 || e.status === 403) ? 'expired' : 'error'));
   }
   redirect(target);
+}
+
+export type InviteState = { message?: string; errors?: Record<string, string[]> } | undefined;
+
+/**
+ * not in legacy (2026-12-05): a student's invite link. Sets the password, signs them in like `login`
+ * (replacing any session already in this browser, best effort revoked) and goes to onboarding.
+ */
+export async function acceptInvite(_: InviteState, form: FormData): Promise<InviteState> {
+  const token = String(form.get('token') ?? '');
+  let role: string;
+  try {
+    const data = await api<{ token: string; refresh_token?: string; user: { role: string } }>('/auth/invite/accept', {
+      body: {
+        token,
+        password: form.get('password'),
+        password_confirmation: form.get('password_confirmation'),
+        device: 'web',
+      },
+      token: null,
+    });
+    const old = await getToken();
+    if (old) await api('/auth/logout', { method: 'POST', token: old }).catch(() => undefined);
+    await setSession(data.token, data.user.role, data.refresh_token);
+    role = data.user.role;
+  } catch (e) {
+    if (e instanceof ApiError) return { message: e.message, errors: e.errors };
+    return { message: 'Could not reach the server. Try again.' };
+  }
+  // not in legacy (2026-12-05): teachers and parents have no onboarding wizard.
+  redirect(role === 'student' ? '/app/onboarding' : homeFor(role));
 }

@@ -240,7 +240,11 @@ export type PlatformInvoice = {
   status: string;
   issued_at: string | null;
   paid_at: string | null;
-  student: StudentRef;
+  // not in legacy (2026-12-05): an institution's invoice has a school and no student; `delivery` is the email / WhatsApp state.
+  student: StudentRef | null;
+  school: { id: number; name: string } | null;
+  manual: boolean;
+  delivery: { email_sent_at: string | null; whatsapp_sent_at: string | null; failed: boolean; error?: string | null };
 };
 
 /** not in legacy (2026-11-29): `meta.summary` of GET /super/subscriptions (the search applies, the status filter doesn't). */

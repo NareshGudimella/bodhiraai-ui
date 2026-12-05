@@ -1,12 +1,14 @@
 'use server';
 
 import { refresh } from 'next/cache';
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { apiEnvelope } from './api';
 import { failure, type FormState } from './action-result';
 import { setFlash } from './flash';
 import { setSession } from './session';
 import { idSeg } from '@/lib/api-path';
+import { REF_COOKIE } from './get-app';
 
 const pick = (form: FormData, fields: string[]) =>
   Object.fromEntries(fields.map((f) => [f, typeof form.get(f) === 'string' ? form.get(f) : null]));
@@ -43,7 +45,7 @@ export async function registerStudent(_: FormState, form: FormData): Promise<For
       token: string;
       refresh_token?: string;
       checkout: { subscription_id: number; subscription_public_id?: string; cycle: string } | null;
-    }>('/auth/register/student', { body: { ...pick(form, SIGNUP_FIELDS), accept: '1' }, token: null });
+    }>('/auth/register/student', { body: { ...pick(form, SIGNUP_FIELDS), accept: '1', referral_code: (await cookies()).get(REF_COOKIE)?.value ?? null }, token: null });
     await setSession(data.token, 'student', data.refresh_token);
     await setFlash(message);
     target = data.checkout

@@ -5,6 +5,8 @@ import { CMS_MANAGER_NAV, CMS_NAV, CONTENT_MANAGER_NAV, SEO_NAV } from "../cms/(
 /** Super admin sidebar, shared by /super and the content library (/subjects, /quizzes). "Schools" are labelled "Institutions" (not in legacy). */
 export const SUPER_NAV: NavItem[] = [
   { label: "Dashboard", href: "/app/dashboard", icon: "🏠", group: "Overview" },
+  // not in legacy (2026-12-05): the Super Admin's reports (accounts the money ones, sales the customer ones).
+  { label: "Reports", href: "/app/reports", icon: "📊", group: "Overview" },
   // Sections and labels regrouped 2026-11-29 (not in legacy). "Dashboard", "Subjects", "Quizzes" and "Settings"
   // keep their exact text: they are translated (lib/lang).
   { label: "Institutions", href: "/app/institutions", icon: "🏫", group: "Institutions" },
@@ -12,6 +14,8 @@ export const SUPER_NAV: NavItem[] = [
   { label: "Individual students", href: "/app/individual-students", icon: "🎒", group: "Learners & families" },
   // Interested students from the public enquiry form: leads for individual students (2026-11-29).
   { label: "Student enquiries", href: "/app/enquiries", icon: "📨", group: "Learners & families" },
+  // not in legacy (2026-12-05): sign-ups per app-link referral code (super admin and sales).
+  { label: "Referrals", href: "/app/referrals", icon: "🔗", group: "Learners & families" },
   { label: "Teachers", href: "/app/users/teachers", icon: "🧑‍🏫", group: "Learners & families" },
   { label: "Parents", href: "/app/users/parents", icon: "👨‍👩‍👧", group: "Learners & families" },
   { label: "Subjects", href: "/app/subjects", icon: "📚", group: "Learning content" },
@@ -22,6 +26,8 @@ export const SUPER_NAV: NavItem[] = [
   { label: "Subscriptions", href: "/app/subscriptions", icon: "🔁", group: "Revenue & billing" },
   { label: "Invoices", href: "/app/invoices", icon: "🧾", group: "Revenue & billing" },
   { label: "Payments", href: "/app/payments", icon: "💳", group: "Revenue & billing" },
+  // not in legacy (2026-12-05): payment gateway status dashboard (super admin and accounts).
+  { label: "Payment status", href: "/app/payment-status", icon: "🚦", group: "Revenue & billing" },
   { label: "Super admins", href: "/app/users/super-admins", icon: "🛡️", group: "Bodhira team" },
   { label: "Staff", href: "/app/staff", icon: "🧑‍💼", group: "Bodhira team" },
   { label: "AI usage", href: "/app/ai-usage", icon: "🤖", group: "System" },
@@ -29,6 +35,9 @@ export const SUPER_NAV: NavItem[] = [
   { label: "Video processing", href: "/app/system/video-processing", icon: "🎞️", group: "System" },
   { label: "Integrations", href: "/app/system/integrations", icon: "🔌", group: "System" },
   { label: "Email (SMTP)", href: "/app/system/email", icon: "✉️", group: "System" },
+  // not in legacy (2026-12-05): sign-in history and the audit log (super admin only).
+  { label: "Login activity", href: "/app/login-activity", icon: "🔐", group: "System" },
+  { label: "Audit log", href: "/app/audit-log", icon: "📜", group: "System" },
   { label: "Settings", href: "/app/settings", icon: "⚙️", group: "Account" },
 ];
 
@@ -41,7 +50,8 @@ const CUSTOMERS = (...extra: string[]) => pick("/app/institutions", "/app/indivi
 /** Sales: its institutions, individual students and the leads. */
 const SALES_NAV: NavItem[] = [
   ...CUSTOMERS(),
-  ...pick("/app/enquiries").map((i) => ({ ...i, group: "Leads" })),
+  ...pick("/app/enquiries", "/app/referrals").map((i) => ({ ...i, group: "Leads" })),
+  ...pick("/app/reports").map((i) => ({ ...i, group: "Reports" })),
   ...LEADS_NAV,
   ...SETTINGS,
 ];
@@ -49,7 +59,8 @@ const SALES_NAV: NavItem[] = [
 /** Accounts: institutions, individual students, money, and the company and billing settings. */
 const ACCOUNTS_NAV: NavItem[] = [
   ...CUSTOMERS(),
-  ...pick("/app/revenue", "/app/plans", "/app/subscriptions", "/app/invoices", "/app/payments"),
+  ...pick("/app/revenue", "/app/plans", "/app/subscriptions", "/app/invoices", "/app/payments", "/app/payment-status"),
+  ...pick("/app/reports").map((i) => ({ ...i, group: "Reports" })),
   { label: "Company & billing", href: "/app/website/settings", icon: "🏢", group: "Settings" },
   ...SETTINGS.map((i) => ({ ...i, group: "Settings" })),
 ];

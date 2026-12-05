@@ -6,6 +6,7 @@ import { SECTIONS, sectionOf } from "./people";
 import { api, apiEnvelope } from "./api";
 import { failure, type FormState } from "./action-result";
 import { idSeg } from "@/lib/api-path";
+import type { InviteInfo } from "@/app/(app)/admin/people/invite";
 
 /** Server Actions for the school admin (and super) consoles. JSON endpoints: plain objects. */
 
@@ -30,11 +31,16 @@ const USER_FIELDS = [
   "branch_id",
 ];
 
+/** not in legacy (2026-12-05): creating a student with an invite returns the link instead of leaving the form. */
+export type SaveUserState =
+  | (NonNullable<FormState> & { invite?: InviteInfo })
+  | undefined;
+
 export async function saveUser(
   userId: number | null,
-  _: FormState,
+  _: SaveUserState,
   form: FormData,
-): Promise<FormState> {
+): Promise<SaveUserState> {
   try {
     if (userId) {
       await api(`/admin/users/${idSeg(userId)}`, {
@@ -42,7 +48,14 @@ export async function saveUser(
         body: pick(form, USER_FIELDS),
       });
     } else {
-      await api("/admin/users", { body: pick(form, USER_FIELDS) });
+      const invite = form.get("invite");
+      const created = await api<{ invite?: InviteInfo | null }>("/admin/users", {
+        body: {
+          ...pick(form, USER_FIELDS),
+          ...(invite !== null && { invite: invite === "true" }),
+        },
+      });
+      if (created.invite) return { ok: true, invite: created.invite, message: `${String(form.get("name") ?? "The student")} was added.` };
     }
   } catch (e) {
     const state = failure(e, "Could not save the user.", form);

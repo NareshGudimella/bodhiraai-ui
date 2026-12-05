@@ -76,7 +76,7 @@ export default function BookDemoPage({ searchParams }: PageProps<"/book-demo">) 
 async function Aside() {
   await connection();
   const [img, setting] = await Promise.all([imageResolver(), settingResolver()]);
-  const phone = setting("contact.phone", "+91 99852 52786");
+  const phone = setting("contact.phone", "+91 91334 56737");
   return (
     <KfAside labelledBy="demo-covers">
       <KfPhoto

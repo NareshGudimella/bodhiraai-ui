@@ -29,6 +29,7 @@ import { tone } from "../../format";
 import { GrantForm } from "./grant-form";
 import { InstitutionOverview } from "./overview";
 import { SchoolAdmins } from "./school-admins";
+import { ResetPasswordButton } from "@/components/reset-password";
 import { SchoolForm } from "../school-form";
 import { ReadOnlyPanel } from "../read-only-panel";
 import { Initials, cap, plural } from "../list-parts";
@@ -457,15 +458,17 @@ export function SchoolClient() {
                           </p>
                         )}
                         {/* not in legacy (2026-11-29): the panel only loads for super admins. */}
-                        {m.status === "active" && (
-                          <div className="mt-2">
+                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                          {/* not in legacy (2026-12-05): reset link or temporary password, as for the institution admins. */}
+                          <ResetPasswordButton user={m} onDone={reloadAll} className="rounded-md px-2 py-1 text-xs font-semibold text-brand ring-1 ring-inset ring-line transition hover:bg-primary-light" />
+                          {m.status === "active" && (
                             <LoginAsButton
                               id={m.id}
                               name={`${m.name} (${s.name} branch manager)`}
                               back={`${base}?tab=admins`}
                             />
-                          </div>
-                        )}
+                          )}
+                        </div>
                       </div>
                     </li>
                   ))}
@@ -485,6 +488,7 @@ export function SchoolClient() {
           schoolId={s.id}
           max={branches.max_branches}
           branches={branches.branches}
+          canAdd={me.role === "super_admin"}
           onChanged={reloadAll}
         />
       ) : tab === "settings" ? (

@@ -16,6 +16,7 @@ import {
 import type { Chapter, Subject } from "@/lib/student-api";
 import { RowArrow, plural } from "../../parts";
 import { usePageData } from "@/components/browser-page";
+import { NotesViewer } from "@/components/notes/notes-viewer";
 
 /** 2026-11-30: loaded in the browser (not in legacy). */
 export function SubjectClient() {
@@ -132,6 +133,8 @@ export function SubjectClient() {
           />
         )}
       </Panel>
+      {/* not in legacy (2026-12-05): the class's study notes for this subject. */}
+      <NotesViewer path="/student/notes" filter={{ subject_id: subject.id }} compact hideWhenEmpty />
     </div>
   );
 }

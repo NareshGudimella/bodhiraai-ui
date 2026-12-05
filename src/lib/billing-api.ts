@@ -51,6 +51,8 @@ export type Payment = {
   period_end: string | null;
   created_at: string;
   school?: { id: number; slug?: string; name: string } | null;
+  // not in legacy (2026-12-05): GET /admin/billing only: the payment's invoice and its delivery.
+  invoice?: { id: number; number: string; email_sent_at: string | null; whatsapp_sent_at: string | null; failed: boolean } | null;
 };
 
 /** not in legacy (2026-11-29): `meta.summary` of GET /super/billing (every status; `school_id` applies). */
@@ -105,6 +107,7 @@ export const billingApi = {
       school: SchoolModel | null;
       payments: Payment[];
       pricing: Record<string, number>;
+      gst_rate_pct?: number; // not in legacy (2026-12-05): Web Studio → Billing
       gateway: string;
       configured: boolean;
       students_used: number;

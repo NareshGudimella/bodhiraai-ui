@@ -1,5 +1,6 @@
 "use client";
 
+import { ResetPasswordButton } from "@/components/reset-password";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Donut } from "@/components/charts/Donut";
@@ -102,11 +103,15 @@ export function TeacherStudentClient() {
           ["Last login", lastLogin],
         ]}
         actions={
-          p.parents.length > 0 && (
-            <form action={chatParent}>
-              <button className={heroPrimary}>💬 Chat with parent</button>
-            </form>
-          )
+          <>
+            {p.parents.length > 0 && (
+              <form action={chatParent}>
+                <button className={heroPrimary}>💬 Chat with parent</button>
+              </form>
+            )}
+            {/* not in legacy (2026-12-05): a teacher may reset the password of a student of their classes and of that student's parents. */}
+            <ResetPasswordButton user={{ id: s.id, name: s.name, status: s.status }} className={heroSecondary} />
+          </>
         }
         stats={[
           {
@@ -279,6 +284,7 @@ export function TeacherStudentClient() {
                           ✉️ Email
                         </a>
                       )}
+                      <ResetPasswordButton user={{ id: par.id, name: par.name, status: "active" }} className={heroSecondary} />
                     </div>
                   </li>
                 ))}

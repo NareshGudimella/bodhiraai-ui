@@ -101,6 +101,36 @@ html[data-theme="dark"] {
   --sidebar-line: rgb(255 255 255 / 0.08);
 }
 
+/* not in legacy (2026-12-05): a school's white-label look for its students. lib/branding.ts sets the --b-* values
+   and data-branded on <html>; each appearance maps them onto the colour variables it uses. Modern keeps its
+   light sidebar and neutral tints; Classic's sidebar takes the brand colour; Dark lightens the brand fills. */
+html[data-branded] {
+  --primary: var(--b-primary);
+  --primary-dark: var(--b-primary-dark);
+  --brand: var(--b-brand);
+  --brand-mid: var(--b-brand-mid);
+  --brand-lift: var(--b-brand-lift);
+  --on-brand: var(--b-on-brand);
+}
+html[data-branded][data-theme="classic"] {
+  --primary-light: var(--b-primary-light);
+  --sidebar: var(--b-brand);
+  --sidebar-ink: var(--b-on-brand);
+  --sidebar-strong: var(--b-on-brand);
+  --sidebar-hover: var(--b-brand-lift);
+  --sidebar-line: color-mix(in srgb, var(--b-on-brand) 14%, transparent);
+}
+html[data-branded][data-theme="dark"] {
+  --primary-light: color-mix(in srgb, var(--b-primary) 16%, var(--card));
+  --primary-dark: color-mix(in srgb, var(--b-primary) 60%, #fff);
+  --brand: color-mix(in srgb, var(--b-primary) 60%, #fff);
+  --brand-mid: color-mix(in srgb, var(--b-primary) 45%, #fff);
+  --brand-lift: color-mix(in srgb, var(--b-primary) 30%, #fff);
+  --on-brand: #1b1216;
+  --sidebar: color-mix(in srgb, var(--b-brand) 45%, #0d080a);
+  --sidebar-hover: color-mix(in srgb, var(--b-brand-lift) 55%, #0d080a);
+}
+
 /* Card style (legacy pmSetCards). Cards built with cardTone() carry their own
    palette in --cc-*; only html[data-cards="colorful"] uses it, otherwise every
    card shares the gold scheme. */
@@ -277,6 +307,8 @@ body {
   --auth-gold: #c49560;
   --auth-gold-bright: #e2b873;
   --auth-grad: linear-gradient(135deg, #7a2437 0%, #5c1a26 55%, #3f1019 100%);
+  --auth-on: #ffffff; /* text on the button; a school's sign-in page sets its own (2026-12-05) */
+  --auth-ring: rgba(122, 36, 55, 0.18);
   background: var(--page-bg);
   color: var(--text);
 }

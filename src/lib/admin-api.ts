@@ -39,7 +39,15 @@ export type AdminUserRow = {
 
 export type BranchRef = { id: number; public_id: string; name: string; code: string | null };
 
-export type AdminUser = AdminUserRow & { username: string | null; gender: string | null; dob: string | null };
+export type ParentContactRequest = { id: number; name: string; phone: string | null; email: string | null; relation: string | null; created_at: string };
+
+export type AdminUser = AdminUserRow & {
+  username: string | null;
+  gender: string | null;
+  dob: string | null;
+  /** not in legacy (2026-12-05): a student's pending parent contact (added in onboarding). */
+  parent_contact_requests?: ParentContactRequest[];
+};
 
 export type AdminSubject = {
   id: number;

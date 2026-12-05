@@ -33,6 +33,14 @@ const ITEMS: Item[] = [
     group: "Learn",
     schoolOnly: true,
   },
+  // not in legacy (2026-12-05): study notes from the class teachers.
+  {
+    label: "Notes",
+    href: "/app/notes",
+    icon: "📒",
+    group: "Learn",
+    schoolOnly: true,
+  },
   { label: "AI Tutor", href: "/app/ai-tutor", icon: "🤖", group: "Learn" },
   {
     label: "My progress",

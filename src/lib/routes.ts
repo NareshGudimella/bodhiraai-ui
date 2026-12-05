@@ -66,6 +66,10 @@ const RULES: RouteRule[] = [
   { clean: '/classes*', internal: '/admin/classes*', roles: ADMINS },
   { clean: '/classes*', internal: '/teacher/classes*', roles: ['teacher'] },
   { clean: '/assignments*', internal: '/teacher/assignments*', roles: ['teacher'] },
+  // not in legacy (2026-12-05): study notes.
+  { clean: '/notes*', internal: '/teacher/notes*', roles: ['teacher'] },
+  { clean: '/notes*', internal: '/student/notes*', roles: ['student'] },
+  { clean: '/notes*', internal: '/admin/notes*', roles: ADMINS },
   { clean: '/assignments*', internal: '/student/assignments*', roles: ['student'] },
   { clean: '/live-classes*', internal: '/teacher/live*', roles: ['teacher'] },
   { clean: '/live-classes*', internal: '/student/live*', roles: ['student'] },
@@ -75,6 +79,9 @@ const RULES: RouteRule[] = [
   { clean: '/attendance', internal: '/teacher/attendance', roles: ['teacher'] },
   { clean: '/grading', internal: '/teacher/grading', roles: ['teacher'] },
   { clean: '/reports*', internal: '/teacher/reports*', roles: ['teacher'] },
+  // not in legacy (2026-12-05): the Super Admin's (and sales and accounts') and the institution admin's reports.
+  { clean: '/reports*', internal: '/super/reports*', roles: STAFF },
+  { clean: '/reports*', internal: '/admin/reports*', roles: ADMINS },
 
   // Student, parent and institution admin pages.
   { clean: '/ai-tutor*', internal: '/student/ai*', roles: ['student'] },
@@ -103,12 +110,19 @@ const RULES: RouteRule[] = [
   { clean: '/institutions*', internal: '/super/institutions*' },
   { clean: '/individual-students*', internal: '/super/direct-students*' },
   { clean: '/enquiries', internal: '/super/enquiries' },
+  // not in legacy (2026-12-05): who the app links brought in.
+  { clean: '/referrals', internal: '/super/referrals' },
   { clean: '/staff*', internal: '/super/staff*' },
   { clean: '/revenue', internal: '/super/revenue' },
   { clean: '/plans*', internal: '/super/plans*' },
   { clean: '/subscriptions', internal: '/super/subscriptions' },
   { clean: '/invoices', internal: '/super/invoices', roles: ['super_admin', 'accounts'] },
   { clean: '/payments', internal: '/super/billing' },
+  // not in legacy (2026-12-05): payment gateway status dashboard.
+  { clean: '/payment-status', internal: '/super/payment-status' },
+  // not in legacy (2026-12-05): sign-in history and the audit log.
+  { clean: '/login-activity', internal: '/super/login-activity' },
+  { clean: '/audit-log', internal: '/super/audit-log' },
   { clean: '/ai-usage', internal: '/super/ai' },
   { clean: '/system/health', internal: '/super/health' },
   { clean: '/system/video-processing', internal: '/super/video-processing' },
@@ -116,6 +130,10 @@ const RULES: RouteRule[] = [
   { clean: '/system/email', internal: '/super/mail-settings' },
 
   // Checkout, the paywall and the payment gateway's return pages.
+  // not in legacy (2026-12-05): outside /student so it has no dashboard sidebar.
+  { clean: '/onboarding', internal: '/onboarding', roles: ['student'] },
+  // not in legacy (2026-12-05): a temporary password must be changed before anything else (every role).
+  { clean: '/change-password', internal: '/change-password' },
   { clean: '/checkout*', internal: '/checkout*' },
   { clean: '/paywall', internal: '/paywall' },
   { clean: '/billing/success', internal: '/billing/success' },

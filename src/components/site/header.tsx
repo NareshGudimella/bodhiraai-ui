@@ -34,7 +34,7 @@ export async function SiteHeader() {
   // Request time: building the app must not need the API (see the site layout).
   await connection();
   const [{ header_menu, social }, asset, setting] = await Promise.all([getChrome(), assetResolver(), settingResolver()]);
-  const phone = setting("contact.phone", "+91 99852 52786");
+  const phone = setting("contact.phone", "+91 91334 56737");
   const address = setting("contact.address", "Pragathi Nagar, Hyderabad");
   const email = setting("contact.email", "bodhira.ai.pvt.ltd@gmail.com");
   const hours = setting("contact.hours", "Mon - Sat: 8:00 - 15:00");
@@ -56,7 +56,7 @@ export async function SiteHeader() {
           <ul className="m-0 flex list-none flex-wrap items-center gap-x-6 gap-y-1.5 p-0">
             <li className="inline-flex items-center gap-2 whitespace-nowrap">
               <Icon name="phone" size={14} className="text-gold-bright" />
-              <a href={tel} className={TOPBAR_LINK}>{phone}</a>
+              <span>Global Connect:</span> <a href={tel} className={TOPBAR_LINK}>{phone}</a>
             </li>
             <li className="inline-flex items-center gap-2 whitespace-nowrap max-sm:hidden">
               <Icon name="mapPin" size={14} className="text-gold-bright" />
@@ -109,8 +109,8 @@ export async function SiteHeader() {
             <img
               src={logo}
               alt={siteName}
-              width={708}
-              height={162}
+              width={1517}
+              height={324}
               className="block h-[34px] w-auto max-w-none transition-[height] duration-250 ease-bh max-2xl:h-[31px] max-sm:h-7 sm:group-data-scrolled/header:h-[30px]! motion-reduce:transition-none"
             />
           </a>
@@ -138,7 +138,7 @@ export async function SiteHeader() {
         }
         head={
           <a href="/" className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maroon focus-visible:rounded-[6px]">
-            <img src={logo} alt={`${siteName} home`} width={708} height={162} loading="lazy" decoding="async" className="inline h-auto max-h-[54px] w-auto max-w-[150px] object-contain align-middle" />
+            <img src={logo} alt={`${siteName} home`} width={1517} height={324} loading="lazy" decoding="async" className="inline h-auto max-h-[54px] w-auto max-w-[150px] object-contain align-middle" />
           </a>
         }
         signIn={
@@ -150,7 +150,7 @@ export async function SiteHeader() {
           <ul className="mt-[25px] mb-[35px] list-none p-0 font-outfit text-base leading-[26px] font-medium text-legacy-heading">
             {[
               ["mapPin", "Address", <span key="v" className="ml-2.5">{address}</span>],
-              ["phone", "Phone", <a key="v" href={tel} className={SIDE_LINK}>{phone}</a>],
+              ["phone", "Global Connect", <a key="v" href={tel} className={SIDE_LINK}>{phone}</a>],
               ["mail", "Email", <a key="v" href={`mailto:${email}`} className={SIDE_LINK}>{email}</a>],
             ].map(([icon, label, value]) => (
               <li key={label as string} className="flex items-center not-last:mb-5">

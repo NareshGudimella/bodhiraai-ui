@@ -12,6 +12,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { browserApi, resetSession, sessionInfo } from "@/lib/browser-api";
 import { returnToAccount } from "@/lib/impersonation-actions";
+import { useBranding } from "@/lib/branding";
+import { inkOn, type Branding } from "@/lib/brand-theme";
 import { homeFor, type Role } from "@/lib/roles";
 import type { User } from "@/lib/dal";
 import { PreferencesSync } from "@/components/account/preferences-sync";
@@ -39,7 +41,7 @@ type Shell = {
   titleOf?: (u: User) => string;
   navOf: (u: User) => NavItem[] | Promise<NavItem[]>;
   /** Extra check before the page shows; returns where to send the visitor instead, if anywhere. */
-  gate?: () => Promise<string | null>;
+  gate?: (u: User) => Promise<string | null>;
 };
 
 const data = async <T,>(path: string) => (await browserApi<T>(path)).data;
@@ -108,10 +110,13 @@ const SHELLS = {
           : null,
       ),
     // Legacy `subscribed` gate: unpaid students go to the paywall.
-    gate: async () =>
-      (await data<{ has_access: boolean }>("/student/access")).has_access
-        ? null
-        : "/app/paywall",
+    // not in legacy (2026-12-05): a student who hasn't finished onboarding goes there first.
+    gate: async (u) =>
+      u.onboarding_required
+        ? "/app/onboarding"
+        : (await data<{ has_access: boolean }>("/student/access")).has_access
+          ? null
+          : "/app/paywall",
   },
   // The thank-you page sits in the student frame without the paywall.
   checkout: {
@@ -183,6 +188,8 @@ export function ClientShell({
         data<User>("/auth/me"),
         sessionInfo(),
       ]);
+      // not in legacy (2026-12-05): a temporary password set by staff must be changed first.
+      if (user.must_change_password) return router.replace("/app/change-password");
       if (!shell.roles.includes(user.role))
         return router.replace(homeFor(user.role));
       const [nav, dict, prefs, goTo] = await Promise.all([
@@ -191,7 +198,7 @@ export function ClientShell({
         data<{ theme?: string; cards?: string }>("/me/preferences").catch(
           () => null,
         ),
-        shell.gate?.() ?? null,
+        shell.gate?.(user) ?? null,
       ]);
       if (!live) return;
       if (goTo) return router.replace(goTo);
@@ -214,6 +221,9 @@ export function ClientShell({
     };
   }, [shell, router, attempt]);
 
+  // not in legacy (2026-12-05): the school's white-label look, for everyone in the institute.
+  const branding = s?.user.school?.branding;
+  useBranding(branding);
   const nav = (s?.nav ?? shell.nav ?? []).map((i) => ({
     ...i,
     label: s ? s.t(i.label) : i.label,
@@ -229,7 +239,7 @@ export function ClientShell({
       <NavProvider>
         <div className="flex flex-1 flex-col md:flex-row">
           <NavDrawer>
-            <Brand title={s?.title ?? shell.title ?? ""} />
+            <Brand title={s?.title ?? shell.title ?? ""} branding={branding} />
             {s ? <NavLinks items={nav} /> : <NavList items={nav} />}
             <SidebarCollapse />
           </NavDrawer>
@@ -281,6 +291,7 @@ export function ClientShell({
                     }
                     impersonating={s.viewingAs}
                     logoutLabel={s.t("Logout")}
+                    signInUrl={s.user.school?.branding?.login_url}
                   />
                 </div>
               )}
@@ -324,18 +335,31 @@ export function ClientShell({
   );
 }
 
-function Brand({ title }: { title: string }) {
+function Brand({ title, branding }: { title: string; branding?: Branding | null }) {
+  const [broken, setBroken] = useState<string | null>(null); // the link that failed (a new link gets a new try)
+  const logo = branding?.logo && broken !== branding.logo ? branding.logo : null;
   return (
     <div className="brand flex items-center gap-3 px-5 pb-4 pt-5">
-      <span
-        aria-hidden
-        className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-base font-bold text-[#2a0e13] shadow-xs"
-      >
-        B
-      </span>
+      {logo ? (
+        // eslint-disable-next-line @next/next/no-img-element -- signed, short-lived link: not for the image optimiser
+        <img
+          src={logo}
+          alt=""
+          onError={() => setBroken(logo)}
+          className="size-9 shrink-0 rounded-lg bg-white object-contain p-0.5 shadow-xs"
+        />
+      ) : (
+        <span
+          aria-hidden
+          style={branding ? { color: inkOn(branding.theme.primary) } : undefined}
+          className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-base font-bold text-[#2a0e13] shadow-xs"
+        >
+          {branding ? branding.name.charAt(0).toUpperCase() : "B"}
+        </span>
+      )}
       <span className="brand-text min-w-0 leading-tight">
-        <span className="block text-[15px] font-semibold tracking-tight text-sidebar-strong">
-          Bodhira
+        <span className="block truncate text-[15px] font-semibold tracking-tight text-sidebar-strong">
+          {branding?.name ?? "Bodhira"}
         </span>
         {/* The role badge (not in legacy, 2026-11-29). */}
         {title && (

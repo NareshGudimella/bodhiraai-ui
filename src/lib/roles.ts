@@ -96,6 +96,8 @@ export const ROLE_AREAS: Record<string, Role[]> = {
   '/super': STAFF_ALL,
   '/super/users': SUPER_ONLY,
   '/super/ai': SUPER_ONLY,
+  '/super/login-activity': SUPER_ONLY, // not in legacy (2026-12-05)
+  '/super/audit-log': SUPER_ONLY,
   '/super/health': SUPER_ONLY,
   '/super/video-processing': ['super_admin', 'content_manager'],
   '/super/integrations': SUPER_ONLY,
@@ -106,14 +108,21 @@ export const ROLE_AREAS: Record<string, Role[]> = {
   '/super/plans': MONEY,
   '/super/revenue': MONEY,
   '/super/billing': MONEY,
+  '/super/payment-status': MONEY, // not in legacy (2026-12-05)
   '/super/subscriptions': MONEY,
   '/super/invoices': MONEY,
   '/super/enquiries': LEADS,
+  // not in legacy (2026-12-05): the app-link referral report.
+  '/super/referrals': LEADS,
   '/admin': ['admin', 'branch_manager'],
   '/admin/billing': ADMIN_ONLY,
   '/admin/branches': ADMIN_ONLY,
   '/admin/curriculum': ADMIN_ONLY,
   '/admin/admins': ADMIN_ONLY,
+  // not in legacy (2026-12-05): the first-sign-in wizard for students added by their school.
+  '/onboarding': ['student'],
+  // not in legacy (2026-12-05): every role, for a temporary password set by staff.
+  '/change-password': Object.keys(ROLE_LABELS) as Role[],
   '/checkout': ['student'],
   '/invoices': ['student'],
 };

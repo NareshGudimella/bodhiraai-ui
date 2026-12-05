@@ -5,6 +5,7 @@ import { proxySecretHeader } from './lib/proxy-secret';
 import { applySession, cookieHeaderWith, refreshSession } from './lib/session-refresh';
 import { fetchSelf } from './lib/self-fetch';
 import { siteUrl } from './lib/site-url';
+import { getAppSlug, playUrl, REF_COOKIE, storeFor, validRef } from './lib/get-app';
 
 const API_URL = process.env.API_URL ?? 'http://localhost:4000/api/v1';
 const BLOG_POST = /^\/blog\/([^/]+)$/;
@@ -43,7 +44,22 @@ export async function proxy(req: NextRequest) {
     forward = new Headers(req.headers);
     forward.set('cookie', cookieHeaderWith(req, session));
   }
-  const done = (res: NextResponse) => applySession(res, session);
+  // not in legacy (2026-12-05): a referral link (?ref=<code>) on any page is remembered for 30 days; a newer link wins.
+  // The student sign-up sends it with the account (lib/billing-actions.ts).
+  const ref = validRef(req.nextUrl.searchParams.get('ref'));
+  const done = (res: NextResponse) => {
+    if (ref) res.cookies.set(REF_COOKIE, ref, { maxAge: 30 * 86_400, path: '/', sameSite: 'lax', secure: process.env.NODE_ENV === 'production' });
+    return applySession(res, session);
+  };
+
+  // not in legacy (2026-12-05): /get-app[/<school>] sends a phone to its store (the download page shows for everyone else, or
+  // while that store's listing isn't set in Web Studio).
+  const appSlug = getAppSlug(path);
+  const store = appSlug === undefined ? null : storeFor(req.headers.get('user-agent'));
+  if (store) {
+    const url = (await appLinks())?.[`${store}_url`];
+    if (url) return done(NextResponse.redirect(store === 'android' ? playUrl(url, appSlug ?? null, ref) : url, 302));
+  }
 
   const toLogin = () => {
     const url = siteUrl('/login', req.nextUrl.href);
@@ -113,6 +129,19 @@ async function postMissing(slug: string) {
     return res.status === 404;
   } catch {
     return false;
+  }
+}
+
+/** The store listings from Web Studio (null when the API doesn't answer: the page then shows). */
+async function appLinks(): Promise<{ android_url: string | null; ios_url: string | null } | null> {
+  try {
+    const res = await fetch(`${API_URL}/site/app-links`, {
+      headers: { Accept: 'application/json', ...proxySecretHeader() },
+      signal: AbortSignal.timeout(3_000),
+    });
+    return res.ok ? ((await res.json()) as { data: { android_url: string | null; ios_url: string | null } }).data : null;
+  } catch {
+    return null;
   }
 }
 

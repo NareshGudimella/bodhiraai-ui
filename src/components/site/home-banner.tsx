@@ -22,8 +22,9 @@ export type BannerSlide = {
 
 const INTERVAL = 6000;
 const PHONE = "(max-width: 767px)";
-const DESKTOP_SIZES = "(max-width: 1279px) calc(100vw - 32px), 1248px";
-const MOBILE_SIZES = "calc(100vw - 32px)";
+// The banner is capped to the screen height (below), so it is never wider than 1320px and usually narrower.
+const DESKTOP_SIZES = "(max-width: 1279px) calc(100vw - 48px), 1320px";
+const MOBILE_SIZES = "calc(100vw - 24px)";
 const REDUCE = "(prefers-reduced-motion: reduce)";
 function subscribeReduce(cb: () => void) {
   const mq = window.matchMedia(REDUCE);
@@ -97,9 +98,11 @@ export function HomeBanner({ slides, label, trust }: { slides: BannerSlide[]; la
         else if (e.key === "ArrowLeft") { e.preventDefault(); go(active - 1); }
       }}
     >
-      <div className="m-0 w-full bg-white">
+      {/* 2026-12-05: a centred card that fits the screen with the buttons below it (was full width and taller
+          than the screen). The artwork keeps its shape: its words and icons are part of the picture. */}
+      <div className="m-0 w-full">
           <div
-            className="relative aspect-[1672/941] bg-cream-2 max-md:aspect-[941/1672]"
+            className="relative mx-auto my-5 aspect-[1672/941] w-[calc(100%_-_48px)] max-w-[clamp(720px,calc((100svh_-_260px)*1672/941),1320px)] overflow-hidden rounded-2xl bg-cream-2 shadow-[0_18px_40px_-24px_rgba(42,14,19,.45)] max-md:aspect-[941/1672] max-md:my-3 max-md:w-[calc(100%_-_24px)] max-md:max-w-[clamp(260px,calc((100svh_-_270px)*941/1672),100%)] max-md:rounded-xl"
             aria-live={announce && !running ? "polite" : "off"}
             onTouchStart={(e) => {
               const t = e.touches[0];
