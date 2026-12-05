@@ -151,6 +151,17 @@ export type MailSettings = {
   updated_at: string | null;
 };
 
+/**
+ * not in legacy (2026-12-03): the PMS sign-up switch (/super/signup-mode).
+ * `effective_mode` is `trial` while `direct` is saved but checkout can't take a payment.
+ */
+export type SignupModeView = {
+  mode: 'trial' | 'direct';
+  effective_mode: 'trial' | 'direct';
+  payments: 'live' | 'demo' | 'unavailable';
+  updated_at: string | null;
+};
+
 /** not in legacy: provider credentials (/super/integrations). Secrets are write-only: only whether each is set. */
 export type IntegrationItem = {
   provider: string;

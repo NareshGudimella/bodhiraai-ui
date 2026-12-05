@@ -17,11 +17,14 @@ export function SignupForm({
   planKey,
   cycle,
   paid,
+  direct = false,
 }: {
   syllabi: SignupOptions["syllabi"];
   planKey: string | null;
   cycle: string;
   paid: boolean;
+  /** Direct payment (PMS): no free trial. */
+  direct?: boolean;
 }) {
   const [state, action, pending] = useActionState(registerStudent, undefined);
   const v = state?.values;
@@ -144,7 +147,7 @@ export function SignupForm({
       </div>
       <button type="submit" disabled={pending} className={authButton}>
         {pending && <Spinner />}
-        {pending ? "Creating your account…" : paid ? "Create account · Continue to payment →" : "Start 7-day free trial →"}
+        {pending ? "Creating your account…" : paid ? "Create account · Continue to payment →" : direct ? "Create account · Choose a plan →" : "Start 7-day free trial →"}
       </button>
     </form>
   );

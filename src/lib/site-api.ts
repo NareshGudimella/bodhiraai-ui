@@ -142,5 +142,16 @@ export async function getPricing() {
   // Live prices (2026-11-29): plan edits clear the 'pricing' tag; other changes show within seconds.
   cacheTag('site', 'pricing');
   cacheLife('seconds');
-  return (await get<{ individual: PricePlan[]; school: PricePlan[] }>('/pricing')).data;
+  const data = (await get<{ individual: PricePlan[]; school: PricePlan[]; signup_mode?: SignupMode }>('/pricing')).data;
+  const signup_mode: SignupMode = data.signup_mode === 'direct' ? 'direct' : 'trial';
+  // not in legacy (2026-12-03): with direct payment on (PMS), a paid student plan
+  // has no trial, so every badge, button and comparison row says so.
+  const individual =
+    signup_mode === 'direct'
+      ? data.individual.map((p) => (p.monthly_price > 0 || p.yearly_price > 0 ? { ...p, trial_days: 0 } : p))
+      : data.individual;
+  return { ...data, individual, signup_mode };
 }
+
+/** How a student signs up from the pricing page (super admin's PMS switch). */
+export type SignupMode = 'trial' | 'direct';

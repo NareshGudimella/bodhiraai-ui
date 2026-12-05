@@ -9,7 +9,7 @@ import { setFlash } from "./flash";
 import { PROVIDERS, type ProviderKey } from "./integrations-spec";
 import { seg } from "./api-path";
 import { syllabusPath } from "./boards";
-import type { Syllabus } from "./super-api";
+import type { SignupModeView, Syllabus } from "./super-api";
 
 const SCHOOL_FIELDS = [
   "name",
@@ -435,4 +435,24 @@ export async function createDirectStudent(
   }
   await setFlash("Student added with a trial subscription.");
   redirect("/app/individual-students");
+}
+
+/**
+ * not in legacy (2026-12-03): the PMS switch between a free trial and direct
+ * payment at sign-up. Saved with the session's token (the API allows super
+ * admins only), then the cached pricing pages are refreshed.
+ */
+export async function setSignupMode(
+  mode: "trial" | "direct",
+): Promise<{ ok: true; message: string; view: SignupModeView } | { ok: false; message: string }> {
+  try {
+    const r = await apiEnvelope<SignupModeView>("/super/signup-mode", {
+      method: "PUT",
+      body: { mode },
+    });
+    updateTag("pricing");
+    return { ok: true, message: r.message ?? "Saved.", view: r.data };
+  } catch (e) {
+    return { ok: false, message: failure(e, "Could not change the sign-up mode.")?.message ?? "Could not change the sign-up mode." };
+  }
 }

@@ -72,7 +72,7 @@ function PlanCard({ plan, cycle, audience }: { plan: PricePlan; cycle: Cycle; au
           className={btn(dark ? "gold" : "maroon", "lg", cx("w-full", dark ? BTN_FOCUS_DARK : BTN_FOCUS))}
           data-key={plan.key}
         >
-          {plan.trial_days > 0 ? `Start ${plan.trial_days}-day free trial` : "Get Started"} <Icon name="arrowRight" size={18} />
+          {plan.trial_days > 0 ? `Start ${plan.trial_days}-day free trial` : amount > 0 ? "Subscribe now" : "Get Started"} <Icon name="arrowRight" size={18} />
         </a>
       ) : (
         <a href="/contact" className={btn(dark ? "gold" : "ghost", "lg", cx("w-full", dark ? BTN_FOCUS_DARK : BTN_FOCUS))}>

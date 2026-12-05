@@ -24,6 +24,8 @@ export const SUPER_NAV: NavItem[] = [
   { label: "Payments", href: "/app/payments", icon: "💳", group: "Revenue & billing" },
   { label: "Super admins", href: "/app/users/super-admins", icon: "🛡️", group: "Bodhira team" },
   { label: "Staff", href: "/app/staff", icon: "🧑‍💼", group: "Bodhira team" },
+  // not in legacy (2026-12-03): every setting, integration and health check on one page of cards.
+  { label: "PMS", href: "/app/pms", icon: "🎛️", group: "System" },
   { label: "AI usage", href: "/app/ai-usage", icon: "🤖", group: "System" },
   { label: "System health", href: "/app/system/health", icon: "🩺", group: "System" },
   { label: "Video processing", href: "/app/system/video-processing", icon: "🎞️", group: "System" },

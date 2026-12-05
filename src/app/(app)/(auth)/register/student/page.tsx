@@ -40,8 +40,10 @@ export default function RegisterStudentPage({ searchParams }: PageProps<"/regist
 async function Body({ searchParams }: Pick<PageProps<"/register/student">, "searchParams">) {
   const q = await searchParams;
   const str = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
-  const { syllabi, plan, cycle } = await billingApi.signupOptions(str(q.plan), str(q.cycle));
+  const { syllabi, plan, cycle, signup_mode } = await billingApi.signupOptions(str(q.plan), str(q.cycle));
   const paid = !!plan && (plan.monthly_price > 0 || plan.yearly_price > 0);
+  // Direct payment (PMS): no trial unless the plan is free.
+  const direct = signup_mode === 'direct' && (!plan || paid);
   return (
     <AuthShell
       eyebrow="Sign up"
@@ -60,6 +62,10 @@ async function Body({ searchParams }: Pick<PageProps<"/register/student">, "sear
           <>
             You&apos;re picking the <span className="text-(--auth-gold-bright)">{plan.name}</span> plan.
           </>
+        ) : direct ? (
+          <>
+            Join <span className="text-(--auth-gold-bright)">Bodhira.ai</span> today.
+          </>
         ) : (
           <>
             Try Bodhira.ai <span className="text-(--auth-gold-bright)">free for 7 days.</span>
@@ -69,7 +75,9 @@ async function Body({ searchParams }: Pick<PageProps<"/register/student">, "sear
       intro={
         plan
           ? plan.tagline || "Pick your board and grade and you're set in 30 seconds."
-          : "Pick your board and grade, get instant access to the full syllabus. No card needed for the trial."
+          : direct
+            ? "Pick your board and grade, then choose the plan that suits you."
+            : "Pick your board and grade, get instant access to the full syllabus. No card needed for the trial."
       }
       panel={
         plan ? (
@@ -80,7 +88,7 @@ async function Body({ searchParams }: Pick<PageProps<"/register/student">, "sear
                 ₹{(cycle === "yearly" ? plan.yearly_price : plan.monthly_price).toLocaleString("en-US")} / {cycle === "yearly" ? "year" : "month"}
               </strong>
             </Row>
-            {plan.trial_days > 0 && (
+            {plan.trial_days > 0 && !direct && (
               <Row>
                 <span>Free trial</span>
                 <span>{plan.trial_days} days</span>
@@ -108,12 +116,16 @@ async function Body({ searchParams }: Pick<PageProps<"/register/student">, "sear
             <Item icon="bookOpen" text="Full chapter library" note="per syllabus" />
             <Item icon="listChecks" text="Tests & progress" note="tracked" />
             <Item icon="sparkles" text="AI doubt solver" note="(Premium)" />
-            <Item icon="shield" text="No card needed" note="for trial" />
+            {direct ? (
+              <Item icon="shield" text="Secure payment" note="via Razorpay" />
+            ) : (
+              <Item icon="shield" text="No card needed" note="for trial" />
+            )}
           </PanelBox>
         )
       }
     >
-      <SignupForm syllabi={syllabi} planKey={plan?.key ?? null} cycle={cycle} paid={paid} />
+      <SignupForm syllabi={syllabi} planKey={plan?.key ?? null} cycle={cycle} paid={paid} direct={direct} />
     </AuthShell>
   );
 }

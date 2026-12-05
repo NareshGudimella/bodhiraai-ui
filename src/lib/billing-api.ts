@@ -81,6 +81,8 @@ export type SignupOptions = {
   syllabi: { board: string; board_name?: string; syllabi: { id: number; board: string; grade: string; name: string; academic_year?: string | null; term?: string | null }[] }[];
   plan: Plan | null;
   cycle: 'monthly' | 'yearly';
+  /** not in legacy (2026-12-03): the PMS switch; absent from an older API = trial. */
+  signup_mode?: 'trial' | 'direct';
 };
 
 export const billingApi = {

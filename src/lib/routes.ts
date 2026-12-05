@@ -110,6 +110,8 @@ const RULES: RouteRule[] = [
   { clean: '/invoices', internal: '/super/invoices', roles: ['super_admin', 'accounts'] },
   { clean: '/payments', internal: '/super/billing' },
   { clean: '/ai-usage', internal: '/super/ai' },
+  // not in legacy (2026-12-03): the Panel Management Service, one page of cards for every setting.
+  { clean: '/pms', internal: '/super/pms', roles: SUPER },
   { clean: '/system/health', internal: '/super/health' },
   { clean: '/system/video-processing', internal: '/super/video-processing' },
   { clean: '/system/integrations', internal: '/super/integrations' },
