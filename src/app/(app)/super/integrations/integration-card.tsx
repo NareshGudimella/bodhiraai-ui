@@ -1,12 +1,12 @@
 "use client";
 
 import { Select } from "@/components/select";
-import { useActionState, useState, useTransition } from "react";
+import { Fragment, useActionState, useState, useTransition } from "react";
 import { Field, FormMessage, inputClass } from "@/components/form";
 import { StatusPill } from "@/components/kit";
 import { buttonClass, secondaryButtonClass } from "@/components/ui";
 import type { IntegrationField, INTEGRATIONS } from "@/lib/integrations-spec";
-import type { IntegrationItem } from "@/lib/super-api";
+import type { IntegrationItem, WhatsappTemplate } from "@/lib/super-api";
 import { BrowserApiError, browserApi } from "@/lib/browser-api";
 import { testIntegration } from "@/lib/super-actions";
 import { writeForm } from "../browser-kit";
@@ -14,6 +14,31 @@ import type { FormState } from "@/lib/action-result";
 import { digitsOnly, phoneProps } from "@/lib/input-limits";
 
 type Spec = (typeof INTEGRATIONS)[keyof typeof INTEGRATIONS];
+
+/** not in legacy (2026-12-06): a WhatsApp template's variables, category and when it is sent, from the API's registry. */
+function TemplateInfo({ t }: { t: WhatsappTemplate }) {
+  const n = t.variables.length;
+  return (
+    <>
+      <span className="mt-1.5 block">
+        <b className="font-semibold text-ink-2">
+          {n === 0 ? "No variables" : `${n} variable${n === 1 ? "" : "s"}: `}
+        </b>
+        {t.variables.map((v, i) => (
+          <span key={v}>
+            {i > 0 && " · "}
+            {`{{${i + 1}}} ${v}`}
+          </span>
+        ))}
+      </span>
+      {t.note && <span className="mt-0.5 block">{t.note}</span>}
+      <span className="mt-0.5 block">
+        Category: {t.category === "utility" ? "Utility" : "Authentication"} ·
+        Sent: {t.when}
+      </span>
+    </>
+  );
+}
 
 /** not in legacy (2026-12-06): why a Firebase key file is unusable, or its project and account. */
 function checkKey(
@@ -244,6 +269,92 @@ export function IntegrationCard({
     (f) => !f.gateway || f.gateway === savedGateway,
   );
   const key = JSON.stringify([item.updated_at, state?.values]);
+  const renderField = (f: IntegrationField) => {
+    if (f.kind === "secret")
+      return (
+        <SecretInput
+          key={f.name}
+          provider={provider}
+          f={f}
+          isSet={!!item.secrets[f.name]}
+          error={e[f.name]}
+          onSaved={onSaved}
+        />
+      );
+    if (f.kind === "bool")
+      return (
+        <Field key={f.name} label={f.label} error={e[f.name]} hint={f.hint}>
+          <input type="hidden" name={f.name} value="0" />
+          <input
+            type="checkbox"
+            name={f.name}
+            value="1"
+            defaultChecked={
+              state?.values
+                ? state.values[f.name] === "1"
+                : item.values[f.name] === true
+            }
+            className="size-4 accent-primary"
+          />
+        </Field>
+      );
+    if (f.kind === "select")
+      return (
+        <Field key={f.name} label={f.label} error={e[f.name]}>
+          <Select
+            name={f.name}
+            value={gateway}
+            onChange={(ev) => setGateway(ev.target.value)}
+            className={inputClass}
+          >
+            {f.options?.map(([v, l]) => (
+              <option key={v} value={v}>
+                {l}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      );
+    return (
+      <Field
+        key={f.name}
+        label={f.required ? f.label : `${f.label} (optional)`}
+        error={e[f.name]}
+        hint={
+          item.templates?.[f.name] ? (
+            <>
+              {f.hint}
+              <TemplateInfo t={item.templates[f.name]} />
+            </>
+          ) : (
+            f.hint
+          )
+        }
+      >
+        <input
+          name={f.name}
+          type={f.kind === "int" ? "number" : f.kind === "url" ? "url" : "text"}
+          inputMode={
+            f.kind === "int" ? "numeric" : f.kind === "url" ? "url" : undefined
+          }
+          min={f.min}
+          max={f.max}
+          step={f.kind === "int" ? 1 : undefined}
+          maxLength={f.maxLength}
+          pattern={f.pattern}
+          title={
+            f.pattern
+              ? "Letters, digits and the characters the provider allows only"
+              : undefined
+          }
+          placeholder={f.placeholder}
+          autoComplete="off"
+          defaultValue={str(f.name)}
+          className={inputClass}
+        />
+      </Field>
+    );
+  };
   const cancel = () => {
     setEditing(false);
     setGateway(str("gateway") || "none");
@@ -355,98 +466,16 @@ export function IntegrationCard({
           {editing ? (
             <form action={action} className="space-y-4" key={key}>
               <div className="grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
-                {fields.map((f) => {
-                  if (f.kind === "secret")
-                    return (
-                      <SecretInput
-                        key={f.name}
-                        provider={provider}
-                        f={f}
-                        isSet={!!item.secrets[f.name]}
-                        error={e[f.name]}
-                        onSaved={onSaved}
-                      />
-                    );
-                  if (f.kind === "bool")
-                    return (
-                      <Field
-                        key={f.name}
-                        label={f.label}
-                        error={e[f.name]}
-                        hint={f.hint}
-                      >
-                        <input type="hidden" name={f.name} value="0" />
-                        <input
-                          type="checkbox"
-                          name={f.name}
-                          value="1"
-                          defaultChecked={
-                            state?.values
-                              ? state.values[f.name] === "1"
-                              : item.values[f.name] === true
-                          }
-                          className="size-4 accent-primary"
-                        />
-                      </Field>
-                    );
-                  if (f.kind === "select")
-                    return (
-                      <Field key={f.name} label={f.label} error={e[f.name]}>
-                        <Select
-                          name={f.name}
-                          value={gateway}
-                          onChange={(ev) => setGateway(ev.target.value)}
-                          className={inputClass}
-                        >
-                          {f.options?.map(([v, l]) => (
-                            <option key={v} value={v}>
-                              {l}
-                            </option>
-                          ))}
-                        </Select>
-                      </Field>
-                    );
-                  return (
-                    <Field
-                      key={f.name}
-                      label={f.required ? f.label : `${f.label} (optional)`}
-                      error={e[f.name]}
-                      hint={f.hint}
-                    >
-                      <input
-                        name={f.name}
-                        type={
-                          f.kind === "int"
-                            ? "number"
-                            : f.kind === "url"
-                              ? "url"
-                              : "text"
-                        }
-                        inputMode={
-                          f.kind === "int"
-                            ? "numeric"
-                            : f.kind === "url"
-                              ? "url"
-                              : undefined
-                        }
-                        min={f.min}
-                        max={f.max}
-                        step={f.kind === "int" ? 1 : undefined}
-                        maxLength={f.maxLength}
-                        pattern={f.pattern}
-                        title={
-                          f.pattern
-                            ? "Letters, digits and the characters the provider allows only"
-                            : undefined
-                        }
-                        placeholder={f.placeholder}
-                        autoComplete="off"
-                        defaultValue={str(f.name)}
-                        className={inputClass}
-                      />
-                    </Field>
-                  );
-                })}
+                {fields.map((f) => (
+                  <Fragment key={f.name}>
+                    {f.section && (
+                      <h3 className="border-b border-line pb-1 pt-2 text-sm font-semibold text-ink sm:col-span-2">
+                        {f.section}
+                      </h3>
+                    )}
+                    {renderField(f)}
+                  </Fragment>
+                ))}
               </div>
               <FormMessage state={state} />
               <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-4">
@@ -487,31 +516,43 @@ export function IntegrationCard({
                     : shown(f, item.values[f.name]);
                   const missing = f.required && !isSet(f);
                   return (
-                    <div key={f.name} className="border-b border-line py-2.5">
-                      <dt className="flex items-center gap-1.5 text-xs text-ink-3">
-                        {f.label}
-                        {missing && (
-                          <span className="rounded bg-warning-light px-1 text-[10px] font-semibold text-warning">
-                            Required
-                          </span>
+                    <Fragment key={f.name}>
+                      {f.section && (
+                        <h3 className="border-b border-line pb-1 pt-3 text-sm font-semibold text-ink sm:col-span-2">
+                          {f.section}
+                        </h3>
+                      )}
+                      <div className="border-b border-line py-2.5">
+                        <dt className="flex items-center gap-1.5 text-xs text-ink-3">
+                          {f.label}
+                          {missing && (
+                            <span className="rounded bg-warning-light px-1 text-[10px] font-semibold text-warning">
+                              Required
+                            </span>
+                          )}
+                        </dt>
+                        <dd
+                          className={`mt-0.5 break-words ${set ? "text-ink" : "text-ink-3"} ${!set || secret || f.kind === "bool" ? "" : "font-mono text-[13px]"}`}
+                        >
+                          {secret && set ? (
+                            <span className="inline-flex items-center gap-1.5 text-success">
+                              <span
+                                aria-hidden
+                                className="size-1.5 rounded-full bg-success"
+                              />
+                              {text}
+                            </span>
+                          ) : (
+                            text
+                          )}
+                        </dd>
+                        {item.templates?.[f.name] && (
+                          <div className="mt-0.5 text-xs text-ink-3">
+                            <TemplateInfo t={item.templates[f.name]} />
+                          </div>
                         )}
-                      </dt>
-                      <dd
-                        className={`mt-0.5 break-words ${set ? "text-ink" : "text-ink-3"} ${!set || secret || f.kind === "bool" ? "" : "font-mono text-[13px]"}`}
-                      >
-                        {secret && set ? (
-                          <span className="inline-flex items-center gap-1.5 text-success">
-                            <span
-                              aria-hidden
-                              className="size-1.5 rounded-full bg-success"
-                            />
-                            {text}
-                          </span>
-                        ) : (
-                          text
-                        )}
-                      </dd>
-                    </div>
+                      </div>
+                    </Fragment>
                   );
                 })}
               </dl>

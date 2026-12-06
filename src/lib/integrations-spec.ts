@@ -17,6 +17,8 @@ export type IntegrationField = {
   multiline?: boolean;
   /** secret: the name of a saved plain value to show once it is set, e.g. "Configured · <client_email>". */
   shows?: string;
+  /** A sub-heading shown above this field (not in legacy, 2026-12-06). */
+  section?: string;
   /** Needed for the provider to count as configured (the API's isConfigured). */
   required?: boolean;
 };
@@ -70,16 +72,21 @@ export const INTEGRATIONS: Record<ProviderKey, { title: string; blurb: string; f
       { name: 'api_key', required: true, label: 'API key (product token)', kind: 'secret', maxLength: 200 },
       { name: 'namespace', required: true, label: 'Template namespace', maxLength: 64, pattern: '[A-Za-z0-9_\\-]+', hint: 'facebook_namespace_id from CM.com' },
       { name: 'sender', required: true, label: 'WhatsApp Business number', maxLength: 20, placeholder: '+91 91334 56737', hint: 'The number onboarded in CM.com that messages are sent from (CM.com requires it)' },
-      { name: 'test_template', label: 'Test template name', maxLength: 100, pattern: '[a-z0-9_]+', hint: 'An approved template with no variables. Empty: a plain text test, which only reaches a number that messaged you in the last 24 hours' },
-      { name: 'invite_template', label: 'Invite template name', maxLength: 100, pattern: '[a-z0-9_]+', hint: 'An approved template for invites (students, teachers and parents). Body variables: {{1}} name of the person, {{2}} school name, {{3}} invite link. Empty: invites go by email only' },
-      // not in legacy (2026-12-06)
-      { name: 'invite_app_link', label: 'Invite template has {{4}}, the app link', kind: 'bool', hint: 'Turn on only after CM.com approves an invite template with a 4th body variable: the app install link (Android and iPhone go to the store). Off: the invite has 3 variables, as above' },
-      // not in legacy (2026-12-06): WhatsApp code for phone verification.
-      { name: 'verify_template', label: 'Verification code template (authentication; {{1}} = code)', maxLength: 100, pattern: '[a-z0-9_]+', hint: 'An approved AUTHENTICATION template with a copy-code button. Empty: phone verification is unavailable' },
-      // not in legacy (2026-12-05): payment confirmation and invoice delivery.
-      { name: 'payment_template', label: 'Payment confirmation template name', maxLength: 100, pattern: '[a-z0-9_]+', hint: 'An approved template sent after a successful payment. Body variables: {{1}} name, {{2}} amount with ₹, {{3}} plan, {{4}} invoice number. Empty: only the invoice template (if any) is sent' },
-      { name: 'invoice_template', label: 'Invoice template name', maxLength: 100, pattern: '[a-z0-9_]+', hint: 'An approved template with the invoice link. Body variables: {{1}} name, {{2}} invoice number, {{3}} amount, {{4}} invoice download link (valid for 7 days). With only one of the two templates set, just that one message is sent' },
-      { name: 'language', label: 'Template language', maxLength: 10, pattern: '[a-z]{2}(_[A-Z]{2})?', placeholder: 'en' },
+      // not in legacy (2026-12-06): variables, category and "when" under each template come from the API (WHATSAPP_TEMPLATES), so they can't drift from the code.
+      { name: 'test_template', section: 'Templates', label: 'Test template name', maxLength: 100, pattern: '[a-z0-9_]+', hint: 'An approved template with no variables. Empty: a plain text test, which only reaches a number that messaged you in the last 24 hours' },
+      { name: 'invite_template', label: 'Invite template name', maxLength: 100, pattern: '[a-z0-9_]+', hint: 'For invites of students, teachers and parents. Empty: invites go by email only' },
+      { name: 'invite_app_link', label: 'Invite template has {{4}}, the app link', kind: 'bool', hint: 'Turn on only after CM.com approves an invite template with a 4th body variable: the app install link (Android and iPhone go to the store). Off: the invite has 3 variables' },
+      { name: 'verify_template', label: 'Verification code template name', maxLength: 100, pattern: '[a-z0-9_]+', hint: 'An approved AUTHENTICATION template with a copy-code button. Empty: phone verification is unavailable' },
+      { name: 'payment_template', label: 'Payment confirmation template name', maxLength: 100, pattern: '[a-z0-9_]+', hint: 'Empty: only the invoice template (if any) is sent' },
+      { name: 'invoice_template', label: 'Invoice template name', maxLength: 100, pattern: '[a-z0-9_]+', hint: 'With only one of the payment and invoice templates set, just that one message is sent' },
+      { name: 'welcome_template', label: 'Welcome template name', maxLength: 100, pattern: '[a-z0-9_]+', hint: 'Empty: no WhatsApp for this event' },
+      { name: 'password_changed_template', label: 'Password changed template name', maxLength: 100, pattern: '[a-z0-9_]+', hint: 'Empty: no WhatsApp for this event' },
+      { name: 'account_ready_template', label: 'Account ready template name', maxLength: 100, pattern: '[a-z0-9_]+', hint: 'Empty: no WhatsApp for this event' },
+      { name: 'payment_failed_template', label: 'Payment failed template name', maxLength: 100, pattern: '[a-z0-9_]+', hint: 'Empty: no WhatsApp for this event' },
+      { name: 'plan_reminder_template', label: 'Plan ending soon template name', maxLength: 100, pattern: '[a-z0-9_]+', hint: 'Empty: no WhatsApp for this event' },
+      { name: 'plan_ended_template', label: 'Plan ended template name', maxLength: 100, pattern: '[a-z0-9_]+', hint: 'Empty: no WhatsApp for this event' },
+      { name: 'plan_activated_template', label: 'Plan activated template name', maxLength: 100, pattern: '[a-z0-9_]+', hint: 'Empty: no WhatsApp for this event' },
+      { name: 'language', label: 'Template language (all templates)', maxLength: 10, pattern: '[a-z]{2}(_[A-Z]{2})?', placeholder: 'en' },
     ],
     test: 'Send test WhatsApp',
     meta: { icon: '💬', powers: ['WhatsApp messages to parents, students and staff'], fallback: 'No WhatsApp messages are sent.', docs: ['CM.com WhatsApp docs', 'https://docs.cm.com/messaging/whatsapp'] },

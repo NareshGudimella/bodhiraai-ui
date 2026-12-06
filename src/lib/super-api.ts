@@ -158,6 +158,17 @@ export type IntegrationItem = {
   updated_at: string | null;
   values: Record<string, string | number | boolean | null>;
   secrets: Record<string, boolean>;
+  /** whatsapp only: the API's template registry, by field name (not in legacy, 2026-12-06). */
+  templates?: Record<string, WhatsappTemplate>;
+};
+
+export type WhatsappTemplate = {
+  label: string;
+  category: 'utility' | 'authentication';
+  variables: string[];
+  optional_from?: number;
+  note?: string;
+  when: string;
 };
 
 export type StaffRole = 'content_manager' | 'cms_manager' | 'sales' | 'accounts' | 'seo';
