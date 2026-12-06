@@ -15,6 +15,7 @@ import type { adminApi } from "@/lib/admin-api";
 import { AppearancePicker } from "./appearance-picker";
 import { CopyLink } from "@/app/(app)/admin/people/invite";
 import { appLinkFor } from "@/lib/get-app";
+import { VerificationPanel } from "./verify-contact";
 import { BrandingPanel } from "./branding-panel";
 import { AvatarBadge, PasswordPanel, ProfilePanel } from "./settings-forms";
 import { InstitutionContact, SessionsPanel } from "./settings-extra";
@@ -195,6 +196,11 @@ export function SettingsView() {
               }}
             />
           </div>
+
+          <VerificationPanel
+            user={user}
+            onChanged={() => (void me.reload(), reloadUser())}
+          />
 
           <Section
             id="security"

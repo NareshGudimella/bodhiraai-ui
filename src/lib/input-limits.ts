@@ -196,6 +196,7 @@ const SETTING_OVERRIDES: Record<string, string[]> = {
   "contact.email": ["email", "max:190"],
   "grievance.email": ["email", "max:190"],
   "billing.email": ["email", "max:190"],
+  "emails.team_address": ["email", "max:190"], // not in legacy (2026-12-06): lead notices
   "contact.phone": ["max:40"],
   "contact.whatsapp": ["max:40"],
   "grievance.phone": ["max:40"],

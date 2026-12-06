@@ -12,6 +12,9 @@ export type User = {
   name: string;
   email: string | null;
   phone: string | null;
+  /** not in legacy (2026-12-06): contact verification flags. */
+  email_verified?: boolean;
+  phone_verified?: boolean;
   role: Role;
   role_label: string | null;
   avatar: string | null;

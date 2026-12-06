@@ -9,7 +9,7 @@ export type BannerArt = { src: string; width: number; height: number; small?: { 
 
 export type BannerSlide = {
   id: string;
-  /** Finished artwork (headline and copy baked in): landscape for ≥768px, portrait for phones. */
+  /** Finished artwork (headline and copy baked in): 3:1 landscape (2400×800) for ≥768px, portrait for phones. */
   desktop: BannerArt;
   mobile: BannerArt;
   /** Describes the scene and repeats the artwork's headline and sub-text. */
@@ -22,8 +22,8 @@ export type BannerSlide = {
 
 const INTERVAL = 6000;
 const PHONE = "(max-width: 767px)";
-// The banner is capped to the screen height (below), so it is never wider than 1320px and usually narrower.
-const DESKTOP_SIZES = "(max-width: 1279px) calc(100vw - 48px), 1320px";
+// Full width from 768px up.
+const DESKTOP_SIZES = "100vw";
 const MOBILE_SIZES = "calc(100vw - 24px)";
 const REDUCE = "(prefers-reduced-motion: reduce)";
 function subscribeReduce(cb: () => void) {
@@ -98,11 +98,11 @@ export function HomeBanner({ slides, label, trust }: { slides: BannerSlide[]; la
         else if (e.key === "ArrowLeft") { e.preventDefault(); go(active - 1); }
       }}
     >
-      {/* 2026-12-05: a centred card that fits the screen with the buttons below it (was full width and taller
-          than the screen). The artwork keeps its shape: its words and icons are part of the picture. */}
+      {/* 2026-12-06 (owner): full width at 3:1 on tablets and desktops (artwork 2400×800; other shapes are cropped
+          to fill), a portrait card on phones. Buttons sit in the bar below. */}
       <div className="m-0 w-full">
           <div
-            className="relative mx-auto my-5 aspect-[1672/941] w-[calc(100%_-_48px)] max-w-[clamp(720px,calc((100svh_-_260px)*1672/941),1320px)] overflow-hidden rounded-2xl bg-cream-2 shadow-[0_18px_40px_-24px_rgba(42,14,19,.45)] max-md:aspect-[941/1672] max-md:my-3 max-md:w-[calc(100%_-_24px)] max-md:max-w-[clamp(260px,calc((100svh_-_270px)*941/1672),100%)] max-md:rounded-xl"
+            className="relative aspect-[3/1] w-full overflow-hidden bg-cream-2 max-md:mx-auto max-md:my-3 max-md:aspect-[941/1672] max-md:w-[calc(100%_-_24px)] max-md:max-w-[clamp(260px,calc((100svh_-_270px)*941/1672),100%)] max-md:rounded-xl max-md:shadow-[0_18px_40px_-24px_rgba(42,14,19,.45)]"
             aria-live={announce && !running ? "polite" : "off"}
             onTouchStart={(e) => {
               const t = e.touches[0];
@@ -137,7 +137,7 @@ export function HomeBanner({ slides, label, trust }: { slides: BannerSlide[]; la
                   <picture className="block h-full w-full">
                     <source media={PHONE} srcSet={srcSet(s.mobile) ?? s.mobile.src} sizes={MOBILE_SIZES} width={s.mobile.width} height={s.mobile.height} />
                     <img
-                      className="block h-full w-full max-w-full object-contain"
+                      className="block h-full w-full max-w-full object-cover max-md:object-contain"
                       src={s.desktop.src}
                       srcSet={srcSet(s.desktop)}
                       sizes={DESKTOP_SIZES}

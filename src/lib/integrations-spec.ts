@@ -70,6 +70,8 @@ export const INTEGRATIONS: Record<ProviderKey, { title: string; blurb: string; f
       { name: 'invite_template', label: 'Invite template name', maxLength: 100, pattern: '[a-z0-9_]+', hint: 'An approved template for invites (students, teachers and parents). Body variables: {{1}} name of the person, {{2}} school name, {{3}} invite link. Empty: invites go by email only' },
       // not in legacy (2026-12-06)
       { name: 'invite_app_link', label: 'Invite template has {{4}}, the app link', kind: 'bool', hint: 'Turn on only after CM.com approves an invite template with a 4th body variable: the app install link (Android and iPhone go to the store). Off: the invite has 3 variables, as above' },
+      // not in legacy (2026-12-06): WhatsApp code for phone verification.
+      { name: 'verify_template', label: 'Verification code template (authentication; {{1}} = code)', maxLength: 100, pattern: '[a-z0-9_]+', hint: 'An approved AUTHENTICATION template with a copy-code button. Empty: phone verification is unavailable' },
       // not in legacy (2026-12-05): payment confirmation and invoice delivery.
       { name: 'payment_template', label: 'Payment confirmation template name', maxLength: 100, pattern: '[a-z0-9_]+', hint: 'An approved template sent after a successful payment. Body variables: {{1}} name, {{2}} amount with ₹, {{3}} plan, {{4}} invoice number. Empty: only the invoice template (if any) is sent' },
       { name: 'invoice_template', label: 'Invoice template name', maxLength: 100, pattern: '[a-z0-9_]+', hint: 'An approved template with the invoice link. Body variables: {{1}} name, {{2}} invoice number, {{3}} amount, {{4}} invoice download link (valid for 7 days). With only one of the two templates set, just that one message is sent' },

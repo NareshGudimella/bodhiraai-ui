@@ -1,7 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { api } from "./api";
+import { api, ApiError } from "./api";
 import { failure, forwardForm, type FormState } from "./action-result";
 
 /** Account settings (every role): POST /me/profile (multipart) and /me/password. */
@@ -66,5 +66,59 @@ export async function savePreferences(prefs: {
     await api("/me/preferences", { method: "PATCH", body: prefs });
   } catch {
     // Kept in this browser only until the next change.
+  }
+}
+
+/**
+ * not in legacy (2026-12-06): optional email / phone verification (WhatsApp for phone).
+ * The dev-only `data.code` the API returns is dropped here and never reaches the browser.
+ */
+export type SendCodeResult = {
+  ok: boolean;
+  message?: string;
+  sent_to?: string;
+  /** whatsapp_unavailable: no input is shown. */
+  unavailable?: boolean;
+  /** Set when the API says the channel is already verified. */
+  verified?: boolean;
+  retry_after?: number;
+};
+
+export async function sendContactCode(
+  channel: "email" | "phone",
+): Promise<SendCodeResult> {
+  try {
+    const r = await api<{ sent_to: string }>(`/me/verify/${channel}/send`, {
+      method: "POST",
+    });
+    return { ok: true, sent_to: r.sent_to };
+  } catch (e) {
+    if (e instanceof ApiError)
+      return {
+        ok: false,
+        message: e.errors?.[channel]?.[0] ?? e.message,
+        unavailable: e.code === "whatsapp_unavailable",
+        verified: e.code === "already_verified",
+      };
+    return { ok: false, message: "Could not send the code. Try again." };
+  }
+}
+
+export async function confirmContactCode(
+  channel: "email" | "phone",
+  _: FormState,
+  form: FormData,
+): Promise<FormState> {
+  try {
+    const code = form.get("code");
+    await api(`/me/verify/${channel}`, {
+      body: { code: typeof code === "string" ? code : "" },
+    });
+    return {
+      ok: true,
+      message: channel === "email" ? "Email verified." : "Phone number verified.",
+    };
+  } catch (e) {
+    return failure(e, "Could not verify the code.", form);
   }
 }

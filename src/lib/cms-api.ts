@@ -152,7 +152,7 @@ export type StudioOverview = {
 };
 
 export type SiteImagesData = {
-  main: Record<string, { path: string; label: string }[]>;
+  main: Record<string, { path: string; label: string; rec?: string }[]>;
   videos: { path: string; label: string; rec: string }[];
   overrides: Record<string, string>;
   can_browse_all: boolean;

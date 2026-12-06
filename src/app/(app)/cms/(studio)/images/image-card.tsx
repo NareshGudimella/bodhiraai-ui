@@ -7,7 +7,7 @@ import { replaceSiteImage, replaceSiteVideo, restoreSiteImage } from "@/lib/cms-
 import { FILE, checkFiles } from "@/lib/input-limits";
 import { checkImage } from "@/lib/shrink-image";
 
-type Image = { path: string; label: string; url: string; replaced: boolean; size: number | null };
+type Image = { path: string; label: string; rec?: string; url: string; replaced: boolean; size: number | null };
 const kb = (n: number | null) => (n === null ? "" : ` · ${Math.max(1, Math.round(n / 1024))} KB`);
 const firstError = (s: { errors?: Record<string, string[]>; message?: string; ok?: boolean } | undefined) =>
   s?.errors ? Object.values(s.errors)[0]?.[0] : s?.ok === false ? s.message : undefined;
@@ -27,6 +27,7 @@ export function ImageCard({ image }: { image: Image }) {
           {image.replaced ? <StatusPill tone="success">Replaced</StatusPill> : <StatusPill tone="neutral">Original</StatusPill>}
         </p>
         <p className="truncate text-ink-3" title={image.path}>{image.path}{kb(image.size)}</p>
+        {image.rec && <p className="text-ink-2">{image.rec}</p>}
         <form action={action} className="mt-auto flex flex-wrap items-center gap-2 border-t border-line pt-2.5">
           <input name="image" type="file" accept={FILE.image.accept} onChange={checkImage(FILE.image)} required aria-label={`New image for ${image.label}`} className="min-w-0 flex-1 text-xs" />
           <button type="submit" disabled={pending} className="rounded-lg bg-brand px-2.5 py-1 font-semibold text-on-brand transition hover:bg-brand-mid disabled:opacity-60">

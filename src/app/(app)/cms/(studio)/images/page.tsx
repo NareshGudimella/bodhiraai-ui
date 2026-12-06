@@ -21,15 +21,16 @@ export default async function SiteImagesPage({ searchParams }: PageProps<"/cms/i
   await requireRole(...WEBSITE);
   const params = toParams(await searchParams, ["folder", "page"]);
   const { main, videos, overrides, can_browse_all } = await siteImagesApi.index();
-  const describe = async (path: string, label?: string) => ({
+  const describe = async (path: string, label?: string, rec?: string) => ({
     path,
     label: label ?? path.split("/").pop()!,
+    rec,
     url: overrides[path] ?? `/${path}`,
     replaced: Boolean(overrides[path]),
     size: overrides[path] ? null : await fileSize(path),
   });
   const groups = await Promise.all(
-    Object.entries(main).map(async ([group, items]) => [group, await Promise.all(items.map((i) => describe(i.path, i.label)))] as const),
+    Object.entries(main).map(async ([group, items]) => [group, await Promise.all(items.map((i) => describe(i.path, i.label, i.rec)))] as const),
   );
 
   let browser = null;
