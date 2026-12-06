@@ -190,6 +190,8 @@ export function ClientShell({
       ]);
       // not in legacy (2026-12-05): a temporary password set by staff must be changed first.
       if (user.must_change_password) return router.replace("/app/change-password");
+      // not in legacy (2026-12-06): an unfinished stepped sign-up resumes at its step.
+      if (user.signup_step) return router.replace("/register/student");
       if (!shell.roles.includes(user.role))
         return router.replace(homeFor(user.role));
       const [nav, dict, prefs, goTo] = await Promise.all([

@@ -25,6 +25,8 @@ export type User = {
   locale: string | null;
   /** not in legacy (2026-12-05): a student added by their school who hasn't finished /app/onboarding. */
   onboarding_required?: boolean;
+  /** not in legacy (2026-12-06): the stepped sign-up step still to do (null = finished); a signed-in user with one goes to /register/student. */
+  signup_step?: string | null;
   /** not in legacy (2026-12-05): staff set a temporary password; /app/change-password comes first until it is changed. */
   must_change_password?: boolean;
   /** not in legacy: set for a branch manager (and a teacher or student placed in a branch). */
@@ -59,6 +61,7 @@ export const getCurrentUser = cache(async (): Promise<User> => {
 /** Authorise a dashboard: wrong role → that user's own home (legacy EnsureRole sends 403). */
 export async function requireRole(...roles: Role[]): Promise<User> {
   const user = await getCurrentUser();
+  if (user.signup_step) redirect('/register/student'); // not in legacy (2026-12-06): finish the stepped sign-up first
   if (!roles.includes(user.role)) redirect(homeFor(user.role));
   return user;
 }

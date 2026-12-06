@@ -86,7 +86,8 @@ export async function proxy(req: NextRequest) {
   const under = (p: string) => path === p || path.startsWith(`${p}/`);
   const guestPage = GUEST_ONLY.some((p) => under(p));
   // Signed-in users hitting /login or sign-up land on their dashboard (legacy `guest` middleware).
-  if (guestPage && token && role && !req.nextUrl.searchParams.has('expired')) {
+  // Not /register/student: a signed-in student may be mid sign-up (not in legacy, 2026-12-06); the page sends finished accounts home.
+  if (guestPage && token && role && !req.nextUrl.searchParams.has('expired') && !under('/register/student')) {
     return done(NextResponse.redirect(siteUrl(homeFor(role), req.nextUrl.href), 302));
   }
 

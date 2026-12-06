@@ -18,19 +18,23 @@ export async function login(_: LoginState | undefined, form: FormData): Promise<
   }
 
   let role: string;
+  let signupStep: string | null | undefined;
   try {
-    const data = await api<{ token: string; refresh_token?: string; user: { role: string } }>('/auth/login', {
+    const data = await api<{ token: string; refresh_token?: string; user: { role: string; signup_step?: string | null } }>('/auth/login', {
       // not in legacy (2026-12-05): `school` from a school's own sign-in page (/login/<slug>).
       body: { identifier, password, device: 'web', ...(form.get('school') && { school: String(form.get('school')) }) },
       token: null,
     });
     await setSession(data.token, data.user.role, data.refresh_token);
     role = data.user.role;
+    signupStep = data.user.signup_step;
   } catch (e) {
     if (e instanceof ApiError) return { identifier, message: e.message, errors: e.errors };
     return { identifier, message: 'Could not reach the server. Try again.' };
   }
 
+  // not in legacy (2026-12-06): an unfinished stepped sign-up resumes at its step, whatever `next` says.
+  if (signupStep) redirect('/register/student');
   const next = String(form.get('next') ?? '');
   redirect(safeNextPath(next) ?? homeFor(role)); // security: not in legacy (open redirect via /\host)
 }
