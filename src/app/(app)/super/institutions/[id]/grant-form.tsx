@@ -60,10 +60,11 @@ export function GrantForm({
             className={inputClass}
           />
         </Field>
+        {/* not in legacy (2026-12-06): the amount includes GST at the school rate; the invoice splits it out (the page has no rate to show). */}
         <Field
-          label="Amount (₹ paise)"
+          label="Amount (incl. GST)"
           error={e?.amount_paise}
-          hint="paise; ₹1 = 100"
+          hint="paise; ₹1 = 100; GST included"
         >
           <input
             key={`a${v?.amount_paise}`}

@@ -25,7 +25,7 @@ import { ROLE_LABELS, type Role } from "@/lib/roles";
 import type { Branch } from "@/lib/super-api";
 import { SECTIONS, personHref, sectionOf, type Section } from "@/lib/people";
 import { plural } from "../admin-kit";
-import { InviteActions } from "./invite";
+import { InviteActions, inviteSentText } from "./invite";
 import { ResetPasswordButton } from "@/components/reset-password";
 import { LinkForm } from "./link-form";
 import { ProfilePanel } from "./profile-panel";
@@ -205,6 +205,7 @@ export function PersonPage({
               <span className="block text-xs text-ink-3">
                 {[c.relation && cap(c.relation), c.phone, c.email].filter(Boolean).join(" · ")}
               </span>
+              {c.handled_by && <span className="block text-xs text-ink-3">Handled by {c.handled_by.name}</span>}
             </span>
             <ModalButton
               label="Add as parent"
@@ -324,6 +325,7 @@ export function PersonPage({
         actions={
           addLink || u.status === "invited" || ["student", "parent"].includes(u.role) ? (
             <>
+              {u.status === "invited" && u.invite && <span className="self-center text-xs text-ink-3">{inviteSentText(u.invite)}</span>}
               {u.status === "invited" && ["student", "teacher", "parent"].includes(u.role) && <InviteActions userId={u.id} />}
               {["student", "parent"].includes(u.role) && u.status !== "invited" && <ResetPasswordButton user={u} />}
               {addLink}

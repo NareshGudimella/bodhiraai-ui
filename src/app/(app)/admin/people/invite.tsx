@@ -15,6 +15,17 @@ export const sentText = (i: InviteInfo) => {
   return ch ? `Invite sent by ${ch}.` : "No message was sent (no email, or no WhatsApp set up). Share the link yourself.";
 };
 
+const day = (iso: string) =>
+  new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+/** not in legacy (2026-12-06): when the latest invite went out and when it expires, e.g. "Emailed 6 Dec, 10:30 am · expires 13 Dec, 10:30 am". */
+export const inviteSentText = (i: { sent_email_at: string | null; sent_whatsapp_at: string | null; expires_at: string | null }) =>
+  [
+    i.sent_email_at && `Emailed ${day(i.sent_email_at)}`,
+    i.sent_whatsapp_at && `WhatsApp ${day(i.sent_whatsapp_at)}`,
+    !i.sent_email_at && !i.sent_whatsapp_at && "Invite not sent",
+    i.expires_at && `expires ${day(i.expires_at)}`,
+  ].filter(Boolean).join(" · ");
+
 /** Copies `text`; false when the browser refuses (the caller then shows it). */
 export const copy = (text: string) => navigator.clipboard.writeText(text).then(() => true, () => false);
 

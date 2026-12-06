@@ -68,6 +68,12 @@ export async function SiteHeader() {
             </li>
           </ul>
           <div className="flex items-center gap-5">
+            {/* not in legacy (2026-12-06): the one install link; phones go straight to their store. */}
+            <a href="/get-app" className={cx("inline-flex items-center gap-2 whitespace-nowrap", TOPBAR_LINK)}>
+              <Icon name="smartphone" size={14} className="text-gold-bright" />
+              {/* Icon only on phones, so Sign In still fits. */}
+              <span className="max-sm:sr-only">Get the App</span>
+            </a>
             <a href={account.href} className={cx("inline-flex items-center gap-2 whitespace-nowrap", TOPBAR_LINK)}>
               <Icon name="user" size={14} className="text-gold-bright" />
               {account.label}

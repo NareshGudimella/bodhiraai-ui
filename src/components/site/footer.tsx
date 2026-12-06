@@ -106,6 +106,7 @@ const USEFUL_LINKS = [
   ["Blogs & Articles", "/blog"],
   ["FAQ", "/faq"],
   ["Plans & Pricing", "/pricing"],
+  ["Get the App", "/get-app"], // not in legacy (2026-12-06)
 ];
 /** Shown once, in the bottom bar. */
 const LEGAL_LINKS = [
@@ -139,11 +140,11 @@ export async function SiteFooter() {
   const address = setting("contact.address", "Pragathi Nagar, Hyderabad");
   const hours = setting("contact.hours", "Mon - Sat: 8:00 - 15:00");
   // not in legacy (2026-12-05): the Dun & Bradstreet D-U-N-S® Registered seal (Web Studio → Settings →
-  // D&B D-U-N-S® seal). Shown once a seal or QR image is uploaded, unless switched off; both open the
-  // company's D&B profile ("Profile Anywhere" floating seal, as D&B's installation guide describes).
+  // D&B D-U-N-S® seal). Uploads override the bundled D&B signature (seal + QR + profile line, 2026-12-06);
+  // shown unless switched off; it opens the company's D&B profile ("Profile Anywhere", per D&B's guide).
   const dnb = {
     url: setting("dnb.profile_url", DNB_PROFILE_URL),
-    seal: mediaUrl(setting("dnb.seal_image")),
+    seal: mediaUrl(setting("dnb.seal_image")) || asset("assets/img/dnb/duns-registered.jpg"),
     qr: mediaUrl(setting("dnb.qr_image")),
     on: !["0", "false"].includes(setting("dnb.enabled", "1")),
   };
@@ -190,18 +191,6 @@ export async function SiteFooter() {
                     );
                   })}
                 </ul>
-              )}
-              {dnb.on && (dnb.seal || dnb.qr) && (
-                <a
-                  href={dnb.url}
-                  target="_blank"
-                  rel="noopener"
-                  aria-label={`D-U-N-S® Registered: confirm ${siteName}'s Dun & Bradstreet profile (opens in a new tab)`}
-                  className="mt-5 inline-flex items-center gap-3 rounded-lg bg-white p-2 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold-bright"
-                >
-                  {dnb.seal && <img src={dnb.seal} alt="Dun & Bradstreet D-U-N-S® Registered seal" loading="lazy" decoding="async" className="block h-16 w-auto" />}
-                  {dnb.qr && <img src={dnb.qr} alt="QR code for the D-U-N-S® Registered profile" loading="lazy" decoding="async" className="block h-16 w-16" />}
-                </a>
               )}
             </div>
 
@@ -278,6 +267,18 @@ export async function SiteFooter() {
               ))}
             </div>
           </div>
+          {dnb.on && (dnb.seal || dnb.qr) && (
+            <a
+              href={dnb.url}
+              target="_blank"
+              rel="noopener"
+              aria-label={`D-U-N-S® Registered: confirm ${siteName}'s Dun & Bradstreet profile (opens in a new tab)`}
+              className="mb-10 inline-flex max-w-full items-center gap-3 rounded-lg bg-white p-2 max-md:mb-8 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold-bright"
+            >
+              {dnb.seal && <img src={dnb.seal} alt="Dun & Bradstreet D-U-N-S® Registered seal" loading="lazy" decoding="async" className="block h-auto max-h-[65px] w-auto max-w-full" />}
+              {dnb.qr && <img src={dnb.qr} alt="QR code for the D-U-N-S® Registered profile" loading="lazy" decoding="async" className="block h-16 w-16" />}
+            </a>
+          )}
         </div>
         <div className="border-t border-[rgba(255,255,255,.08)]">
           <div className="site-container flex flex-wrap justify-between gap-x-5 gap-y-2 py-5 max-md:justify-center max-md:text-center">

@@ -421,6 +421,7 @@ export function SchoolClient() {
             loginAsBack={
               me.role === "super_admin" ? `${base}?tab=admins` : undefined
             }
+            canReset={me.role === "super_admin"}
             onChanged={reloadAll}
           />
           {managers && (

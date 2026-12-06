@@ -74,7 +74,8 @@ export function usePageData<T>(
   usePaywallOn402(r.error);
   const gate: ReactNode =
     r.data !== null || (!r.loading && !r.error) ? null : r.loading ||
-      r.error?.status === 402 ? (
+      r.error?.status === 402 ||
+      r.error?.code === "password_change_required" ? ( // browserApi is already going to /app/change-password
       (skeleton ?? <PageSkeleton />)
     ) : (
       <LoadFailed error={r.error} what={what} reload={() => void r.reload()} />

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ResetAppearance } from "@/components/account/reset-appearance";
@@ -51,12 +50,10 @@ async function Body({ params }: Pick<PageProps<"/login/[school]">, "params">) {
         <LoginForm school={branding.slug} />
       </Suspense>
       {/* not in legacy (2026-12-05): on a phone, open the app on this school's sign-in, or get it. */}
-      {phone && (
-        <p className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-          <a href={appLoginUrl(branding.slug)} className={authLink}>Open in the Bodhira app</a>
-          <Link href={`/get-app/${branding.slug}`} className={authLink}>Get the app</Link>
-        </p>
-      )}
+      <p className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        {phone && <a href={appLoginUrl(branding.slug)} className={authLink}>Open in the Bodhira app</a>}
+        <a href={`/get-app/${branding.slug}`} className={authLink}>Get the app</a>
+      </p>
     </AuthShell>
   );
 }

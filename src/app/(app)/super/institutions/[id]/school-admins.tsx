@@ -48,11 +48,14 @@ export function SchoolAdmins({
   schoolId,
   admins,
   loginAsBack,
+  canReset,
   onChanged,
 }: {
   schoolId: number;
   admins: SchoolAdmin[];
   loginAsBack?: string;
+  /** not in legacy (2026-12-06): only super admins reset an admin's password (the API allows no one else). */
+  canReset: boolean;
   onChanged: () => void;
 }) {
   const add = (cls: string) => (
@@ -111,7 +114,9 @@ export function SchoolAdmins({
                     />
                   </ModalButton>
                   {/* not in legacy (2026-12-05): the same two options as everywhere (reset link, or a temporary password they must change). */}
-                  <ResetPasswordButton user={a} onDone={onChanged} className={small} />
+                  {canReset && (
+                    <ResetPasswordButton user={a} onDone={onChanged} className={small} />
+                  )}
                   <button
                     type="button"
                     onClick={() =>

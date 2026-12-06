@@ -6,6 +6,7 @@ import { AuthAlert } from "@/components/auth/auth-fields";
 import { authLink } from "@/components/auth/auth-styles";
 import { api, ApiError } from "@/lib/api";
 import type { Branding } from "@/lib/brand-theme";
+import { appLinkFor } from "@/lib/get-app";
 import { InviteForm } from "./invite-form";
 
 // A one-time link: kept out of search results.
@@ -73,6 +74,10 @@ async function Body({ params }: Pick<PageProps<"/invite/[token]">, "params">) {
               Next time, sign in at <span className="font-medium text-ink-2">{peek.branding.login_url}</span>
             </p>
           )}
+          {/* not in legacy (2026-12-06): the app, for this institute when it has its own page. */}
+          <p className="mt-3 text-center text-xs">
+            <a href={appLinkFor(peek.branding?.login_url)} className="font-medium text-primary hover:underline">Get the Bodhira app</a>
+          </p>
         </>
       ) : (
         <div className="mt-7">

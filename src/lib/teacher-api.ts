@@ -359,6 +359,7 @@ export const teacherApi = {
         relation: string | null;
         phone: string | null;
         email: string | null;
+        status: string;
       }[];
     }>(`/teacher/students/${seg(id)}`),
   liveScopes: () =>

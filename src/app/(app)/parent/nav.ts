@@ -23,6 +23,8 @@ const CHILD_PAGES: [string, string, string][] = [
   ["Performance", "/performance", "🏅"],
   ["Assignments", "/assignments", "📂"],
   ["Class & teachers", "/class", "🏫"],
+  // not in legacy (2026-12-06): study notes, as in the child header.
+  ["Notes", "/notes", "📒"],
 ];
 
 /**

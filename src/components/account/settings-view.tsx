@@ -14,6 +14,7 @@ import type { Session } from "@/lib/account-actions";
 import type { adminApi } from "@/lib/admin-api";
 import { AppearancePicker } from "./appearance-picker";
 import { CopyLink } from "@/app/(app)/admin/people/invite";
+import { appLinkFor } from "@/lib/get-app";
 import { BrandingPanel } from "./branding-panel";
 import { AvatarBadge, PasswordPanel, ProfilePanel } from "./settings-forms";
 import { InstitutionContact, SessionsPanel } from "./settings-extra";
@@ -264,6 +265,13 @@ export function SettingsView() {
               hint="Where you sign in. Keep the link handy."
             >
               <CopyLink url={user.school.branding.login_url} label="Sign-in link" button="Copy link" />
+            </Section>
+          )}
+
+          {/* not in legacy (2026-12-06): the install link, the institute's own when it has one. */}
+          {!isAdmin && (
+            <Section id="app" icon="📱" title="Get the mobile app" hint="Android and iPhone open the store; other devices see the download page.">
+              <CopyLink url={new URL(appLinkFor(user.school?.branding?.login_url), window.location.origin).href} label="App link" button="Copy link" />
             </Section>
           )}
 

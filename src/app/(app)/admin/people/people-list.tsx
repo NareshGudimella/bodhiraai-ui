@@ -32,7 +32,7 @@ import { SECTIONS, personHref, type Section } from "@/lib/people";
 import { academicYears, currentAcademicYear } from "@/lib/academic-year";
 import { LoginAsButton } from "@/components/login-as-button";
 import { plural } from "../admin-kit";
-import { InviteActions } from "./invite";
+import { InviteActions, inviteSentText } from "./invite";
 import { ResetPasswordButton } from "@/components/reset-password";
 
 /** not in legacy (2026-11-29): quick filters by account status and last sign-in. */
@@ -819,6 +819,7 @@ function UserRow({
         >
           {STATUS[u.status] ?? u.status}
         </StatusPill>
+        {u.status === "invited" && u.invite && <p className="mt-1 text-xs text-ink-3">{inviteSentText(u.invite)}</p>}
       </td>
       <td className="text-right">
         <div className="flex justify-end gap-1.5">

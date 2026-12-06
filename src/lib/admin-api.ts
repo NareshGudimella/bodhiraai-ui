@@ -21,6 +21,8 @@ export type AdminUserRow = {
   /** not in legacy: the branch (null = the whole institution). */
   branch_id?: number | null;
   branch?: BranchRef | null;
+  /** not in legacy (2026-12-06): an invited user's latest invite (when it was sent, when it expires). */
+  invite?: { sent_email_at: string | null; sent_whatsapp_at: string | null; expires_at: string | null } | null;
   /** not in legacy (2026-11-29): the list's extra columns. */
   last_login_at?: string | null;
   created_at?: string | null;
@@ -39,7 +41,10 @@ export type AdminUserRow = {
 
 export type BranchRef = { id: number; public_id: string; name: string; code: string | null };
 
-export type ParentContactRequest = { id: number; name: string; phone: string | null; email: string | null; relation: string | null; created_at: string };
+export type ParentContactRequest = { id: number; name: string; phone: string | null; email: string | null; relation: string | null; created_at: string;
+  /** not in legacy (2026-12-06): who linked or dismissed it. */
+  handled_by?: { id: number; name: string } | null;
+};
 
 export type AdminUser = AdminUserRow & {
   username: string | null;

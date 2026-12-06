@@ -27,5 +27,8 @@ export function playUrl(url: string, school: string | null, ref: string | null) 
   return `${url}${url.includes('?') ? '&' : '?'}referrer=${encodeURIComponent(referrer)}`;
 }
 
+/** An institute's sign-in link (…/login/<slug>) → its app link (…/get-app/<slug>); none → the plain /get-app. */
+export const appLinkFor = (loginUrl: string | null | undefined) => (loginUrl ? loginUrl.replace(/\/login\/([^/]+)$/, '/get-app/$1') : '/get-app');
+
 /** bodhira://login/<slug>: opens the app on that school's sign-in. */
 export const appLoginUrl = (slug: string) => `bodhira://login/${slug}`;

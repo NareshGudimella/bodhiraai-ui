@@ -7,6 +7,7 @@ import { inkOn, type BrandTheme } from "@/lib/brand-theme";
 import { BrowserApiError, browserApi } from "@/lib/browser-api";
 import { uploadBrandingLogo } from "@/lib/branding-actions";
 import { FILE } from "@/lib/input-limits";
+import { appLinkFor } from "@/lib/get-app";
 import { checkImage } from "@/lib/shrink-image";
 import { useBrowserData } from "@/lib/use-browser-data";
 
@@ -157,7 +158,7 @@ function Form({ data, slug, schoolName, reload }: { data: Data; slug?: string; s
           <div className="space-y-5 border-t border-line pt-5">
             <CopyLink title="Your students' sign-in page" hint="Share this link with your students and put it on your school website. It shows your name and logo." label="Sign-in link" link={link} />
             {/* not in legacy (2026-12-05): the install link; phones go to their store, others see your branded download page. */}
-            <CopyLink title="Your app link" hint="Send this to students and parents: Android and iPhone go to the store, other devices see your download page." label="App link" link={link.replace("/login/", "/get-app/")} />
+            <CopyLink title="Your app link" hint="Send this to students and parents: Android and iPhone go to the store, other devices see your download page." label="App link" link={appLinkFor(link)} />
           </div>
         )}
       </div>

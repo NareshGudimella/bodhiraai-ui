@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/site/icons";
 import { SITE_STATS } from "@/lib/site-stats";
 import { BrandHead } from "@/components/brand-head";
+import { SiteLogo } from "@/components/site-logo";
 import { authVars, type Branding } from "@/lib/brand-theme";
 import { preferWebp } from "@/lib/webp";
 
@@ -119,8 +120,7 @@ export function AuthShell({
             href="/"
             className="inline-flex w-fit rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(color:--auth-gold-bright)"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element -- static logo */}
-            <img src="/assets/img/logo/bodhira-logo-light.png" alt="Bodhira.ai home" width={1517} height={324} className="h-8 w-auto sm:h-9" />
+            <SiteLogo path="assets/img/logo/bodhira-logo-light.png" alt="Bodhira.ai home" width={1517} height={324} className="h-8 w-auto sm:h-9" />
           </a>
 
           <div className="max-w-xl">

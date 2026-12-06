@@ -13,6 +13,7 @@
     "test:charts": "node --test scripts/chart-scale.test.mjs",
     "test:plans": "node --test scripts/plan-savings.test.mjs",
     "test:session": "node --test scripts/session-refresh.test.mjs",
+    "test:titles": "node --test scripts/title-suffix.test.mjs",
     "cf:build": "opennextjs-cloudflare build && node scripts/cf-assets-headers.mjs",
     "cf:preview": "opennextjs-cloudflare preview",
     "cf:deploy": "opennextjs-cloudflare deploy",

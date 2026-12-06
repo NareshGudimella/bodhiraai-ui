@@ -143,6 +143,15 @@ export async function browserApi<T>(
     code?: string;
     errors?: Record<string, string[]>;
   } | null;
+  // not in legacy (2026-12-06): a temporary password set by staff must be changed first; the API refuses everything else until then.
+  if (
+    res.status === 403 &&
+    body?.code === "password_change_required" &&
+    window.location.pathname !== "/app/change-password"
+  )
+    // A full page load, as signInAgain() does: nothing from this page should keep running.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/app/change-password");
   if (!res.ok || body?.success === false) {
     throw new BrowserApiError(
       body?.message ?? "Something went wrong. Try again.",

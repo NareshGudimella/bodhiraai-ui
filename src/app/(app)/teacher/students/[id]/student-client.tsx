@@ -284,7 +284,12 @@ export function TeacherStudentClient() {
                           ✉️ Email
                         </a>
                       )}
-                      <ResetPasswordButton user={{ id: par.id, name: par.name, status: "active" }} className={heroSecondary} />
+                      {/* not in legacy (2026-12-06): an invited parent has no password yet, so no reset. */}
+                      {par.status === "invited" ? (
+                        <span className="self-center text-xs text-ink-3">Invite pending</span>
+                      ) : (
+                        <ResetPasswordButton user={par} className={heroSecondary} />
+                      )}
                     </div>
                   </li>
                 ))}
