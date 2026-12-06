@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BROWSER_API_URL, accessToken } from "@/lib/browser-api";
+import { browserApiUrl, accessToken } from "@/lib/browser-api";
 
 /** not in legacy (2026-12-05): downloads an institution invoice PDF (the API checks it is this school's own). */
 export function InvoiceDownload({ id, number }: { id: number; number: string }) {
@@ -11,7 +11,7 @@ export function InvoiceDownload({ id, number }: { id: number; number: string }) 
     setBusy(true);
     setErr(false);
     try {
-      const res = await fetch(new URL(`${BROWSER_API_URL}/admin/billing/invoices/${id}/download`, window.location.origin), {
+      const res = await fetch(new URL(`${browserApiUrl()}/admin/billing/invoices/${id}/download`, window.location.origin), {
         headers: { Authorization: `Bearer ${await accessToken()}` },
       });
       if (!res.ok) throw new Error();

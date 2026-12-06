@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { secondaryButtonClass } from "@/components/ui";
-import { BROWSER_API_URL, accessToken } from "@/lib/browser-api";
+import { browserApiUrl, accessToken } from "@/lib/browser-api";
 
 // not in legacy (2026-12-05): small pieces shared by the Login activity and Audit log pages.
 export type Person = { id: number; name: string | null; email: string | null; role: string | null };
@@ -41,7 +41,7 @@ export function CsvButton({ path, params, file }: { path: string; params: Record
     setBusy(true);
     setErr(null);
     try {
-      const url = new URL(`${BROWSER_API_URL}${path}`, window.location.origin);
+      const url = new URL(`${browserApiUrl()}${path}`, window.location.origin);
       for (const [k, v] of Object.entries(params)) if (v) url.searchParams.set(k, v);
       const res = await fetch(url, { headers: { Authorization: `Bearer ${await accessToken()}` } });
       if (!res.ok) throw new Error();

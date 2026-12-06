@@ -9,7 +9,7 @@ import { EmptyState, PageHero, Panel, Segmented, StatusPill, heroSecondary } fro
 import { Pagination, toParams } from "@/components/list-tools";
 import { secondaryButtonClass } from "@/components/ui";
 import type { PageMeta } from "@/lib/admin-api";
-import { BROWSER_API_URL, accessToken } from "@/lib/browser-api";
+import { browserApiUrl, accessToken } from "@/lib/browser-api";
 import { paise } from "@/lib/money";
 import { useBrowserData } from "@/lib/use-browser-data";
 import { SplitBar } from "../dashboard-parts";
@@ -338,7 +338,7 @@ function Transactions({ tx, params, range, status, q, go }: { tx: ReturnType<typ
     setBusy(true);
     setErr(null);
     try {
-      const url = new URL(`${BROWSER_API_URL}/super/payments/transactions.csv`, window.location.origin);
+      const url = new URL(`${browserApiUrl()}/super/payments/transactions.csv`, window.location.origin);
       for (const k of ["status", "gateway", "kind", "q"]) if (params.get(k)) url.searchParams.set(k, params.get(k)!);
       // The range shown (7/30/90 days) is not in the URL: send it explicitly.
       url.searchParams.set("from", range.from);

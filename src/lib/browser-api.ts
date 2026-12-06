@@ -9,13 +9,21 @@
  *  - production: this site's own /api/v1, which the Cloudflare Worker forwards to the API at the
  *    edge with X-Proxy-Secret and the visitor's IP (worker/index.ts): no Next server, no CORS;
  *  - development (no Worker): the local API;
- *  - NEXT_PUBLIC_API_URL (build time) overrides both, e.g. a Cloudflare-proxied API host.
+ *  - NEXT_PUBLIC_API_URL (build time; production: https://api.bodhiraai.com/api/v1) is used
+ *    on the signed-in pages under /app only (not in legacy, 2026-12-06): the API lets that
+ *    browser origin in without the proxy secret (CORS_ORIGINS). The public site keeps /api/v1.
  */
-export const BROWSER_API_URL =
-  process.env.NEXT_PUBLIC_API_URL ??
-  (process.env.NODE_ENV === "development"
+const DEFAULT_API_URL =
+  process.env.NODE_ENV === "development"
     ? "http://localhost:4000/api/v1"
-    : "/api/v1");
+    : "/api/v1";
+
+export function browserApiUrl(
+  pathname: string = window.location.pathname,
+): string {
+  const direct = process.env.NEXT_PUBLIC_API_URL;
+  return direct && /^\/app(\/|$)/.test(pathname) ? direct : DEFAULT_API_URL;
+}
 const EARLY_MS = 60_000;
 
 export class BrowserApiError extends Error {
@@ -117,7 +125,7 @@ export async function browserApi<T>(
   } = {},
   retried = false,
 ): Promise<Envelope<T>> {
-  const url = new URL(`${BROWSER_API_URL}${path}`, window.location.origin);
+  const url = new URL(`${browserApiUrl()}${path}`, window.location.origin);
   for (const [k, v] of Object.entries(init.query ?? {}))
     if (v !== undefined && v !== null && v !== "")
       url.searchParams.set(k, String(v));

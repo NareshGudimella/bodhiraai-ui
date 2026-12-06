@@ -12,7 +12,7 @@ import { Pagination, toParams } from "@/components/list-tools";
 import { Select } from "@/components/select";
 import { buttonClass, secondaryButtonClass } from "@/components/ui";
 import type { PageMeta } from "@/lib/admin-api";
-import { BROWSER_API_URL, accessToken } from "@/lib/browser-api";
+import { browserApiUrl, accessToken } from "@/lib/browser-api";
 import { paise } from "@/lib/money";
 
 /**
@@ -113,7 +113,7 @@ export function ReportView({ base, apiBase, report }: { base: string; apiBase: s
     setBusy(true);
     setErr(null);
     try {
-      const url = new URL(`${BROWSER_API_URL}${apiBase}/${report}.csv`, window.location.origin);
+      const url = new URL(`${browserApiUrl()}${apiBase}/${report}.csv`, window.location.origin);
       // the applied range (the defaults too) so the file matches the screen
       for (const [k, v] of Object.entries({ ...(meta?.filters ?? {}), ...Object.fromEntries(params) })) if (v && k !== "page") url.searchParams.set(k, v);
       const r = await fetch(url, { headers: { Authorization: `Bearer ${await accessToken()}` } });
