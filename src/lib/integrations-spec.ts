@@ -13,6 +13,10 @@ export type IntegrationField = {
   options?: [string, string][];
   /** payments: shown only for this gateway */
   gateway?: string;
+  /** secret: a multi-line field that can also be filled from a chosen .json file (read in the browser, never uploaded). Not in legacy (2026-12-06). */
+  multiline?: boolean;
+  /** secret: the name of a saved plain value to show once it is set, e.g. "Configured · <client_email>". */
+  shows?: string;
   /** Needed for the provider to count as configured (the API's isConfigured). */
   required?: boolean;
 };
@@ -23,7 +27,7 @@ export type IntegrationMeta = { icon: string; powers: string[]; fallback: string
 /** Bucket names (3 to 63 lowercase letters, digits and dashes). */
 const BUCKET = '[a-z0-9][a-z0-9\\-]{1,61}[a-z0-9]';
 
-export const PROVIDERS = ['storage', 'sms', 'whatsapp', 'payments', 'ai'] as const;
+export const PROVIDERS = ['storage', 'sms', 'whatsapp', 'firebase', 'payments', 'ai'] as const;
 export type ProviderKey = (typeof PROVIDERS)[number];
 
 export const INTEGRATIONS: Record<ProviderKey, { title: string; blurb: string; fields: IntegrationField[]; test?: string; meta: IntegrationMeta }> = {
@@ -79,6 +83,18 @@ export const INTEGRATIONS: Record<ProviderKey, { title: string; blurb: string; f
     ],
     test: 'Send test WhatsApp',
     meta: { icon: '💬', powers: ['WhatsApp messages to parents, students and staff'], fallback: 'No WhatsApp messages are sent.', docs: ['CM.com WhatsApp docs', 'https://docs.cm.com/messaging/whatsapp'] },
+  },
+  // not in legacy (2026-12-06): push notifications through Firebase Cloud Messaging.
+  firebase: {
+    title: 'Push notifications (Firebase)',
+    blurb: 'Push notifications to the mobile apps through Firebase Cloud Messaging.',
+    fields: [
+      { name: 'enabled', label: 'Push notifications enabled', kind: 'bool', required: true },
+      { name: 'project_id', required: true, label: 'Firebase project ID', maxLength: 40, pattern: '[a-z0-9\\-]{4,40}', hint: 'Filled from the key file when you choose or paste it' },
+      { name: 'service_account', required: true, label: 'Service account JSON (Firebase → Project settings → Service accounts → Generate new private key)', kind: 'secret', multiline: true, shows: 'client_email', maxLength: 5000 },
+    ],
+    test: 'Test service account',
+    meta: { icon: '🔔', powers: ['Push notifications on the student, teacher and parent apps'], fallback: 'No push notifications are sent; notifications still appear in the app.', docs: ['Firebase console', 'https://console.firebase.google.com/'] },
   },
   payments: {
     title: 'Payments',

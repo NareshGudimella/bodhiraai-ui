@@ -15,6 +15,30 @@ import { digitsOnly, phoneProps } from "@/lib/input-limits";
 
 type Spec = (typeof INTEGRATIONS)[keyof typeof INTEGRATIONS];
 
+/** not in legacy (2026-12-06): why a Firebase key file is unusable, or its project and account. */
+function checkKey(
+  text: string,
+): { error: string } | { project: string; email: string } {
+  let k: Record<string, unknown> | null = null;
+  try {
+    k = JSON.parse(text) as Record<string, unknown> | null;
+  } catch {}
+  if (!k || typeof k !== "object") return { error: "This is not valid JSON." };
+  if (k.type !== "service_account")
+    return { error: 'The key file must have "type": "service_account".' };
+  if (
+    typeof k.client_email !== "string" ||
+    !k.client_email ||
+    typeof k.private_key !== "string" ||
+    !k.private_key
+  )
+    return { error: "The key file needs client_email and private_key." };
+  return {
+    project: typeof k.project_id === "string" ? k.project_id : "",
+    email: k.client_email,
+  };
+}
+
 function SecretInput({
   provider,
   f,
@@ -30,20 +54,76 @@ function SecretInput({
 }) {
   const [pending, start] = useTransition();
   const [result, setResult] = useState<FormState>();
+  const [key, setKey] = useState<ReturnType<typeof checkKey>>();
+  // Validates what is in the textarea; fills the project ID (when empty) from it.
+  const inspect = (ta: HTMLTextAreaElement) => {
+    const r = ta.value.trim() === "" ? undefined : checkKey(ta.value);
+    ta.setCustomValidity(r && "error" in r ? r.error : "");
+    setKey(r);
+    const project = ta.form?.elements.namedItem("project_id");
+    if (
+      r &&
+      "project" in r &&
+      r.project &&
+      project instanceof HTMLInputElement &&
+      !project.value
+    )
+      project.value = r.project;
+  };
   return (
-    <div>
+    <div className={f.multiline ? "sm:col-span-2" : undefined}>
       <Field
         label={f.label}
         error={error}
         hint="Leave blank to keep the saved value"
       >
-        <input
-          name={f.name}
-          type="password"
-          maxLength={f.maxLength ?? 500}
-          autoComplete="new-password"
-          className={inputClass}
-        />
+        {f.multiline ? (
+          <>
+            <textarea
+              name={f.name}
+              rows={6}
+              spellCheck={false}
+              maxLength={f.maxLength ?? 5000}
+              autoComplete="off"
+              onChange={(ev) => inspect(ev.target)}
+              className={`${inputClass} font-mono text-xs`}
+            />
+            <input
+              type="file"
+              accept=".json,application/json"
+              aria-label={`Choose the ${f.name.replace("_", " ")} .json file`}
+              className="mt-2 block text-xs"
+              onChange={async (ev) => {
+                const file = ev.target.files?.[0];
+                const ta = ev.target.form?.elements.namedItem(f.name);
+                if (!file || !(ta instanceof HTMLTextAreaElement)) return;
+                // Read in the browser only; the text goes to the field above, not to any upload.
+                ta.value = file.size > 20_000 ? "" : await file.text();
+                if (file.size > 20_000)
+                  setKey({ error: "This file is too big to be a key file." });
+                else inspect(ta);
+              }}
+            />
+            {key && (
+              <p
+                role="status"
+                className={`mt-1 text-xs ${"error" in key ? "text-danger" : "text-success"}`}
+              >
+                {"error" in key
+                  ? key.error
+                  : `Key file accepted${key.project ? ` · project ${key.project}` : ""} · ${key.email}`}
+              </p>
+            )}
+          </>
+        ) : (
+          <input
+            name={f.name}
+            type="password"
+            maxLength={f.maxLength ?? 500}
+            autoComplete="new-password"
+            className={inputClass}
+          />
+        )}
       </Field>
       <span className="mt-1 flex items-center gap-3 text-xs">
         <span
@@ -121,7 +201,9 @@ export function IntegrationCard({
         if (typeof v !== "string") continue; // not rendered (other payments gateway)
         if (f.kind === "secret") {
           if (v !== "") body[f.name] = v; // empty keeps the stored secret
-        } else if (f.kind === "bool") body[f.name] = v === "1";
+        } // The hidden "0" comes first, so form.get() never saw the checked "1" (a legacy-free panel bug, fixed 2026-12-06).
+        else if (f.kind === "bool")
+          body[f.name] = form.getAll(f.name).includes("1");
         else if (f.kind === "int")
           body[f.name] = v.trim() === "" ? null : Number(v);
         else body[f.name] = v.trim();
@@ -395,7 +477,11 @@ export function IntegrationCard({
                   const secret = f.kind === "secret";
                   const [text, set] = secret
                     ? [
-                        item.secrets[f.name] ? "Saved ••••••••" : "Not set",
+                        item.secrets[f.name]
+                          ? f.shows && item.values[f.shows]
+                            ? `Configured · ${String(item.values[f.shows])}`
+                            : "Saved ••••••••"
+                          : "Not set",
                         !!item.secrets[f.name],
                       ]
                     : shown(f, item.values[f.name]);
