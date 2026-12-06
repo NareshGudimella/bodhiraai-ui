@@ -35,12 +35,21 @@ export function IntegrationsClient() {
   const mailReq = useBrowserData<MailSettings>("/super/mail-settings");
   if (gate || !items || mailReq.loading) return gate ?? <PageSkeleton />;
   const mail = mailReq.data; // a failed mail request leaves the tile as "not saved", as before
-  const mailOk = !!mail && mail.source !== "none" && mail.mailer === "smtp";
+  const mailOk =
+    !!mail &&
+    mail.source !== "none" &&
+    (mail.mailer === "smtp" || mail.mailer === "ses");
+  // not in legacy (2026-12-06): the card names the active provider
+  const mailName = !mailOk
+    ? "Email (SMTP or Amazon SES)"
+    : mail.mailer === "ses"
+      ? "Email · Amazon SES"
+      : "Email · SMTP";
   const tiles: Tile[] = [
     {
       key: "email",
       icon: "✉️",
-      name: "Email (SMTP)",
+      name: mailName,
       ok: mailOk,
       status: mailOk
         ? "Configured"

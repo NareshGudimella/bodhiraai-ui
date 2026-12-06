@@ -18,6 +18,9 @@ type Values = Partial<
     | "port"
     | "encryption"
     | "username"
+    | "region"
+    | "access_key_id"
+    | "config_set"
     | "from_address"
     | "from_name",
     string
@@ -31,6 +34,10 @@ const MAIL_FIELDS = [
   "encryption",
   "username",
   "password",
+  "region",
+  "access_key_id",
+  "secret_access_key",
+  "config_set",
   "from_address",
   "from_name",
 ];
@@ -39,11 +46,13 @@ const MAIL_FIELDS = [
 export function MailSettingsForm({
   initial,
   passwordSet,
+  secretSet,
   onCancel,
   onSaved,
 }: {
   initial: Values;
   passwordSet: boolean;
+  secretSet: boolean;
   onCancel?: () => void;
   onSaved: () => void;
 }) {
@@ -67,6 +76,7 @@ export function MailSettingsForm({
   );
   const e = state?.errors ?? {};
   const v: Values = { ...initial, ...state?.values };
+  const [mailer, setMailer] = useState(v.mailer ?? "smtp");
   return (
     <form action={action} className="space-y-4" key={JSON.stringify(v)}>
       <Field
@@ -76,75 +86,157 @@ export function MailSettingsForm({
       >
         <Select
           name="mailer"
-          defaultValue={v.mailer ?? "smtp"}
+          value={mailer}
+          onChange={(ev) => setMailer(ev.target.value)}
           className={inputClass}
         >
           <option value="smtp">SMTP</option>
+          <option value="ses">Amazon SES</option>
           <option value="log">Log (development)</option>
         </Select>
       </Field>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="sm:col-span-2">
-          <Field label="SMTP host" error={e.host}>
-            <input
-              name="host"
-              maxLength={L.emailSetting}
-              autoComplete="off"
-              spellCheck={false}
-              defaultValue={v.host}
-              className={inputClass}
-            />
-          </Field>
+      {mailer === "ses" && (
+        <div className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field
+              label="AWS region"
+              error={e.region}
+              hint="Where the sending identity is verified, e.g. ap-south-1"
+            >
+              <input
+                name="region"
+                required
+                maxLength={30}
+                placeholder="ap-south-1"
+                autoComplete="off"
+                spellCheck={false}
+                defaultValue={v.region}
+                className={inputClass}
+              />
+            </Field>
+            <Field
+              label="Configuration set (optional)"
+              error={e.config_set}
+              hint="SES configuration set for event tracking"
+            >
+              <input
+                name="config_set"
+                maxLength={64}
+                autoComplete="off"
+                spellCheck={false}
+                defaultValue={v.config_set}
+                className={inputClass}
+              />
+            </Field>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field
+              label="Access key ID (optional)"
+              error={e.access_key_id}
+              hint="Leave both keys empty to use the server's AWS role (needs ses:SendRawEmail)"
+            >
+              <input
+                name="access_key_id"
+                maxLength={128}
+                autoComplete="off"
+                spellCheck={false}
+                defaultValue={v.access_key_id}
+                className={inputClass}
+              />
+            </Field>
+            <Field
+              label="Secret access key (optional)"
+              error={e.secret_access_key}
+              hint="Leave blank to keep the saved value. Set together with the access key ID"
+            >
+              <input
+                name="secret_access_key"
+                type="password"
+                maxLength={500}
+                autoComplete="new-password"
+                className={inputClass}
+              />
+              <span
+                className={`mt-1.5 block text-xs font-medium ${secretSet ? "text-success" : "text-ink-3"}`}
+              >
+                Secret key: {secretSet ? "set ✓" : "not set"}
+              </span>
+            </Field>
+          </div>
+          <p className="rounded-xl bg-page px-4 py-3 text-xs text-ink-2 ring-1 ring-inset ring-line">
+            Verify the sending domain in Amazon SES (DKIM), and request
+            production access to leave the sandbox (until then SES only sends to
+            verified recipients). The region must be the one where the identity
+            is verified.
+          </p>
         </div>
-        <Field label="Port" error={e.port}>
-          <input
-            name="port"
-            {...numberProps(N.port)}
-            defaultValue={v.port}
-            className={inputClass}
-          />
-        </Field>
-      </div>
-      <Field label="Encryption" error={e.encryption}>
-        <Select
-          name="encryption"
-          defaultValue={v.encryption ?? "none"}
-          className={inputClass}
-        >
-          <option value="tls">TLS (STARTTLS, usually port 587)</option>
-          <option value="ssl">SSL (implicit, usually port 465)</option>
-          <option value="none">None</option>
-        </Select>
-      </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Username" error={e.username}>
-          <input
-            name="username"
-            maxLength={L.emailSetting}
-            autoComplete="off"
-            defaultValue={v.username}
-            className={inputClass}
-          />
-        </Field>
-        <Field
-          label="Password"
-          error={e.password}
-          hint="Leave blank to keep the saved password"
-        >
-          <input
-            name="password"
-            type="password"
-            maxLength={500}
-            autoComplete="new-password"
-            className={inputClass}
-          />
-          <span
-            className={`mt-1.5 block text-xs font-medium ${passwordSet ? "text-success" : "text-ink-3"}`}
-          >
-            Password: {passwordSet ? "set ✓" : "not set"}
-          </span>
-        </Field>
-      </div>
+      )}
+      {mailer === "smtp" && (
+        <>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="sm:col-span-2">
+              <Field label="SMTP host" error={e.host}>
+                <input
+                  name="host"
+                  maxLength={L.emailSetting}
+                  autoComplete="off"
+                  spellCheck={false}
+                  defaultValue={v.host}
+                  className={inputClass}
+                />
+              </Field>
+            </div>
+            <Field label="Port" error={e.port}>
+              <input
+                name="port"
+                {...numberProps(N.port)}
+                defaultValue={v.port}
+                className={inputClass}
+              />
+            </Field>
+          </div>
+          <Field label="Encryption" error={e.encryption}>
+            <Select
+              name="encryption"
+              defaultValue={v.encryption ?? "none"}
+              className={inputClass}
+            >
+              <option value="tls">TLS (STARTTLS, usually port 587)</option>
+              <option value="ssl">SSL (implicit, usually port 465)</option>
+              <option value="none">None</option>
+            </Select>
+          </Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Username" error={e.username}>
+              <input
+                name="username"
+                maxLength={L.emailSetting}
+                autoComplete="off"
+                defaultValue={v.username}
+                className={inputClass}
+              />
+            </Field>
+            <Field
+              label="Password"
+              error={e.password}
+              hint="Leave blank to keep the saved password"
+            >
+              <input
+                name="password"
+                type="password"
+                maxLength={500}
+                autoComplete="new-password"
+                className={inputClass}
+              />
+              <span
+                className={`mt-1.5 block text-xs font-medium ${passwordSet ? "text-success" : "text-ink-3"}`}
+              >
+                Password: {passwordSet ? "set ✓" : "not set"}
+              </span>
+            </Field>
+          </div>
+        </>
+      )}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="From address" error={e.from_address}>
           <input
@@ -214,11 +306,13 @@ const ENCRYPTION: Record<string, string> = {
 export function MailSettingsPanel({
   initial,
   passwordSet,
+  secretSet,
   startEditing,
   onSaved,
 }: {
   initial: Values;
   passwordSet: boolean;
+  secretSet: boolean;
   startEditing: boolean;
   onSaved: () => void;
 }) {
@@ -233,7 +327,7 @@ export function MailSettingsPanel({
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4">
         <div className="min-w-0">
           <h2 id="smtp-title" className="text-base font-semibold text-ink">
-            SMTP server
+            {v.mailer === "ses" ? "Amazon SES" : "SMTP server"}
           </h2>
           <p className="mt-0.5 text-sm text-ink-2">
             {editing
@@ -255,41 +349,67 @@ export function MailSettingsPanel({
           <MailSettingsForm
             initial={initial}
             passwordSet={passwordSet}
+            secretSet={secretSet}
             onCancel={() => setEditing(false)}
             onSaved={onSaved}
           />
         ) : (
           <DetailList
             items={[
-              ["Mailer", v.mailer === "log" ? "Log (development)" : "SMTP"],
               [
-                "SMTP host",
-                v.host ? (
-                  <span className="font-mono text-[13px]">{v.host}</span>
-                ) : (
-                  none()
-                ),
+                "Mailer",
+                v.mailer === "log"
+                  ? "Log (development)"
+                  : v.mailer === "ses"
+                    ? "Amazon SES"
+                    : "SMTP",
               ],
-              ["Port", none(v.port)],
-              [
-                "Encryption",
-                ENCRYPTION[v.encryption ?? "none"] ?? v.encryption,
-              ],
-              ["Username", none(v.username)],
-              [
-                "Password",
-                passwordSet ? (
-                  <span className="inline-flex items-center gap-1.5 text-success">
-                    <span
-                      aria-hidden
-                      className="size-1.5 rounded-full bg-success"
-                    />
-                    Set ••••••••
-                  </span>
-                ) : (
-                  <span className="text-ink-3">Not set</span>
-                ),
-              ],
+              ...(v.mailer === "ses"
+                ? ([
+                    ["AWS region", none(v.region)],
+                    [
+                      "Credentials",
+                      v.access_key_id ? (
+                        <span className="font-mono text-[13px]">
+                          {v.access_key_id}
+                          {secretSet ? " · secret set" : ""}
+                        </span>
+                      ) : (
+                        "Server's AWS role"
+                      ),
+                    ],
+                    ["Configuration set", none(v.config_set)],
+                  ] as [string, React.ReactNode][])
+                : ([
+                    [
+                      "SMTP host",
+                      v.host ? (
+                        <span className="font-mono text-[13px]">{v.host}</span>
+                      ) : (
+                        none()
+                      ),
+                    ],
+                    ["Port", none(v.port)],
+                    [
+                      "Encryption",
+                      ENCRYPTION[v.encryption ?? "none"] ?? v.encryption,
+                    ],
+                    ["Username", none(v.username)],
+                    [
+                      "Password",
+                      passwordSet ? (
+                        <span className="inline-flex items-center gap-1.5 text-success">
+                          <span
+                            aria-hidden
+                            className="size-1.5 rounded-full bg-success"
+                          />
+                          Set ••••••••
+                        </span>
+                      ) : (
+                        <span className="text-ink-3">Not set</span>
+                      ),
+                    ],
+                  ] as [string, React.ReactNode][])),
               ["From address", none(v.from_address)],
               ["From name", none(v.from_name)],
             ]}

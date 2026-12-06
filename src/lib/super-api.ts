@@ -140,12 +140,17 @@ export type Enquiry = {
 /** not in legacy: the platform's outgoing-mail settings. The password is write-only. */
 export type MailSettings = {
   source: 'database' | 'none';
-  mailer: 'smtp' | 'log';
+  mailer: 'smtp' | 'ses' | 'log';
   host: string | null;
   port: number | null;
   encryption: 'tls' | 'ssl' | 'none';
   username: string | null;
   password_set: boolean;
+  // not in legacy (2026-12-06): Amazon SES; the secret access key is write-only
+  region: string | null;
+  access_key_id: string | null;
+  secret_set: boolean;
+  config_set: string | null;
   from_address: string;
   from_name: string | null;
   updated_at: string | null;

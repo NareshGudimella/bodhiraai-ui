@@ -34,7 +34,7 @@ export const SUPER_NAV: NavItem[] = [
   { label: "System health", href: "/app/system/health", icon: "🩺", group: "System" },
   { label: "Video processing", href: "/app/system/video-processing", icon: "🎞️", group: "System" },
   { label: "Integrations", href: "/app/system/integrations", icon: "🔌", group: "System" },
-  { label: "Email (SMTP)", href: "/app/system/email", icon: "✉️", group: "System" },
+  { label: "Email (SMTP or Amazon SES)", href: "/app/system/email", icon: "✉️", group: "System" },
   // not in legacy (2026-12-05): sign-in history and the audit log (super admin only).
   { label: "Login activity", href: "/app/login-activity", icon: "🔐", group: "System" },
   { label: "Audit log", href: "/app/audit-log", icon: "📜", group: "System" },
