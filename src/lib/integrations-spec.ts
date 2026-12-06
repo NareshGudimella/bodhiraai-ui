@@ -69,7 +69,7 @@ export const INTEGRATIONS: Record<ProviderKey, { title: string; blurb: string; f
       { name: 'account_id', label: 'Account ID', maxLength: 64, pattern: '[A-Za-z0-9\\-]+', hint: 'Your CM.com account ID (for reference)' },
       { name: 'api_key', required: true, label: 'API key (product token)', kind: 'secret', maxLength: 200 },
       { name: 'namespace', required: true, label: 'Template namespace', maxLength: 64, pattern: '[A-Za-z0-9_\\-]+', hint: 'facebook_namespace_id from CM.com' },
-      { name: 'sender', label: 'WhatsApp Business number', maxLength: 20, placeholder: '+91 91334 56737', hint: 'Optional: else CM.com uses the first number you onboarded' },
+      { name: 'sender', required: true, label: 'WhatsApp Business number', maxLength: 20, placeholder: '+91 91334 56737', hint: 'The number onboarded in CM.com that messages are sent from (CM.com requires it)' },
       { name: 'test_template', label: 'Test template name', maxLength: 100, pattern: '[a-z0-9_]+', hint: 'An approved template with no variables. Empty: a plain text test, which only reaches a number that messaged you in the last 24 hours' },
       { name: 'invite_template', label: 'Invite template name', maxLength: 100, pattern: '[a-z0-9_]+', hint: 'An approved template for invites (students, teachers and parents). Body variables: {{1}} name of the person, {{2}} school name, {{3}} invite link. Empty: invites go by email only' },
       // not in legacy (2026-12-06)
