@@ -60,7 +60,7 @@ export const INTEGRATIONS: Record<ProviderKey, { title: string; blurb: string; f
       { name: 'template_id', required: true, label: 'Template ID', maxLength: 64, pattern: '[A-Za-z0-9]+', hint: 'Required when SMS is enabled' },
     ],
     test: 'Send test SMS',
-    meta: { icon: '📱', powers: ['Phone sign-in codes (OTP)'], fallback: 'Phone sign-in is unavailable in production; email sign-in still works.', docs: ['MSG91 control panel', 'https://control.msg91.com/'] },
+    meta: { icon: '📱', powers: ['Test SMS only (phone sign-in codes go out on WhatsApp since 2026-12-06)'], fallback: 'Nothing depends on it.', docs: ['MSG91 control panel', 'https://control.msg91.com/'] },
   },
   // not in legacy (2026-12-05): WhatsApp through CM.com Business Messaging.
   whatsapp: {
@@ -89,7 +89,7 @@ export const INTEGRATIONS: Record<ProviderKey, { title: string; blurb: string; f
       { name: 'language', label: 'Template language (all templates)', maxLength: 10, pattern: '[a-z]{2}(_[A-Z]{2})?', placeholder: 'en' },
     ],
     test: 'Send test WhatsApp',
-    meta: { icon: '💬', powers: ['WhatsApp messages to parents, students and staff'], fallback: 'No WhatsApp messages are sent.', docs: ['CM.com WhatsApp docs', 'https://docs.cm.com/messaging/whatsapp'] },
+    meta: { icon: '💬', powers: ['Phone sign-in codes (OTP), sign-up and phone verification codes', 'WhatsApp messages to parents, students and staff'], fallback: 'No WhatsApp messages are sent; phone sign-in is unavailable in production (email sign-in still works).', docs: ['CM.com WhatsApp docs', 'https://docs.cm.com/messaging/whatsapp'] },
   },
   // not in legacy (2026-12-06): push notifications through Firebase Cloud Messaging.
   firebase: {
