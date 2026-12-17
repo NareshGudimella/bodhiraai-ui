@@ -3,10 +3,9 @@ import { api } from "@/lib/api";
 import type { BrandTheme } from "@/lib/brand-theme";
 import { appLoginUrl, SLUG_RE } from "@/lib/get-app";
 import { getChrome } from "@/lib/site-api";
-import { Icon } from "./icons";
 import { PageHero } from "./page-hero";
 import { BTN_FOCUS, P_BODY, section } from "./kit-content-ui";
-import { btn, cx } from "./ui";
+import { cx } from "./ui";
 
 type Branding = { slug: string; name: string; logo: string | null; theme: BrandTheme };
 
@@ -32,9 +31,10 @@ export async function GetApp({ slug }: { slug: string | null }) {
   const phone = /Android|iPhone|iPad|iPod/i.test(ua);
   const name = branding?.name ?? "Bodhira";
   const sign = branding ? `/login/${branding.slug}` : "/login";
+  // The stores' official badges: don't recolour or redraw them (both brand guidelines).
   const stores = [
-    ["Google Play", "Get it on Google Play", settings["app.android_url"]],
-    ["App Store", "Download on the App Store", settings["app.ios_url"]],
+    ["Google Play", "Get it on Google Play", settings["app.android_url"], "/assets/img/store/google-play.png", 175],
+    ["App Store", "Download on the App Store", settings["app.ios_url"], "/assets/img/store/app-store.svg", 156],
   ] as const;
   const t = branding?.theme;
   const style = t
@@ -57,17 +57,18 @@ export async function GetApp({ slug }: { slug: string | null }) {
         highlight="app"
         lead={`Learn on your phone. Install the ${name} app, then sign in with your account.`}
         breadcrumbs={[{ label: "Get the app" }]}
-        actions={stores.map(([store, label, url]) =>
-          typeof url === "string" && url ? (
-            <a key={store} href={url} className={btn(store === "App Store" ? "ghost" : "maroon", "lg", BTN_FOCUS)}>
-              <Icon name="smartphone" size={18} /> {label}
-            </a>
+        actions={stores.map(([store, label, url, badge, width]) => {
+          const live = typeof url === "string" && url;
+          const img = <img src={badge} alt={live ? label : store} width={width} height={52} className="block h-[52px] w-auto" />;
+          return live ? (
+            <a key={store} href={url} className={cx("inline-flex justify-center rounded-lg", BTN_FOCUS)}>{img}</a>
           ) : (
-            <span key={store} aria-disabled="true" className={cx(btn("ghost", "lg"), "cursor-default opacity-70 hover:translate-y-0")}>
-              {store}: Coming soon
+            <span key={store} className="inline-flex flex-col items-center gap-1.5">
+              {img}
+              <span className="text-sm font-semibold text-ink">Coming soon</span>
             </span>
-          ),
-        )}
+          );
+        })}
       >
         <p className={cx(P_BODY, "m-0 flex flex-wrap justify-center gap-x-6 gap-y-2")}>
           <a href={sign} className="font-semibold text-maroon underline underline-offset-4">Sign in on the web</a>
