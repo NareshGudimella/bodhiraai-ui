@@ -9,12 +9,16 @@ import { buttonClass, secondaryButtonClass } from "@/components/ui";
 import { savePlan } from "@/lib/super-actions";
 import { L, N, PLAN_KEY_PATTERN, numberProps } from "@/lib/input-limits";
 import { CountedTextarea } from "@/components/counted-textarea";
+import { LIMIT_ROWS, limitLines } from "@/lib/plan-limits";
 import { yearlySaving } from "./plan-usage";
 
-type Key = "key" | "audience" | "name" | "tagline" | "description" | "features" | "monthly_price" | "yearly_price" | "trial_days" | "is_featured" | "is_active" | "sort_order";
+type Key = "key" | "audience" | "name" | "tagline" | "description" | "features" | "monthly_price" | "yearly_price" | "trial_days" | "is_featured" | "is_active" | "sort_order" | "max_teachers" | "max_students" | "max_branches";
 type Values = Partial<Record<Key, string>>;
 
 const rupees = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
+/** The typed limits as numbers; only school plans have them. */
+const limitsOf = (v: Values) =>
+  v.audience === "school" ? Object.fromEntries(LIMIT_ROWS.map(([k]) => [k, Number(v[k]) || null])) : {};
 const lines = (s?: string) => (s ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
 
 /** A numbered block of the plan form (not in legacy: presentation only). */
@@ -41,7 +45,7 @@ function Preview({ v }: { v: Values }) {
   const trial = Number(v.trial_days) || 0;
   const off = yearlySaving(monthly, yearly);
   const featured = v.is_featured === "1";
-  const features = lines(v.features);
+  const features = [...limitLines(limitsOf(v)), ...lines(v.features)];
   return (
     <div className={`relative overflow-hidden rounded-2xl bg-card p-5 shadow-card ring-1 ${featured ? "ring-2 ring-brand" : "ring-line"} ${v.is_active === "0" ? "opacity-70" : ""}`}>
       {featured && <span className="absolute right-4 top-0 rounded-b-md bg-brand px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-on-brand">Most popular</span>}
@@ -153,12 +157,27 @@ export function PlanForm({ id, initial = {}, side, onCancel }: { id?: number; in
               {num("sort_order", "Sort order", N.sortOrder[1], "Lower shows first on the pricing page")}
             </div>
           </Section>
-          <Section n={3} title="Features" hint="The checklist on the plan's card, one line each.">
+          {/* not in legacy (2026-12-19): enforced, not just shown: an institution that moves to the plan gets these. */}
+          <div className={live.audience === "school" ? "" : "hidden"}>
+            <Section n={3} title="Limits" hint="How many people and branches an institution on this plan can add. Shown on the plan's card.">
+              <div className="grid gap-4 sm:grid-cols-3 [&>*]:min-w-0">
+                {LIMIT_ROWS.map(([key, label]) => (
+                  <Field key={key} label={label} error={e[key]} hint="Blank: not shown">
+                    <input name={key} {...numberProps([1, key === "max_branches" ? 1000 : N[key === "max_teachers" ? "maxTeachers" : "maxStudents"][1]])} defaultValue={v[key] ?? ""} className={`${inputClass} tabular-nums`} />
+                  </Field>
+                ))}
+              </div>
+              <p className="text-xs leading-relaxed text-ink-3">
+                These apply when an institution moves to this plan. Institutions already on it keep their current limits; change those on the institution&apos;s page.
+              </p>
+            </Section>
+          </div>
+          <Section n={live.audience === "school" ? 4 : 3} title="Features" hint="The checklist on the plan's card, one line each.">
             <Field label="Features" error={e.features} hint={`${lines(live.features).length} lines · one per line`}>
               <CountedTextarea name="features" rows={6} maxLength={5000} defaultValue={v.features} className={inputClass} />
             </Field>
           </Section>
-          <Section n={4} title="Visibility" hint="Featured plans are highlighted; hidden plans leave the pricing page.">
+          <Section n={live.audience === "school" ? 5 : 4} title="Visibility" hint="Featured plans are highlighted; hidden plans leave the pricing page.">
             <div className="grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
               <Field label="Featured" error={e.is_featured}>
                 <Select name="is_featured" defaultValue={v.is_featured ?? "0"} className={inputClass}>
@@ -254,7 +273,16 @@ export function PlanDetails({ id, initial, side }: { id: number; initial: Values
               <Row label="Sort order"><span className="tabular-nums">{v.sort_order ?? "0"}</span> <span className="text-xs text-ink-3">(lower shows first)</span></Row>
             </dl>
           </Section>
-          <Section n={3} title="Features" hint="The checklist on the plan's card.">
+          {v.audience === "school" && (
+            <Section n={3} title="Limits" hint="How many people and branches an institution on this plan can add.">
+              <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-3">
+                {LIMIT_ROWS.map(([key, label]) => (
+                  <Row key={key} label={label}>{v[key] ? <span className="text-lg font-semibold tabular-nums">{Number(v[key]).toLocaleString("en-IN")}</span> : muted}</Row>
+                ))}
+              </dl>
+            </Section>
+          )}
+          <Section n={v.audience === "school" ? 4 : 3} title="Features" hint="The checklist on the plan's card.">
             {features.length ? (
               <ul className="grid gap-2 text-sm text-ink-2 sm:grid-cols-2">
                 {features.map((f, i) => (
@@ -266,7 +294,7 @@ export function PlanDetails({ id, initial, side }: { id: number; initial: Values
               </ul>
             ) : <p className="text-sm text-ink-3">No features listed.</p>}
           </Section>
-          <Section n={4} title="Visibility" hint="Featured plans are highlighted; hidden plans leave the pricing page.">
+          <Section n={v.audience === "school" ? 5 : 4} title="Visibility" hint="Featured plans are highlighted; hidden plans leave the pricing page.">
             <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
               <Row label="Featured">{v.is_featured === "1" ? <span className="font-medium text-brand">★ Highlighted</span> : <span className="text-ink-2">No</span>}</Row>
               <Row label="Status">

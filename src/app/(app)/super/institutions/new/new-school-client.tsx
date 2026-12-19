@@ -34,6 +34,7 @@ export function NewSchoolClient() {
           money={me.role !== "sales"}
           plans={PLAN_KEYS}
           prices={data.plan_prices}
+          limits={data.plan_limits}
           syllabi={data.syllabi}
           cancelHref="/app/institutions"
         />

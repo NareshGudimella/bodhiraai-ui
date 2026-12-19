@@ -149,7 +149,7 @@ export function UserForm({ userId, initial, branches = [], onCancel, allowed }: 
           <legend className={legend}>Access</legend>
         {!userId && canInvite && (
           <div role="radiogroup" aria-label="How they sign in first" className="space-y-2 text-sm">
-            {([[true, "Send an invite (recommended)", "They get a link by email or WhatsApp to set their own password, then sign in (students also finish their profile). You can always copy the link."], [false, "Set a password instead", "You choose the password and share it. Students still finish their profile on first sign-in."]] as const).map(([on, label, hint]) => (
+            {([[true, "Send an invite (recommended)", "They get a link by email or WhatsApp to set their own password, then sign in (students also finish their profile). You can always copy the link."], [false, "Set a password instead", "You choose a temporary password. It is emailed to them if you add an email address, and they change it when they first sign in. Students still finish their profile on first sign-in."]] as const).map(([on, label, hint]) => (
               <label key={label} className="flex items-start gap-2">
                 <input type="radio" name="invite" value={String(on)} checked={invite === on} onChange={() => setInvite(on)} className="mt-1" />
                 <span><b className="font-medium text-ink">{label}</b><span className="block text-xs text-ink-3">{hint}</span></span>

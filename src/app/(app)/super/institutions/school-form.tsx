@@ -1,5 +1,6 @@
 "use client";
 
+import { LIMIT_ROWS, limitLines, type PlanLimits } from "@/lib/plan-limits";
 import Link from "next/link";
 import {
   useActionState,
@@ -65,6 +66,7 @@ export function SchoolForm({
   initial = {},
   plans,
   prices,
+  limits,
   syllabi,
   selected = [],
   logo,
@@ -83,6 +85,8 @@ export function SchoolForm({
   plans: readonly string[];
   /** Monthly ₹ per plan, from the API (absent for Sales). */
   prices?: Record<string, number>;
+  /** not in legacy (2026-12-19): picking a plan fills in its limits, which can still be changed. */
+  limits?: Record<string, PlanLimits>;
   syllabi: SyllabusOption[];
   selected?: number[];
   logo?: string | null;
@@ -418,7 +422,18 @@ export function SchoolForm({
                                 name="plan"
                                 value={p}
                                 checked={on}
-                                onChange={() => setPlan(p)}
+                                onChange={(ev) => {
+                                  setPlan(p);
+                                  for (const [k] of LIMIT_ROWS) {
+                                    const n = limits?.[p]?.[k];
+                                    const el =
+                                      ev.currentTarget.form?.elements.namedItem(
+                                        k,
+                                      );
+                                    if (n && el instanceof HTMLInputElement)
+                                      el.value = String(n);
+                                  }
+                                }}
                                 className="sr-only"
                               />
                               <span className="flex items-center justify-between">
@@ -440,6 +455,11 @@ export function SchoolForm({
                               <span className="text-xs text-ink-3">
                                 {price ? "per month" : "no charge"}
                               </span>
+                              {limitLines(limits?.[p] ?? {}).map((l) => (
+                                <span key={l} className="text-xs text-ink-2">
+                                  {l}
+                                </span>
+                              ))}
                             </label>
                           );
                         })}
@@ -570,7 +590,7 @@ export function SchoolForm({
                 <Field
                   label="Password"
                   error={e.admin_password}
-                  hint="Share it with the admin securely; they can change it after signing in."
+                  hint="Emailed to the admin with their sign-in details; they choose their own when they first sign in."
                 >
                   <NewPasswordInput
                     name="admin_password"

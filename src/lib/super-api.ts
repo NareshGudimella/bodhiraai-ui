@@ -1,3 +1,4 @@
+import type { PlanLimits } from '@/lib/plan-limits';
 import type { StudentInsights } from './admin-api';
 import 'server-only';
 import { apiEnvelope } from './api';
@@ -121,6 +122,10 @@ export type Plan = {
   is_featured: boolean;
   is_active: boolean;
   sort_order: number;
+  // not in legacy (2026-12-19): what a school plan allows
+  max_teachers?: number | null;
+  max_students?: number | null;
+  max_branches?: number | null;
 };
 
 export type Enquiry = {
@@ -455,7 +460,7 @@ export const superApi = {
       integrations?: { provider: string; configured: boolean; updated_at: string | null }[];
     }>('/super/health'),
   schoolFormOptions: (schoolId?: string) =>
-    load<{ syllabi: Syllabus[]; selected: number[]; plan_prices?: Record<string, number> }>(
+    load<{ syllabi: Syllabus[]; selected: number[]; plan_prices?: Record<string, number>; plan_limits?: Record<string, PlanLimits> }>(
       `/super/schools/form-options${schoolId ? `?school=${encodeURIComponent(schoolId)}` : ''}`,
     ),
   boards: () => load<Board[]>('/super/boards'),

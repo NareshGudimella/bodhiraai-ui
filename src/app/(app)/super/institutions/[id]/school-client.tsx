@@ -509,6 +509,7 @@ export function SchoolClient() {
               money={money}
               plans={PLAN_KEYS}
               prices={options.plan_prices}
+              limits={options.plan_limits}
               initial={s}
               syllabi={options.syllabi}
               selected={options.selected}

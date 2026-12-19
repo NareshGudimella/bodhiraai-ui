@@ -111,6 +111,9 @@ export function EditPlanClient() {
           is_featured: p.is_featured ? "1" : "0",
           is_active: p.is_active ? "1" : "0",
           sort_order: String(p.sort_order),
+          max_teachers: String(p.max_teachers ?? ""),
+          max_students: String(p.max_students ?? ""),
+          max_branches: String(p.max_branches ?? ""),
         }}
         side={
           <div className="rounded-2xl bg-card p-4 text-xs shadow-card ring-1 ring-line">

@@ -298,6 +298,9 @@ const PLAN_FIELDS = [
   "is_featured",
   "is_active",
   "sort_order",
+  "max_teachers",
+  "max_students",
+  "max_branches",
 ];
 
 export async function savePlan(

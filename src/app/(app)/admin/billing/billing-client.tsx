@@ -16,6 +16,7 @@ import { useBrowserData } from "@/lib/use-browser-data";
 import { Meter, plural } from "../admin-kit";
 import { DeliveryBadges } from "../../super/billing/invoice-delivery";
 import { InvoiceDownload } from "./invoice-download";
+import { limitLines } from "@/lib/plan-limits";
 import { PlanPicker, type PlanOption } from "./plan-picker";
 
 type Billing = Awaited<ReturnType<typeof billingApi.school>>;
@@ -106,7 +107,11 @@ export function BillingClient() {
       rupees,
       name: row?.name ?? f?.name ?? ucfirst(key),
       tagline: row?.tagline ?? f?.tagline ?? null,
-      features: row?.features ?? f?.features ?? [],
+      // not in legacy (2026-12-19): the plan's teacher, student and branch limits first
+      features: [
+        ...(row ? limitLines(row) : []),
+        ...(row?.features ?? f?.features ?? []),
+      ],
       featured: row?.is_featured,
     };
   });

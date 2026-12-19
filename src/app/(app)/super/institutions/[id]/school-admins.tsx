@@ -279,7 +279,11 @@ function AddAdmin({
           className={inputClass}
         />
       </Field>
-      <Field label="Password" error={e?.password}>
+      <Field
+        label="Password"
+        error={e?.password}
+        hint="Emailed to them with their sign-in details; they choose their own when they first sign in."
+      >
         <NewPasswordInput name="password" required className={inputClass} />
       </Field>
       <FormMessage state={state} />

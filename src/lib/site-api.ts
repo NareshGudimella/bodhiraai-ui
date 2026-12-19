@@ -134,6 +134,10 @@ export type PricePlan = {
   yearly_price: number;
   trial_days: number;
   is_featured: boolean;
+  // not in legacy (2026-12-19): what a school plan allows
+  max_teachers?: number | null;
+  max_students?: number | null;
+  max_branches?: number | null;
 };
 
 /** PricingController::show: active plans by audience. */

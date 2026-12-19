@@ -6,6 +6,7 @@ import { Icon } from "./icons";
 import { BTN_FOCUS, BTN_FOCUS_DARK, FOCUS_BUTTON, badge } from "./kit-content-ui";
 import { CheckList } from "./page-kit";
 import { btn, cx, eyebrowClass } from "./ui";
+import { LIMIT_ROWS, limitLines } from "@/lib/plan-limits";
 import { featureMatrix, maxYearlySavingPct, yearlySavingPct } from "@/lib/plan-savings";
 
 type Cycle = "monthly" | "yearly";
@@ -23,7 +24,10 @@ const muted = (dark: boolean) => (dark ? "text-[rgba(255,244,230,.72)]" : "text-
 function PlanCard({ plan, cycle, audience }: { plan: PricePlan; cycle: Cycle; audience: "student" | "school" }) {
   const student = audience === "student";
   const dark = !!plan.is_featured;
-  const features = plan.features?.length ? plan.features : student ? STUDENT_FEATURES : SCHOOL_FEATURES;
+  // not in legacy (2026-12-19): a school plan's teacher, student and branch limits come first.
+  const limits = student ? [] : limitLines(plan);
+  const own = plan.features?.length ? plan.features : student ? STUDENT_FEATURES : SCHOOL_FEATURES.slice(limits.length ? 1 : 0);
+  const features = [...limits, ...own];
   const amount = cycle === "yearly" ? plan.yearly_price : plan.monthly_price;
   const saving = cycle === "yearly" ? yearlySavingPct(plan) : 0;
   return (
@@ -127,7 +131,7 @@ function Group({ id, title, sub, plans, cycle, audience }: { id: string; title: 
 function Compare({ plans, cycle, title }: { plans: PricePlan[]; cycle: Cycle; title: string }) {
   const rows = featureMatrix(plans);
   // Plans whose lists share no line (each written on its own) would read as "missing everything else".
-  if (!rows.some((r) => r.has.filter(Boolean).length > 1)) return null;
+  if (!rows.some((r) => r.has.filter(Boolean).length > 1) && !plans.some((p) => limitLines(p).length)) return null;
   const cell = "border-t border-line-2 px-2 py-3 text-center sm:px-4";
   const yes = <Icon name="check" size={18} className="mx-auto text-[#1f7a4d]" />;
   const no = <span className="text-muted" aria-label="Not included">–</span>;
@@ -163,6 +167,12 @@ function Compare({ plans, cycle, title }: { plans: PricePlan[]; cycle: Cycle; ti
               <th scope="row" className="border-t border-line-2 px-4 py-3 text-left sm:px-6 font-semibold">Free trial</th>
               {plans.map((p) => <td key={p.id} className={cell}>{p.trial_days ? `${p.trial_days} days` : no}</td>)}
             </tr>
+            {LIMIT_ROWS.filter(([key]) => plans.some((p) => p[key])).map(([key, label]) => (
+              <tr key={key}>
+                <th scope="row" className="border-t border-line-2 px-4 py-3 text-left sm:px-6 font-semibold">{label}</th>
+                {plans.map((p) => <td key={p.id} className={cx(cell, "tabular-nums")}>{p[key] ? `${p[key] === 1 ? "" : "Up to "}${INR.format(p[key])}` : <span className="text-muted">Ask us</span>}</td>)}
+              </tr>
+            ))}
             {rows.map((r) => (
               <tr key={r.feature}>
                 <th scope="row" className="border-t border-line-2 px-4 py-3 text-left sm:px-6 font-normal">{r.feature}</th>

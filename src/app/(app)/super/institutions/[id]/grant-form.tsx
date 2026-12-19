@@ -78,7 +78,7 @@ export function GrantForm({
         <Field
           label="Max branches"
           error={e?.max_branches}
-          hint="1 = single location"
+          hint="Leave as it is to use the new plan's limit"
         >
           <input
             key={`b${v?.max_branches}`}

@@ -12,6 +12,7 @@ import {
 import { deletePlan, togglePlan } from "@/lib/super-actions";
 import { usePageData } from "@/components/browser-page";
 import type { Plan, superApi } from "@/lib/super-api";
+import { LIMIT_ROWS, limitLines } from "@/lib/plan-limits";
 import { ConfirmButton } from "@/components/confirm-button";
 import { inr } from "../format";
 import { saving, usageOf, type Usage } from "./plan-usage";
@@ -130,6 +131,19 @@ function PlanCard({
             </span>
           </div>
         </div>
+
+        {/* not in legacy (2026-12-19): what the plan allows */}
+        {p.audience === "school" && (
+          <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl p-3 ring-1 ring-inset ring-line">
+            {LIMIT_ROWS.map(([key, label]) => (
+              <Figure
+                key={key}
+                label={label}
+                value={p[key]?.toLocaleString("en-IN") ?? "Not set"}
+              />
+            ))}
+          </div>
+        )}
 
         {!!p.features?.length && (
           <ul className="mt-4 space-y-1.5 text-xs text-ink-2">
@@ -397,7 +411,8 @@ export function PlansClient() {
                           {p.name}
                         </Link>
                         <p className="text-[11px] text-ink-3">
-                          {plural(p.features?.length ?? 0, "feature")}
+                          {limitLines(p).join(" · ") ||
+                            plural(p.features?.length ?? 0, "feature")}
                         </p>
                       </td>
                       <td className="px-3 py-3 text-ink-2">
