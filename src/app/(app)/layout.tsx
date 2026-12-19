@@ -18,6 +18,8 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: { default: "Bodhira", template: "%s · Bodhira" },
   description: "Bodhira: AI-powered learning for students, teachers, parents and schools.",
+  // The icons set in Web Studio (app/brand/[name]/route.ts). A school's own logo replaces them (lib/branding.ts).
+  icons: { icon: "/brand/favicon", apple: "/brand/icon" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

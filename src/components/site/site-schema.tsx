@@ -14,11 +14,12 @@ export async function SiteSchema() {
   await connection();
   const origin = publicOrigin();
   if (!origin) return null;
-  const { settings, social } = await getChrome();
+  const { settings, social, images } = await getChrome();
   const s = (k: string, d = "") => {
     const v = settings[k];
     return v === null || v === undefined || v === "" ? d : String(v);
   };
+  const icon = images["assets/img/favicon-512.png"] ?? images["assets/img/favicon.png"];
   const name = s("general.site_name", "Bodhira.ai");
   const email = s("contact.email");
   const phone = s("contact.phone");
@@ -27,7 +28,8 @@ export async function SiteSchema() {
     "@id": absoluteUrl("/#organization"),
     name,
     url: absoluteUrl("/"),
-    logo: { "@type": "ImageObject", url: absoluteUrl("/assets/img/favicon-512.png"), width: 512, height: 512 },
+    // A replaced icon's size isn't known, so only the bundled one states it.
+    logo: icon ? { "@type": "ImageObject", url: absoluteUrl(icon) } : { "@type": "ImageObject", url: absoluteUrl("/assets/img/favicon-512.png"), width: 512, height: 512 },
     description: s("footer.about") || undefined,
     ...(email || phone
       ? { contactPoint: [{ "@type": "ContactPoint", contactType: "customer support", ...(email ? { email } : {}), ...(phone ? { telephone: phone } : {}) }] }

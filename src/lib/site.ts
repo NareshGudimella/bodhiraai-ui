@@ -127,7 +127,7 @@ export async function siteMetadata(path: string, title?: string, opts: SiteMetaO
     alternates: publicOrigin() ? { canonical: url } : undefined,
     openGraph: { title: metaTitle, description, images: [image], siteName, type: opts.type ?? 'website', url, locale: 'en_IN' },
     twitter: { card: 'summary_large_image', title: metaTitle, description, images: [image.url] },
-    icons: { icon: asset('assets/img/favicon.png'), shortcut: asset('assets/img/favicon.png'), apple: asset('assets/img/favicon-512.png') },
+    icons: { icon: asset('assets/img/favicon.png'), shortcut: asset('assets/img/favicon.png'), apple: images['assets/img/favicon-512.png'] ?? images['assets/img/favicon.png'] ?? asset('assets/img/favicon-512.png') },
   };
 }
 

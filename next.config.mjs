@@ -31,6 +31,8 @@ const nextConfig = {
   // login (not crawled, and a cached 301 couldn't be undone if a URL comes back).
   async redirects() {
     return [
+      // The icon browsers ask for by themselves: the one set in Web Studio (app/brand/[name]/route.ts).
+      { source: "/favicon.ico", destination: "/brand/favicon", statusCode: 302 },
       { source: "/web-admin", destination: "/website/login", statusCode: 302 },
       { source: "/admin/cms", destination: "/website/login", statusCode: 302 },
       { source: "/blog-details", destination: "/blog", statusCode: 301 },

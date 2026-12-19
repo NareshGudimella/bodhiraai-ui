@@ -9,7 +9,8 @@ import "./(site)/site.css";
  * URLs that match no route (SEO: not in legacy, where Laravel's 404 page used
  * the site layout). The app has two root layouts, so Next serves this file
  * with a 404 status instead of its default page (`experimental.globalNotFound`).
- * It is static (no API data, no Site Image Manager overrides): the site's 404
+ * It is static (no API data; the logo and favicon come through /brand/…, which
+ * follows Web Studio): the site's 404
  * content (components/site/not-found-content.tsx) with the logo, the site's
  * stylesheet (site.css, as in the site layout) and no header menu or footer.
  */
@@ -23,14 +24,14 @@ export default function GlobalNotFound() {
   return (
     <html lang="en" className={fontVariables}>
       <head>
-        <link rel="icon" href="/assets/img/favicon.png" />
+        <link rel="icon" href="/brand/favicon" />
       </head>
       <body>
         <HeaderBar>
           <div className="site-container flex min-h-[76px] items-center max-nav:min-h-16">
             {/* The marketing site is plain <a> links (full page loads; see AGENTS.md). */}
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages, @next/next/no-img-element */}
-            <a href="/" className="inline-flex flex-none"><img src="/assets/img/logo/bodhira-logo-light.png" alt="Bodhira.ai" width={1517} height={324} className="block h-[34px] w-auto max-w-none max-2xl:h-[31px] max-sm:h-7" /></a>
+            <a href="/" className="inline-flex flex-none"><img src="/brand/logo" alt="Bodhira.ai" width={1517} height={324} className="block h-[34px] w-auto max-w-none max-2xl:h-[31px] max-sm:h-7" /></a>
           </div>
         </HeaderBar>
         <main id="main">

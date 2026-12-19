@@ -350,13 +350,17 @@ function Brand({ title, branding }: { title: string; branding?: Branding | null 
           onError={() => setBroken(logo)}
           className="size-9 shrink-0 rounded-lg bg-white object-contain p-0.5 shadow-xs"
         />
+      ) : !branding ? (
+        // Bodhira's own icon, as set in Web Studio (app/brand/[name]/route.ts).
+        // eslint-disable-next-line @next/next/no-img-element -- a redirect to a CMS-replaceable file
+        <img src="/brand/icon" alt="" width={36} height={36} className="size-9 shrink-0 rounded-lg bg-white object-contain p-0.5 shadow-xs" />
       ) : (
         <span
           aria-hidden
-          style={branding ? { color: inkOn(branding.theme.primary) } : undefined}
+          style={{ color: inkOn(branding.theme.primary) }}
           className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-base font-bold text-[#2a0e13] shadow-xs"
         >
-          {branding ? branding.name.charAt(0).toUpperCase() : "B"}
+          {branding.name.charAt(0).toUpperCase()}
         </span>
       )}
       <span className="brand-text min-w-0 leading-tight">
