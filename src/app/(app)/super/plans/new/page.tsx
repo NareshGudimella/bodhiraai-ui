@@ -17,7 +17,7 @@ export default function NewPlanPage() {
       <PageHero
         eyebrow="Billing"
         title="Add plan"
-        subtitle="Set the name, prices and features; the preview shows the card customers will see."
+        subtitle="Set the name, prices, features and, for a school plan, how many teachers, students and branches it gives; the preview shows the card customers will see."
         icon="🏷️"
       />
       <PlanForm />

@@ -162,8 +162,8 @@ export function PlanForm({ id, initial = {}, side, onCancel }: { id?: number; in
             <Section n={3} title="Limits" hint="How many people and branches an institution on this plan can add. Shown on the plan's card.">
               <div className="grid gap-4 sm:grid-cols-3 [&>*]:min-w-0">
                 {LIMIT_ROWS.map(([key, label]) => (
-                  <Field key={key} label={label} error={e[key]} hint="Blank: not shown">
-                    <input name={key} {...numberProps([1, key === "max_branches" ? 1000 : N[key === "max_teachers" ? "maxTeachers" : "maxStudents"][1]])} defaultValue={v[key] ?? ""} className={`${inputClass} tabular-nums`} />
+                  <Field key={key} label={label} error={e[key]} hint={id ? "Blank: not shown" : undefined}>
+                    <input name={key} required={!id && live.audience === "school"} {...numberProps([1, key === "max_branches" ? 1000 : N[key === "max_teachers" ? "maxTeachers" : "maxStudents"][1]])} defaultValue={v[key] ?? ""} className={`${inputClass} tabular-nums`} />
                   </Field>
                 ))}
               </div>
