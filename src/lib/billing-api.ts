@@ -109,6 +109,7 @@ export const billingApi = {
       school: SchoolModel | null;
       payments: Payment[];
       pricing: Record<string, number>;
+      pricing_yearly?: Record<string, number>; // not in legacy (2026-12-19): ₹ a year, plans that have one
       gst_rate_pct?: number; // not in legacy (2026-12-05): Web Studio → Billing
       gateway: string;
       configured: boolean;

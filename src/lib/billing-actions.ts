@@ -112,7 +112,7 @@ export type AdminCheckoutState = (FormState & { payload?: CheckoutPayload }) | u
 export async function adminCheckout(_: AdminCheckoutState, form: FormData): Promise<AdminCheckoutState> {
   try {
     const { data, message } = await apiEnvelope<CheckoutPayload | { plan: 'free' }>('/admin/billing/checkout', {
-      body: pick(form, ['plan', 'gateway']),
+      body: pick(form, ['plan', 'gateway', 'cycle']),
     });
     if ('payment_id' in data) return { ok: true, payload: data };
     refresh();

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import Script from "next/script";
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { FormMessage } from "@/components/form";
 import { adminCheckout, type CheckoutPayload } from "@/lib/billing-actions";
 
@@ -14,6 +14,8 @@ export type PlanOption = {
   tagline: string | null;
   features: string[];
   rupees: number;
+  /** ₹ for a year; absent when the plan is monthly only. not in legacy (2026-12-19) */
+  yearly?: number;
   featured?: boolean;
 };
 
@@ -27,20 +29,33 @@ export type PlanOption = {
 export function PlanPicker({
   plans,
   current,
+  due,
+  expired,
+  expires,
+  contact,
   onChanged,
 }: {
   plans: PlanOption[];
   current: string;
+  /** not in legacy (2026-12-19): the plan was never paid / its end date has passed. */
+  due: boolean;
+  expired: boolean;
+  /** The current end date, for display. */
+  expires: string | null;
+  /** Fills in Razorpay's own form, so the payer doesn't type it again. */
+  contact: { name?: string; email?: string; contact?: string };
   onChanged: () => void;
 }) {
   const [state, action, pending] = useActionState(adminCheckout, undefined);
+  const [cycle, setCycle] = useState<"monthly" | "yearly">("monthly");
   // Switching to Free finishes at once; the billing page loads in the browser, so it reloads here (a paid plan goes on to the gateway).
   useEffect(() => {
     if (state?.ok && !state.payload) onChanged();
   }, [state, onChanged]);
-  if (state?.payload) return <Checkout payload={state.payload} />;
+  if (state?.payload) return <Checkout payload={state.payload} contact={contact} />;
   const error = state?.errors ? Object.values(state.errors)[0]?.[0] : undefined;
   const now = plans.find((p) => p.key === current)?.rupees ?? 0;
+  const anyYearly = plans.some((p) => p.yearly);
   return (
     <>
       {error ? (
@@ -55,10 +70,22 @@ export function PlanPicker({
           <FormMessage state={state} />
         </div>
       )}
+      {anyYearly && (
+        <div role="group" aria-label="Billing cycle" className="mb-4 inline-flex gap-1 rounded-lg bg-page p-1 ring-1 ring-line">
+          {(["monthly", "yearly"] as const).map((c) => (
+            <button key={c} type="button" aria-pressed={cycle === c} onClick={() => setCycle(c)} className={`rounded-md px-4 py-1.5 text-sm font-medium ${cycle === c ? "bg-brand text-on-brand" : "text-ink-2 hover:bg-primary-light"}`}>
+              {ucfirst(c)}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="grid gap-4 [&>*]:min-w-0 sm:grid-cols-2 xl:grid-cols-4">
         {plans.map((p) => {
           const active = p.key === current;
           const up = p.rupees > now;
+          const yearly = cycle === "yearly" && !!p.yearly;
+          const price = yearly ? p.yearly! : p.rupees;
+          const off = yearly ? Math.round((1 - price / (p.rupees * 12)) * 100) : 0;
           return (
             <div
               key={p.key}
@@ -83,10 +110,16 @@ export function PlanPicker({
               <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-ink">
                 {p.rupees === 0
                   ? "Free"
-                  : `₹${p.rupees.toLocaleString("en-IN")}`}
+                  : `₹${price.toLocaleString("en-IN")}`}
               </p>
               <p className="text-xs text-ink-3">
-                {p.rupees > 0 ? "per month" : "\u00a0"}
+                {p.rupees === 0
+                  ? "\u00a0"
+                  : yearly
+                    ? `per year${off > 0 ? ` · save ${off}%` : ""}`
+                    : cycle === "yearly"
+                      ? "per month · no yearly price"
+                      : "per month"}
               </p>
               {p.tagline && (
                 <p className="mt-2 text-[13px] text-ink-2">{p.tagline}</p>
@@ -113,9 +146,9 @@ export function PlanPicker({
                 </ul>
               )}
               <div aria-hidden className="min-h-4 flex-1" />
-              {active ? (
+              {(active && p.rupees === 0) || (due && p.rupees === 0) ? (
                 <p className="mt-4 rounded-lg bg-card py-2 text-center text-xs font-medium text-ink-3 ring-1 ring-inset ring-line">
-                  Your current plan
+                  {active ? "Your current plan" : "Pay a plan first"}
                 </p>
               ) : (
                 <form
@@ -123,6 +156,8 @@ export function PlanPicker({
                   className="mt-4"
                   onSubmit={(e) => {
                     if (
+                      !active &&
+                      !due &&
                       !up &&
                       !confirm(
                         `Move to ${p.name}? Features and limits above it stop when you switch.`,
@@ -132,12 +167,20 @@ export function PlanPicker({
                   }}
                 >
                   <input type="hidden" name="plan" value={p.key} />
+                  <input type="hidden" name="cycle" value={yearly ? "yearly" : "monthly"} />
+                  {active && !due && !expired && expires && (
+                    <p className="mb-2 text-center text-xs text-ink-3">
+                      Adds {yearly ? "a year" : "30 days"} after {expires}
+                    </p>
+                  )}
                   <button
                     type="submit"
                     disabled={pending}
-                    className={`w-full rounded-lg py-2 text-xs font-semibold transition disabled:opacity-60 ${up ? "bg-brand text-on-brand hover:bg-brand-mid" : "bg-card text-ink ring-1 ring-inset ring-line hover:bg-primary-light"}`}
+                    className={`w-full rounded-lg py-2 text-xs font-semibold transition disabled:opacity-60 ${up || active ? "bg-brand text-on-brand hover:bg-brand-mid" : "bg-card text-ink ring-1 ring-inset ring-line hover:bg-primary-light"}`}
                   >
-                    {up
+                    {active || due
+                      ? `${due || expired ? "Pay" : "Renew for"} ₹${price.toLocaleString("en-IN")} →`
+                      : up
                       ? `Upgrade to ${p.name} →`
                       : p.rupees === 0
                         ? "Switch to Free"
@@ -153,7 +196,7 @@ export function PlanPicker({
   );
 }
 
-function Checkout({ payload: p }: { payload: CheckoutPayload }) {
+function Checkout({ payload: p, contact }: { payload: CheckoutPayload; contact: { name?: string; email?: string; contact?: string } }) {
   const router = useRouter();
   const launch = () => {
     const Razorpay = (
@@ -169,6 +212,7 @@ function Checkout({ payload: p }: { payload: CheckoutPayload }) {
       order_id: p.order_id,
       name: "Bodhira.ai",
       description: "Subscription payment",
+      prefill: contact,
       handler: () =>
         router.push(`/app/billing/success?payment_id=${p.payment_id}`),
       modal: { ondismiss: () => router.push("/app/billing/cancel") },

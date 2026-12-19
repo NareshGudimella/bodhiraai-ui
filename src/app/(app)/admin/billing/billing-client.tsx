@@ -6,6 +6,7 @@ import {
   PageHero,
   Panel,
   StatusPill,
+  heroPrimary,
   heroSecondary,
 } from "@/components/kit";
 import { PageSkeleton, usePageData } from "@/components/browser-page";
@@ -105,6 +106,7 @@ export function BillingClient() {
     return {
       key,
       rupees,
+      yearly: billing.pricing_yearly?.[key],
       name: row?.name ?? f?.name ?? ucfirst(key),
       tagline: row?.tagline ?? f?.tagline ?? null,
       // not in legacy (2026-12-19): the plan's teacher, student and branch limits first
@@ -124,9 +126,11 @@ export function BillingClient() {
   const spent = paid.reduce((n, p) => n + p.amount_paise, 0);
   const lastPaid = paid[0];
   const expires = school?.plan_expires_at ?? null;
+  const due = !!school?.payment_due; // not in legacy (2026-12-19)
   const days = expires ? daysUntil(expires) : null;
-  const renewal =
-    days === null
+  const renewal = due
+    ? { value: "Not paid", hint: "starts when you pay" }
+    : days === null
       ? {
           value: current === "free" ? "—" : "No expiry",
           hint: current === "free" ? "free plan" : "set by Bodhira",
@@ -165,6 +169,12 @@ export function BillingClient() {
 
   return (
     <div className="space-y-6">
+      {due && (
+        <p role="status" className="rounded-xl bg-warning-light p-4 text-sm text-ink ring-1 ring-inset ring-warning/25">
+          <b className="font-semibold">Plan not paid yet.</b> Pay your plan below to open the rest of your dashboard. After paying, it can take a minute to open:{" "}
+          <button type="button" onClick={() => window.location.reload()} className="font-semibold underline">check again</button>.
+        </p>
+      )}
       <PageHero
         eyebrow="Plan & billing"
         title={plan?.name ?? ucfirst(current)}
@@ -175,6 +185,7 @@ export function BillingClient() {
             label: ucfirst(school?.status ?? "unknown"),
             tone: school?.status === "active" ? "success" : "neutral",
           },
+          ...(due ? [{ label: "Not paid yet", tone: "danger" as const }] : []),
           ...(days !== null && days < 0
             ? [{ label: "Plan expired", tone: "danger" as const }]
             : days !== null && days <= 14
@@ -190,11 +201,18 @@ export function BillingClient() {
             : []),
         ]}
         actions={
-          higher && (
-            <a href="#plans" className={heroSecondary}>
-              See {higher.name} →
-            </a>
-          )
+          <>
+            {(due || current !== "free") && (
+              <a href="#plans" className={heroPrimary}>
+                {due || (days !== null && days <= 0) ? "Pay now" : "Renew"}
+              </a>
+            )}
+            {higher && (
+              <a href="#plans" className={heroSecondary}>
+                See {higher.name} →
+              </a>
+            )}
+          </>
         }
         stats={[
           {
@@ -327,9 +345,21 @@ export function BillingClient() {
       <section id="plans" className="scroll-mt-20">
         <Panel
           title="Plans"
-          subtitle={`Upgrade or switch your institution's plan. Paid plans open the payment gateway; you're charged the monthly price shown${gst > 0 ? ` plus ${gst}% GST` : ""}.`}
+          subtitle={`Upgrade or switch your institution's plan. Paid plans open the payment gateway; you're charged the price shown${gst > 0 ? ` plus ${gst}% GST` : ""}.`}
         >
-          <PlanPicker plans={plans} current={current} onChanged={reload} />
+          <PlanPicker
+            plans={plans}
+            current={current}
+            due={due}
+            expired={days !== null && days <= 0}
+            expires={expires && mjY(expires)}
+            contact={{
+              name: school?.name,
+              email: school?.email ?? undefined,
+              contact: school?.phone ?? undefined,
+            }}
+            onChanged={reload}
+          />
         </Panel>
       </section>
 

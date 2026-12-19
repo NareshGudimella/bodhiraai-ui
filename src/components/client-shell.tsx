@@ -25,6 +25,7 @@ import { navFor, titleFor } from "@/app/(app)/super/nav";
 import { SEO_NAV } from "@/app/(app)/cms/(studio)/nav";
 import { Breadcrumbs, NavLinks, NavList, type NavItem } from "./nav-links";
 import { NavDrawer, NavProvider, NavToggle } from "./shell-nav";
+import { PaymentLock } from "./payment-lock";
 import { CommandMenu, ProfileMenu, SidebarCollapse } from "./app-shell";
 
 /**
@@ -226,7 +227,11 @@ export function ClientShell({
   // not in legacy (2026-12-05): the school's white-label look, for everyone in the institute.
   const branding = s?.user.school?.branding;
   useBranding(branding);
-  const nav = (s?.nav ?? shell.nav ?? []).map((i) => ({
+  // not in legacy (2026-12-19): an institution that hasn't paid sees Billing only.
+  const path = usePathname();
+  const due = !!s?.user.school?.payment_due;
+  const locked = due && !(s?.user.role === "admin" && path.startsWith("/app/billing"));
+  const nav = (s?.nav ?? shell.nav ?? []).filter((i) => !due || i.href === "/app/billing").map((i) => ({
     ...i,
     label: s ? s.t(i.label) : i.label,
   }));
@@ -300,7 +305,9 @@ export function ClientShell({
             </header>
             <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
               <div className="mx-auto w-full max-w-7xl">
-                {error ? (
+                {locked && s ? (
+                  <PaymentLock user={s.user} onCheck={() => setAttempt((n) => n + 1)} />
+                ) : error ? (
                   <div
                     role="alert"
                     className="max-w-xl rounded-xl bg-card p-5 text-sm shadow-sm ring-1 ring-line"

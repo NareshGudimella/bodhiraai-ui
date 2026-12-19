@@ -47,7 +47,10 @@ type Key =
   | "max_branches"
   | "admin_name"
   | "admin_email"
-  | "admin_phone";
+  | "admin_phone"
+  | "paid_amount"
+  | "paid_days"
+  | "paid_note";
 type Values = Partial<Record<Key, string | number | null>>;
 type SyllabusOption = {
   id: number;
@@ -108,14 +111,21 @@ export function SchoolForm({
     String(initial.country ?? (schoolId ? "" : "India")),
   );
   const [withLogin, setWithLogin] = useState(true);
+  // not in legacy (2026-12-19): the institution's details fill in the admin login, so they are typed once. An edited field is left alone.
+  const [fill, setFill] = useState({ name: "", email: "", phone: "" });
+  const [paid, setPaid] = useState<"paid" | "unpaid" | null>(null);
   // Create page (not in legacy): a step-by-step flow. Edit keeps everything on one form. Nothing is saved
   // until the last step's "Create institution"; every field stays in the form, only the visible step changes.
-  type Step = "details" | "plan" | "syllabuses" | "login";
+  type Step = "details" | "plan" | "syllabuses" | "login" | "payment";
   const steps: Step[] = [
     "details",
     ...(money && !direct ? (["plan"] as const) : []),
     ...(syllabi.length ? (["syllabuses"] as const) : []),
     ...(!schoolId && !direct ? (["login"] as const) : []),
+    // not in legacy (2026-12-19): a paid plan asks whether the institution has paid.
+    ...(!schoolId && !direct && money && (prices?.[plan] ?? 0) > 0
+      ? (["payment"] as const)
+      : []),
   ];
   const wizard = !schoolId && steps.length > 1;
   const [step, setStep] = useState<Step>("details");
@@ -138,6 +148,8 @@ export function SchoolForm({
         ? "syllabuses"
         : k.startsWith("admin_")
           ? "login"
+          : k === "payment_due"
+            ? "payment"
           : /^(plan|max_|ai_)/.test(k)
             ? "plan"
             : "details";
@@ -149,6 +161,7 @@ export function SchoolForm({
     plan: "Plan",
     syllabuses: "Syllabuses",
     login: "Admin login",
+    payment: "Payment",
   };
   const at = steps.indexOf(step);
   const show = (k: Step) => (!wizard || step === k ? "" : "hidden");
@@ -162,10 +175,12 @@ export function SchoolForm({
         []),
     ].find((el) => !el.checkValidity());
     if (bad) return void bad.reportValidity();
-    const name =
+    const typed = (k: string) =>
       formRef.current
-        ?.querySelector<HTMLInputElement>('input[name="name"]')
+        ?.querySelector<HTMLInputElement>(`input[name="${k}"]`)
         ?.value.trim() ?? "";
+    const name = typed("name");
+    setFill({ name, email: typed("email"), phone: typed("phone") });
     setSummary(
       [
         name,
@@ -213,6 +228,16 @@ export function SchoolForm({
     <form
       ref={formRef}
       action={action}
+      onSubmit={(ev) => {
+        if (
+          steps.includes("payment") &&
+          paid === "unpaid" &&
+          !confirm(
+            "Not paid yet. The institution will be created, but its admin can only open Billing to pay the plan. Everything else opens after the payment. Create it now?",
+          )
+        )
+          ev.preventDefault();
+      }}
       className="@container space-y-6"
       key={JSON.stringify(state ?? null)}
     >
@@ -261,6 +286,10 @@ export function SchoolForm({
           })}
           {summary && at > 0 && (
             <li className="ml-auto truncate rounded-full bg-primary-light px-3 py-1 text-xs font-medium text-ink-2 ring-1 ring-inset ring-line">
+              {preview && (
+                // eslint-disable-next-line @next/next/no-img-element -- a local preview
+                <img src={preview} alt="" className="mr-1.5 inline size-5 rounded object-contain" />
+              )}
               {summary}
             </li>
           )}
@@ -468,7 +497,8 @@ export function SchoolForm({
                         <p className="mt-1 text-xs text-danger">{e.plan[0]}</p>
                       )}
                     </fieldset>
-                    <div className="max-w-xs">
+                    {/* Creating: the payment step sets the end date. */}
+                    <div className={schoolId ? "max-w-xs" : "hidden"}>
                       <Field
                         label="Plan expires"
                         error={e.plan_expires_at}
@@ -536,7 +566,7 @@ export function SchoolForm({
         <div data-step="login" className={show("login")}>
           <Section
             title="Admin login"
-            hint="The Institution Admin signs in with this email (or phone) and password, then adds teachers and students."
+            hint="Filled in from the institution's details; change anything that is different for the admin. They sign in with this email (or phone) and password."
           >
             <label className="flex items-center gap-2 text-sm text-ink">
               <input
@@ -554,7 +584,7 @@ export function SchoolForm({
                     name="admin_name"
                     required
                     maxLength={L.nameLead}
-                    defaultValue={v.admin_name ?? ""}
+                    defaultValue={v.admin_name ?? fill.name}
                     autoComplete="off"
                     className={inputClass}
                   />
@@ -569,7 +599,7 @@ export function SchoolForm({
                     required
                     {...emailProps(L.email)}
                     autoComplete="off"
-                    defaultValue={v.admin_email ?? ""}
+                    defaultValue={v.admin_email ?? fill.email}
                     className={inputClass}
                   />
                 </Field>
@@ -583,7 +613,7 @@ export function SchoolForm({
                     {...phoneProps()}
                     onInput={digitsOnly}
                     autoComplete="off"
-                    defaultValue={v.admin_phone ?? ""}
+                    defaultValue={v.admin_phone ?? fill.phone}
                     className={inputClass}
                   />
                 </Field>
@@ -605,6 +635,71 @@ export function SchoolForm({
                 You can add the Institution Admin later from the
                 institution&apos;s page.
               </p>
+            )}
+          </Section>
+        </div>
+      )}
+      {steps.includes("payment") && (
+        <div data-step="payment" className={show("payment")}>
+          <Section
+            title="Payment"
+            hint={`Has the institution paid for the ${plan} plan (₹${(prices?.[plan] ?? 0).toLocaleString("en-IN")} per month)?`}
+          >
+            <div className="grid gap-3 [&>*]:min-w-0 @md:grid-cols-2">
+              {(
+                [
+                  ["paid", "Paid", "You have received the payment. The plan starts now."],
+                  ["unpaid", "Not paid", "The admin signs in and pays online. Until then only Billing opens."],
+                ] as const
+              ).map(([value, label, hint]) => (
+                <label
+                  key={value}
+                  className={`relative flex cursor-pointer flex-col rounded-xl p-4 ring-1 transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-dark ${paid === value ? "bg-primary-light/60 ring-2 ring-brand" : "bg-card ring-line hover:ring-primary"}`}
+                >
+                  <input
+                    type="radio"
+                    name="payment"
+                    value={value}
+                    required
+                    checked={paid === value}
+                    onChange={() => setPaid(value)}
+                    className="sr-only"
+                  />
+                  <span className="font-semibold text-ink">{label}</span>
+                  <span className="mt-1 text-xs text-ink-3">{hint}</span>
+                </label>
+              ))}
+            </div>
+            {paid === "paid" && (
+              <div className="grid gap-3 [&>*]:min-w-0 @md:grid-cols-3">
+                <Field label="Amount received (₹)" hint="Including GST; goes on the invoice">
+                  <input
+                    key={plan}
+                    name="paid_amount"
+                    {...numberProps([1, 10_000_000])}
+                    required
+                    defaultValue={v.paid_amount ?? prices?.[plan]}
+                    className={inputClass}
+                  />
+                </Field>
+                <Field label="Days paid for" hint="30 for a month, 365 for a year">
+                  <input
+                    name="paid_days"
+                    {...numberProps(N.daysGrant)}
+                    required
+                    defaultValue={v.paid_days ?? 30}
+                    className={inputClass}
+                  />
+                </Field>
+                <Field label="Reference" hint="Optional: transfer or cheque number">
+                  <input
+                    name="paid_note"
+                    maxLength={L.note}
+                    defaultValue={v.paid_note ?? ""}
+                    className={inputClass}
+                  />
+                </Field>
+              </div>
             )}
           </Section>
         </div>

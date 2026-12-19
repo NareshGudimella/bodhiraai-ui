@@ -39,6 +39,8 @@ export type User = {
     code: string;
     logo: string | null;
     max_branches?: number;
+    /** not in legacy (2026-12-19): the plan isn't paid yet: only Billing opens. */
+    payment_due?: boolean;
     /** not in legacy (2026-12-05): the school's white-label look, for its students only. */
     branding?: Branding | null;
   } | null;

@@ -50,7 +50,7 @@ export function GrantForm({
             ))}
           </Select>
         </Field>
-        <Field label="Days" error={e?.days}>
+        <Field label="Days" error={e?.days} hint="Renewing the same plan adds them after its end date">
           <input
             key={`d${v?.days}`}
             name="days"

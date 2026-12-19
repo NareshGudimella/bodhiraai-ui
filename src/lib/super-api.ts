@@ -16,6 +16,8 @@ export type SchoolRow = {
   email: string | null;
   /** Absent for Sales (and the other money fields below). not in legacy */
   plan?: string;
+  /** not in legacy (2026-12-19): created as "Not paid"; only Billing opens until it pays. */
+  payment_due?: boolean;
   status: string;
   users_count: number;
   classes_count: number;
@@ -66,6 +68,8 @@ export type SchoolModel = {
   state: string | null;
   country: string;
   plan?: string;
+  /** not in legacy (2026-12-19): created as "Not paid"; only Billing opens until it pays. */
+  payment_due?: boolean;
   status: string;
   created_at: string | null;
   plan_expires_at?: string | null;

@@ -101,7 +101,7 @@ export const L = {
 /** Per-field numeric bounds the forms share. */
 export const N = {
   daysGrant: [1, 730],
-  amountPaise: [0, 100_000_000],
+  amountPaise: [0, 1_000_000_000],
   maxTeachers: [0, 100_000],
   maxStudents: [0, 1_000_000],
   aiDailyTokens: [0, 10_000_000],

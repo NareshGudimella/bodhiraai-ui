@@ -53,8 +53,12 @@ export async function createSchool(
   let ref: string | number;
   let id: number;
   try {
+    const body = schoolForm(form, ["code"]);
+    // Not in legacy (2026-12-19): created unpaid either way; "Paid" records the payment below, which opens
+    // it. If that fails the institution stays closed rather than open without a payment.
+    if (form.get("payment")) body.set("payment_due", "1");
     const r = await api<{ id: number; slug?: string }>("/super/schools/web", {
-      body: schoolForm(form, ["code"]),
+      body,
     });
     ref = r.slug ?? r.id;
     id = r.id;
@@ -65,6 +69,7 @@ export async function createSchool(
       state && { ...state, values: { ...state.values, admin_password: "" } }
     );
   }
+  const notes = ["Institution created."];
   // Not in legacy (2026-11-29): the create flow's "Admin login" step creates the Institution Admin right after.
   // The institution already exists then, so a failed login is reported on its page, not as a failed create.
   const email = form.get("admin_email");
@@ -77,14 +82,35 @@ export async function createSchool(
     }
     try {
       await api(`/super/schools/${idSeg(id)}/admins`, { body: admin });
-      await setFlash("Institution created with its admin login.");
+      notes.push("The admin login was created and emailed.");
     } catch (e) {
       const why = e instanceof Error ? e.message : "unknown error";
-      await setFlash(
-        `Institution created, but its admin login was not: ${why} Add the admin under Institution Admins.`,
+      notes.push(
+        `The admin login was not created: ${why} Add the admin under Institution Admins.`,
       );
     }
   }
+  // After the admin, so the invoice reaches them too.
+  if (form.get("payment") === "paid") {
+    try {
+      await api(`/super/billing/schools/${idSeg(id)}/grant`, {
+        body: {
+          plan: form.get("plan"),
+          days: form.get("paid_days"),
+          amount_paise: Math.round(Number(form.get("paid_amount")) * 100),
+          note: form.get("paid_note") || null,
+        },
+      });
+      notes.push("The payment was recorded and the plan is active.");
+    } catch (e) {
+      const why = e instanceof Error ? e.message : "unknown error";
+      notes.push(
+        `The payment was not recorded: ${why} The institution stays closed until you use Mark as paid.`,
+      );
+    }
+  } else if (form.get("payment") === "unpaid")
+    notes.push("Not paid yet: only Billing opens for it until the plan is paid.");
+  await setFlash(notes.join(" "));
   redirect(`/app/institutions/${ref}`);
 }
 

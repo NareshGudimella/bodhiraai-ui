@@ -290,6 +290,9 @@ export function SchoolClient() {
             ? [{ label: `${cap(s.plan)} plan`, tone: "brand" as const }]
             : []),
           { label: cap(s.status), tone: statusTone },
+          ...(s.payment_due
+            ? [{ label: "Not paid yet", tone: "danger" as const }]
+            : []),
         ]}
         details={[
           ["Email", s.email ?? "—"],
@@ -319,7 +322,7 @@ export function SchoolClient() {
               {plans && toggle}
               {plans && (
                 <ModalButton
-                  label="Grant plan"
+                  label={s.payment_due ? "Mark as paid" : "Grant plan"}
                   title="Manual plan grant"
                   description="Use this for offline payments (wire transfer / cheque) or to comp a plan."
                   className={heroPrimary}
