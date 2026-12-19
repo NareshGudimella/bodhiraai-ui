@@ -8,7 +8,7 @@ const eslintConfig = defineConfig([
   {
     // The marketing site: plain <a> (full page loads, as legacy) and <img>
     // (Site Image Manager overrides resolve to arbitrary URLs).
-    files: ["src/app/(site)/**", "src/components/site/**"],
+    files: ["src/app/(site)/**", "src/app/(preview)/**", "src/components/site/**"],
     rules: {
       "@next/next/no-html-link-for-pages": "off",
       "@next/next/no-img-element": "off",
