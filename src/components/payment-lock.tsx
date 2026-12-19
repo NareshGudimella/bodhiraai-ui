@@ -1,16 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, type ReactNode } from "react";
 import { logout } from "@/lib/auth-actions";
 import type { User } from "@/lib/dal";
 import { buttonClass, secondaryButtonClass } from "./ui";
+
+/** Billing for the admin; the popup instead of any other page. Rendered only for a loaded, unpaid user (the path isn't known while prerendering). */
+export function PaymentGate({ user, onCheck, children }: { user: User; onCheck: () => void; children: ReactNode }) {
+  const path = usePathname();
+  return user.role === "admin" && path.startsWith("/app/billing") ? children : <PaymentLock user={user} onCheck={onCheck} />;
+}
 
 /**
  * not in legacy (2026-12-19): shown over every page but Billing while the institution's plan is not
  * paid. It can't be dismissed, and the API refuses everything else too (403 `payment_required`).
  */
-export function PaymentLock({ user, onCheck }: { user: User; onCheck: () => void }) {
+function PaymentLock({ user, onCheck }: { user: User; onCheck: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
