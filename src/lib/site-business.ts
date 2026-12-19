@@ -7,7 +7,7 @@ import { settingResolver } from './site';
  * about page used to fall back to a placeholder number). not in legacy
  */
 export const CONTACT_FALLBACK = {
-  phone: '+91 99852 52786',
+  phone: '+91 91334 56737',
   email: 'bodhira.ai.pvt.ltd@gmail.com',
 };
 

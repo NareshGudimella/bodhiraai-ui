@@ -26,7 +26,7 @@ export function MailSettingsClient() {
     <div className="max-w-5xl space-y-6">
       <PageHero
         eyebrow="Platform"
-        title="Email (SMTP)"
+        title="Email (SMTP or Amazon SES)"
         subtitle="Outgoing email for password resets and invoices."
         icon="✉️"
         chips={[
@@ -35,15 +35,22 @@ export function MailSettingsClient() {
             tone: saved ? "success" : "warning",
           },
           {
-            label: s.mailer === "log" ? "Log mailer (development)" : "SMTP",
+            label:
+              s.mailer === "log"
+                ? "Log mailer (development)"
+                : s.mailer === "ses"
+                  ? "Amazon SES"
+                  : "SMTP",
             tone: s.mailer === "log" ? "warning" : "outline",
           },
         ]}
         details={[
-          [
-            "Server",
-            s.host ? `${s.host}${s.port ? `:${s.port}` : ""}` : "Not set",
-          ],
+          s.mailer === "ses"
+            ? ["Region", s.region || "Not set"]
+            : [
+                "Server",
+                s.host ? `${s.host}${s.port ? `:${s.port}` : ""}` : "Not set",
+              ],
           [
             "Sends as",
             s.from_name
@@ -73,8 +80,8 @@ export function MailSettingsClient() {
           role="status"
           className="rounded-xl bg-warning-light px-4 py-3 text-sm text-warning ring-1 ring-inset ring-warning/25"
         >
-          Nothing is saved yet, so no email is sent in production. Save SMTP
-          settings below to turn email on.
+          Nothing is saved yet, so no email is sent in production. Save SMTP or
+          Amazon SES settings below to turn email on.
         </p>
       )}
       <div className="grid items-start gap-6 [&>*]:min-w-0 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -87,10 +94,14 @@ export function MailSettingsClient() {
             port: s.port == null ? "" : String(s.port),
             encryption: s.encryption ?? "none",
             username: s.username ?? "",
+            region: s.region ?? "",
+            access_key_id: s.access_key_id ?? "",
+            config_set: s.config_set ?? "",
             from_address: s.from_address,
             from_name: s.from_name ?? "",
           }}
           passwordSet={s.password_set}
+          secretSet={s.secret_set}
           onSaved={() => {
             setNotice(true);
             void reload();

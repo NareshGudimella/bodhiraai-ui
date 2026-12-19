@@ -10,12 +10,14 @@ import { api, ApiError } from './api';
  */
 export function paywallOn402(e: unknown): void {
   if (e instanceof ApiError && e.status === 402) redirect('/app/paywall');
+  // not in legacy (2026-12-06): a temporary password set by staff must be changed first (API 403 `password_change_required`).
+  if (e instanceof ApiError && e.status === 403 && e.code === 'password_change_required') redirect('/app/change-password');
 }
 
 /**
  * GET for pages. 404 and 403 → the not-found page (someone else's
  * conversation, a class the teacher doesn't teach); it doesn't reveal whether
- * the item exists. 402 → /paywall. Other errors propagate to the error boundary.
+ * the item exists. 402 → /paywall, 403 `password_change_required` → /change-password. Other errors propagate to the error boundary.
  */
 export async function load<T>(path: string): Promise<T> {
   try {

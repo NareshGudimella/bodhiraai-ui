@@ -5,8 +5,13 @@ import { Suspense, type ReactNode } from "react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { authLink } from "@/components/auth/auth-styles";
 import { Icon, type IconName } from "@/components/site/icons";
-import { billingApi } from "@/lib/billing-api";
-import { SignupForm } from "./signup-form";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { homeFor } from "@/lib/roles";
+import { ROLE_COOKIE, TOKEN_COOKIE } from "@/lib/session";
+import { getPricing } from "@/lib/site-api";
+import { signupLoad, type SignupState } from "@/lib/signup-actions";
+import { SignupFlow } from "./signup-flow";
 
 export async function generateMetadata(): Promise<Metadata> {
   return publicPageMetadata("/register/student", "Sign up", "Create your Bodhira.ai student account: pick your board and grade and get instant access to the full syllabus. No card needed for the trial.");
@@ -15,9 +20,9 @@ export async function generateMetadata(): Promise<Metadata> {
 const TITLE = "Create your student account";
 
 /**
- * Legacy RegisterController::show: B2C student sign-up, optionally for a plan
- * picked on /pricing (?plan=&cycle=). Layout: AuthShell (2026 redesign, not in
- * legacy); the plan summary / "What you get" box sits in its brand panel.
+ * not in legacy (2026-12-06): the stepped sign-up (legacy RegisterController::show was one long form). Step 1 lives here, so
+ * old links and ?plan= / ?cycle= / ?ref= keep working. A signed-in student whose sign-up isn't finished lands here at
+ * their step; anyone else signed in goes to their dashboard.
  */
 export default function RegisterStudentPage({ searchParams }: PageProps<"/register/student">) {
   return (
@@ -25,7 +30,7 @@ export default function RegisterStudentPage({ searchParams }: PageProps<"/regist
       fallback={
         <AuthShell eyebrow="Sign up" title={TITLE} wide panel={null} placeholder>
           <div aria-busy="true" className="mt-7 space-y-5">
-            {[0, 1, 2, 3].map((i) => (
+            {[0, 1, 2].map((i) => (
               <div key={i} className="h-12 animate-pulse rounded-xl bg-[rgba(42,14,19,.06)]" />
             ))}
           </div>
@@ -40,10 +45,15 @@ export default function RegisterStudentPage({ searchParams }: PageProps<"/regist
 async function Body({ searchParams }: Pick<PageProps<"/register/student">, "searchParams">) {
   const q = await searchParams;
   const str = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
-  const { syllabi, plan, cycle, signup_mode } = await billingApi.signupOptions(str(q.plan), str(q.cycle));
-  const paid = !!plan && (plan.monthly_price > 0 || plan.yearly_price > 0);
-  // Direct payment (PMS): no trial unless the plan is free.
-  const direct = signup_mode === 'direct' && (!plan || paid);
+  let initial: SignupState | null = null;
+  if ((await cookies()).get(TOKEN_COOKIE)?.value) {
+    const r = await signupLoad();
+    if (r.ok) initial = r.data;
+    // A stale cookie (401) shows step 1; a finished account or another role goes home.
+    else if (r.status !== 401) redirect(homeFor((await cookies()).get(ROLE_COOKIE)?.value));
+  }
+  // Direct payment (the PMS switch): no free trial to promise. The wording only, so an API hiccup reads as trial.
+  const direct = (await getPricing().catch(() => null))?.signup_mode === "direct";
   return (
     <AuthShell
       eyebrow="Sign up"
@@ -58,11 +68,7 @@ async function Body({ searchParams }: Pick<PageProps<"/register/student">, "sear
       }
       wide
       headline={
-        plan ? (
-          <>
-            You&apos;re picking the <span className="text-(--auth-gold-bright)">{plan.name}</span> plan.
-          </>
-        ) : direct ? (
+        direct ? (
           <>
             Join <span className="text-(--auth-gold-bright)">Bodhira.ai</span> today.
           </>
@@ -73,59 +79,24 @@ async function Body({ searchParams }: Pick<PageProps<"/register/student">, "sear
         )
       }
       intro={
-        plan
-          ? plan.tagline || "Pick your board and grade and you're set in 30 seconds."
-          : direct
-            ? "Pick your board and grade, then choose the plan that suits you."
-            : "Pick your board and grade, get instant access to the full syllabus. No card needed for the trial."
+        direct
+          ? "Pick your board and grade, then choose the plan that suits you."
+          : "Pick your board and grade, get instant access to the full syllabus. No card needed for the trial."
       }
       panel={
-        plan ? (
-          <PanelBox label={`${plan.name.toUpperCase()} · ${cycle === "yearly" ? "YEARLY" : "MONTHLY"}`}>
-            <Row>
-              <span>Price</span>
-              <strong className="text-white">
-                ₹{(cycle === "yearly" ? plan.yearly_price : plan.monthly_price).toLocaleString("en-US")} / {cycle === "yearly" ? "year" : "month"}
-              </strong>
-            </Row>
-            {plan.trial_days > 0 && !direct && (
-              <Row>
-                <span>Free trial</span>
-                <span>{plan.trial_days} days</span>
-              </Row>
-            )}
-            {(plan.features ?? []).map((f) => (
-              <Row key={f}>
-                <span className="flex items-start gap-2">
-                  <Icon name="check" size={16} className="mt-0.5 text-(--auth-gold-bright)" /> {f}
-                </span>
-              </Row>
-            ))}
-            <Row small>
-              <span className="opacity-70">Change plan?</span>
-              <Link
-                href="/pricing"
-                className="rounded font-semibold text-(--auth-gold-bright) underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-(color:--auth-gold-bright)"
-              >
-                Compare all →
-              </Link>
-            </Row>
-          </PanelBox>
-        ) : (
-          <PanelBox label="WHAT YOU GET">
-            <Item icon="bookOpen" text="Full chapter library" note="per syllabus" />
-            <Item icon="listChecks" text="Tests & progress" note="tracked" />
-            <Item icon="sparkles" text="AI doubt solver" note="(Premium)" />
-            {direct ? (
-              <Item icon="shield" text="Secure payment" note="via Razorpay" />
-            ) : (
-              <Item icon="shield" text="No card needed" note="for trial" />
-            )}
-          </PanelBox>
-        )
+        <PanelBox label="WHAT YOU GET">
+          <Item icon="bookOpen" text="Full chapter library" note="per syllabus" />
+          <Item icon="listChecks" text="Tests & progress" note="tracked" />
+          <Item icon="sparkles" text="AI doubt solver" note="(Premium)" />
+          {direct ? (
+            <Item icon="shield" text="Secure payment" note="via Razorpay" />
+          ) : (
+            <Item icon="shield" text="No card needed" note="for trial" />
+          )}
+        </PanelBox>
       }
     >
-      <SignupForm syllabi={syllabi} planKey={plan?.key ?? null} cycle={cycle} paid={paid} direct={direct} />
+      <SignupFlow initial={initial} planKey={str(q.plan)} cycle={str(q.cycle) === "yearly" ? "yearly" : "monthly"} />
     </AuthShell>
   );
 }

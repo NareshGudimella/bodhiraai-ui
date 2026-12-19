@@ -59,7 +59,7 @@ const INTEGRATIONS: Record<string, [string, string]> = {
     "File storage (R2)",
     "Uploads and private files; local disk until set (development only)",
   ],
-  sms: ["SMS (MSG91)", "Phone sign-in codes"],
+  sms: ["SMS (MSG91)", "Not used for sign-in codes (WhatsApp)"],
   payments: ["Payments", "Checkout gateway; demo mode until set"],
   ai: ["AI tutor (Claude)", "Canned replies until a key is set"],
 };

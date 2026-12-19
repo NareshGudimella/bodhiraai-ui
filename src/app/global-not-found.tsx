@@ -30,7 +30,7 @@ export default function GlobalNotFound() {
           <div className="site-container flex min-h-[76px] items-center max-nav:min-h-16">
             {/* The marketing site is plain <a> links (full page loads; see AGENTS.md). */}
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages, @next/next/no-img-element */}
-            <a href="/" className="inline-flex flex-none"><img src="/assets/img/logo/bodhira-logo-light.png" alt="Bodhira.ai" width={708} height={162} className="block h-[34px] w-auto max-w-none max-2xl:h-[31px] max-sm:h-7" /></a>
+            <a href="/" className="inline-flex flex-none"><img src="/assets/img/logo/bodhira-logo-light.png" alt="Bodhira.ai" width={1517} height={324} className="block h-[34px] w-auto max-w-none max-2xl:h-[31px] max-sm:h-7" /></a>
           </div>
         </HeaderBar>
         <main id="main">

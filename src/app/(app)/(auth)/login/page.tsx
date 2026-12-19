@@ -27,6 +27,11 @@ export default function LoginPage() {
           <Link href="/register/student" className={authLink}>
             See how AI reveals every learner&apos;s potential →
           </Link>
+          {/* not in legacy (2026-12-06): the install link. A full load, so a phone's request reaches the store redirect in proxy.ts. */}
+          <span className="block w-full">
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a href="/get-app" className={authLink}>Get the Bodhira app</a>
+          </span>
         </p>
       }
     >

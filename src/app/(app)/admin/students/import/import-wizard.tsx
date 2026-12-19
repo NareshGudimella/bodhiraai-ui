@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { StatusPill, heroPrimary, heroSecondary } from "@/components/kit";
 import { rowsFromCsv, toCsvLine } from "@/lib/csv";
+import { CopyLink } from "../../people/invite";
 import {
   checkImport,
   runImport,
@@ -22,7 +23,7 @@ const COLUMNS: [string, string, string][] = [
   ["email", "Optional", "Student email (unique)"],
   ["phone", "Optional", "Student phone, 10 digits (unique)"],
   ["username", "Optional", "Blank: generated"],
-  ["password", "Optional", "Blank: generated and shown after import"],
+  ["password", "Optional", "Blank: an invite link (or a generated password, see below)"],
   ["gender", "Optional", "male, female or other"],
   ["dob", "Optional", "2012-05-31 or 31/05/2012"],
   ["parent_name", "With parent", "Parent's full name"],
@@ -66,6 +67,9 @@ export function ImportWizard({
   const [rows, setRows] = useState<ImportRow[]>([]);
   const [notes, setNotes] = useState<string[]>([]);
   const [createClasses, setCreateClasses] = useState(false);
+  // not in legacy (2026-12-05): rows without a password get an invite link (recommended) or a generated password.
+  const [invite, setInvite] = useState(true);
+  const [invited, setInvited] = useState(true); // what the finished import used
   const [check, setCheck] = useState<CheckResult | null>(null);
   const [result, setResult] = useState<RunResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -138,9 +142,10 @@ export function ImportWizard({
   const run = () =>
     start(async () => {
       setError(null);
-      const out = await runImport(rows, createClasses);
+      const out = await runImport(rows, createClasses, invite);
       if (!out.ok) return setError(out.message);
       setResult(out.data);
+      setInvited(invite);
       onImported?.(); // the page loads in the browser: refresh its seat and class counts
       setStep("done");
     });
@@ -153,6 +158,8 @@ export function ImportWizard({
         "student",
         "username",
         "password",
+        "invite link",
+        "sign-in page",
         "class",
         "parent",
         "parent login",
@@ -165,7 +172,9 @@ export function ImportWizard({
             r.row,
             r.student?.name,
             r.student?.username,
-            r.student?.password ?? "(as given)",
+            r.student?.password ?? (r.student?.invite_url ? "(invited)" : "(as given)"),
+            r.student?.invite_url ?? "",
+            r.student?.login_url ?? "",
             r.student?.class,
             r.parent?.name,
             r.parent?.login,
@@ -296,6 +305,31 @@ export function ImportWizard({
                 disabled={pending}
               />
             </label>
+            <fieldset className="space-y-2 text-sm text-ink-2">
+              <legend className="mb-1 font-medium text-ink">
+                Students without a password
+              </legend>
+              {(
+                [
+                  [true, "Invite students (recommended)", "Each gets a link to set their own password, sent by email or WhatsApp when possible. You can copy every link after the import."],
+                  [false, "Generate passwords", "A password is generated for each and shown once after the import."],
+                ] as const
+              ).map(([on, label, hint]) => (
+                <label key={label} className="flex items-start gap-2">
+                  <input
+                    type="radio"
+                    name="invite"
+                    checked={invite === on}
+                    onChange={() => setInvite(on)}
+                    className="mt-1"
+                  />
+                  <span>
+                    <b className="font-medium text-ink">{label}</b>
+                    <span className="block text-xs text-ink-3">{hint}</span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
             <label className="flex items-start gap-2 text-sm text-ink-2">
               <input
                 type="checkbox"
@@ -568,9 +602,21 @@ export function ImportWizard({
               .
             </p>
             <p className="mt-1 text-sm text-ink-2">
-              Download the logins now: generated passwords are shown{" "}
-              <b>only once</b>. Share them with students and parents, and ask
-              them to change their password after signing in.
+              {invited ? (
+                <>
+                  Students without a password were invited: the link is sent by
+                  email or WhatsApp when possible. Copy the links below or
+                  download them, and share the rest yourself. Links work once
+                  and expire in 7 days. Generated parent passwords are shown{" "}
+                  <b>only once</b>.
+                </>
+              ) : (
+                <>
+                  Download the logins now: generated passwords are shown{" "}
+                  <b>only once</b>. Share them with students and parents, and
+                  ask them to change their password after signing in.
+                </>
+              )}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <button type="button" onClick={logins} className={heroPrimary}>
@@ -625,6 +671,11 @@ export function ImportWizard({
                       </td>
                       <td className="font-mono text-xs">
                         {r.student?.username ?? "–"}
+                        {r.student?.invite_url && (
+                          <div className="mt-1 min-w-64">
+                            <CopyLink url={r.student.invite_url} />
+                          </div>
+                        )}
                       </td>
                       <td className="text-xs">{r.student?.class ?? "–"}</td>
                       <td className="text-xs">

@@ -140,12 +140,17 @@ export type Enquiry = {
 /** not in legacy: the platform's outgoing-mail settings. The password is write-only. */
 export type MailSettings = {
   source: 'database' | 'none';
-  mailer: 'smtp' | 'log';
+  mailer: 'smtp' | 'ses' | 'log';
   host: string | null;
   port: number | null;
   encryption: 'tls' | 'ssl' | 'none';
   username: string | null;
   password_set: boolean;
+  // not in legacy (2026-12-06): Amazon SES; the secret access key is write-only
+  region: string | null;
+  access_key_id: string | null;
+  secret_set: boolean;
+  config_set: string | null;
   from_address: string;
   from_name: string | null;
   updated_at: string | null;
@@ -169,6 +174,17 @@ export type IntegrationItem = {
   updated_at: string | null;
   values: Record<string, string | number | boolean | null>;
   secrets: Record<string, boolean>;
+  /** whatsapp only: the API's template registry, by field name (not in legacy, 2026-12-06). */
+  templates?: Record<string, WhatsappTemplate>;
+};
+
+export type WhatsappTemplate = {
+  label: string;
+  category: 'utility' | 'authentication';
+  variables: string[];
+  optional_from?: number;
+  note?: string;
+  when: string;
 };
 
 export type StaffRole = 'content_manager' | 'cms_manager' | 'sales' | 'accounts' | 'seo';
@@ -251,7 +267,11 @@ export type PlatformInvoice = {
   status: string;
   issued_at: string | null;
   paid_at: string | null;
-  student: StudentRef;
+  // not in legacy (2026-12-05): an institution's invoice has a school and no student; `delivery` is the email / WhatsApp state.
+  student: StudentRef | null;
+  school: { id: number; name: string } | null;
+  manual: boolean;
+  delivery: { email_sent_at: string | null; whatsapp_sent_at: string | null; failed: boolean; error?: string | null };
 };
 
 /** not in legacy (2026-11-29): `meta.summary` of GET /super/subscriptions (the search applies, the status filter doesn't). */

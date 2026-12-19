@@ -83,7 +83,13 @@
       "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "ba-ui" }],
       "vars": {
         "API_ORIGIN": "https://api.bodhiraai.com",
-        "SITE_URL": "https://bodhiraai.com"
+        "SITE_URL": "https://bodhiraai.com",
+        // 2026-12-06: the /app pages call the API host straight from the browser (lib/browser-api.ts).
+        // NEXT_PUBLIC_* is fixed into the bundle at BUILD time, so this copy is for reference and
+        // server code only: the build must get the same value (deploy.yml's cf:build step sets it;
+        // a Cloudflare Git build needs it under Settings → Build → Variables). Production only: the
+        // API accepts this browser origin (CORS_ORIGINS), not workers.dev or staging.
+        "NEXT_PUBLIC_API_URL": "https://api.bodhiraai.com/api/v1"
       },
       "secrets": { "required": ["APP_SECRET"] },
       "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }

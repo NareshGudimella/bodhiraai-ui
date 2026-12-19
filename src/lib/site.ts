@@ -6,6 +6,7 @@ import { mediaUrl } from './media';
 import { getChrome } from './site-api';
 import { absoluteUrl, publicOrigin } from './site-url';
 import { preferWebp } from './webp';
+import { withTitleSuffix } from './title-suffix';
 
 /**
  * Resolves theme asset paths (`assets/img/...`) for the marketing pages:
@@ -108,7 +109,9 @@ export async function siteMetadata(path: string, title?: string, opts: SiteMetaO
     return images[rel] ?? `/${rel}`;
   };
   const siteName = s('general.site_name', 'Bodhira.ai');
-  const metaTitle = seo?.meta_title || title || `${siteName} — ${s('general.tagline', 'Modern Digital Learning for Schools')}`;
+  // not in legacy (2026-12-06): the SEO title suffix replaces the brand ending of the Pages → SEO title or the page's own.
+  const chosenTitle = seo?.meta_title || title;
+  const metaTitle = (chosenTitle && withTitleSuffix(chosenTitle, siteName, s('seo.title_suffix', ''))) || `${siteName} — ${s('general.tagline', 'Modern Digital Learning for Schools')}`;
   const description = seo?.meta_description || opts.description || s('seo.meta_description', 'Modern digital learning for schools.');
   const chosen = seo?.og_image || opts.image || (MISSING_OG.has(s('general.default_og', '')) ? '' : s('general.default_og', ''));
   const image = chosen

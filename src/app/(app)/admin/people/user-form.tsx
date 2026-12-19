@@ -1,10 +1,12 @@
 "use client";
 
 import { Select } from "@/components/select";
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Field, FormMessage, inputClass } from "@/components/form";
 import { buttonClass, secondaryButtonClass } from "@/components/ui";
 import { saveUser } from "@/lib/admin-actions";
+import { CopyLink, SigninLink, sentText } from "./invite";
 import type { Branch } from "@/lib/super-api";
 import { NewPasswordInput } from "@/components/new-password-input";
 import { DOB_MIN, L, PHONE_HINT, USERNAME_PATTERN, digitsOnly, dobMax, emailProps, nameProps, phoneProps } from "@/lib/input-limits";
@@ -68,11 +70,29 @@ export function UserForm({ userId, initial, branches = [], onCancel, allowed }: 
   const e = state?.errors ?? {};
   const v = { ...initial, ...(state?.values ?? {}) } as Record<string, string | number | null | undefined>;
   const [role, setRole] = useState(String(v.role ?? "student"));
+  // not in legacy (2026-12-05): a new student, teacher or parent gets an invite link (recommended) unless the admin sets a password.
+  const [invite, setInvite] = useState(v.invite !== "false");
+  const canInvite = ["student", "teacher", "parent"].includes(role);
+  const inviting = !userId && canInvite && invite;
+  const [shown, setShown] = useState<typeof state>();
   // not in legacy: branches. Branch Manager needs one; teachers and students may have one (blank = whole institution).
   const all = branches.length ? ["student", "teacher", "parent", "branch_manager"] : ["student", "teacher", "parent"];
   // not in legacy (2026-11-29): a section's form offers only its roles.
   const roles = allowed ? all.filter((r) => allowed.includes(r)) : all;
   const branchable = branches.length > 0 && ["branch_manager", "teacher", "student"].includes(role);
+  if (state?.invite && state !== shown)
+    return (
+      <div className="space-y-4" role="status">
+        <p className="text-sm font-medium text-ink">{state.message}</p>
+        <p className="text-sm text-ink-2">{sentText(state.invite)} The link works once and expires in 7 days.</p>
+        <CopyLink url={state.invite.url} />
+        {state.invite.login_url && <SigninLink url={state.invite.login_url} />}
+        <div className="flex flex-wrap justify-end gap-2 border-t border-line pt-4">
+          <button type="button" onClick={() => setShown(state)} className={secondaryButtonClass}>Add another</button>
+          <Link href={role === "student" ? "/app/students" : role === "teacher" ? "/app/teachers" : "/app/parents"} className={buttonClass}>Back to list</Link>
+        </div>
+      </div>
+    );
   return (
       <form action={action} className="space-y-6" key={JSON.stringify(state?.values ?? null)}>
         <fieldset className="space-y-4 [&>legend+*]:clear-both">
@@ -127,10 +147,22 @@ export function UserForm({ userId, initial, branches = [], onCancel, allowed }: 
         </fieldset>
         <fieldset className="space-y-4 [&>legend+*]:clear-both border-t border-line pt-5">
           <legend className={legend}>Access</legend>
+        {!userId && canInvite && (
+          <div role="radiogroup" aria-label="How they sign in first" className="space-y-2 text-sm">
+            {([[true, "Send an invite (recommended)", "They get a link by email or WhatsApp to set their own password, then sign in (students also finish their profile). You can always copy the link."], [false, "Set a password instead", "You choose the password and share it. Students still finish their profile on first sign-in."]] as const).map(([on, label, hint]) => (
+              <label key={label} className="flex items-start gap-2">
+                <input type="radio" name="invite" value={String(on)} checked={invite === on} onChange={() => setInvite(on)} className="mt-1" />
+                <span><b className="font-medium text-ink">{label}</b><span className="block text-xs text-ink-3">{hint}</span></span>
+              </label>
+            ))}
+          </div>
+        )}
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={userId ? "New password" : "Password"} error={e.password} hint={userId ? "Leave blank to keep." : undefined}>
-            <NewPasswordInput name="password" required={!userId} className={inputClass} />
-          </Field>
+          {!inviting && (
+            <Field label={userId ? "New password" : "Password"} error={e.password} hint={userId ? "Leave blank to keep." : undefined}>
+              <NewPasswordInput name="password" required={!userId} className={inputClass} />
+            </Field>
+          )}
         {branchable && (
           <Field label="Branch" error={e.branch_id} hint={role === "branch_manager" ? "Required: the branch this manager runs." : "Optional: blank means the whole institution."}>
             <Select name="branch_id" required={role === "branch_manager"} defaultValue={v.branch_id ?? ""} className={inputClass}>
@@ -144,7 +176,7 @@ export function UserForm({ userId, initial, branches = [], onCancel, allowed }: 
         <FormMessage state={state} />
         <div className="flex flex-wrap justify-end gap-2 border-t border-line pt-4">
           {onCancel && <button type="button" onClick={onCancel} className={secondaryButtonClass}>Cancel</button>}
-          <button type="submit" disabled={pending} className={buttonClass}>{pending ? "Saving…" : userId ? "Save changes" : "Create user"}</button>
+          <button type="submit" disabled={pending} className={buttonClass}>{pending ? "Saving…" : userId ? "Save changes" : inviting ? "Add and send invite" : "Create user"}</button>
         </div>
       </form>
   );

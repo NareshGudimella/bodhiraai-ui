@@ -2,6 +2,7 @@ import 'server-only';
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
 import { api, ApiError } from './api';
+import type { Branding } from './brand-theme';
 import { homeFor, type Role } from './roles';
 import { getToken } from './session';
 
@@ -11,6 +12,9 @@ export type User = {
   name: string;
   email: string | null;
   phone: string | null;
+  /** not in legacy (2026-12-06): contact verification flags. */
+  email_verified?: boolean;
+  phone_verified?: boolean;
   role: Role;
   role_label: string | null;
   avatar: string | null;
@@ -19,10 +23,25 @@ export type User = {
   dob: string | null;
   status: string;
   locale: string | null;
+  /** not in legacy (2026-12-05): a student added by their school who hasn't finished /app/onboarding. */
+  onboarding_required?: boolean;
+  /** not in legacy (2026-12-06): the stepped sign-up step still to do (null = finished); a signed-in user with one goes to /register/student. */
+  signup_step?: string | null;
+  /** not in legacy (2026-12-05): staff set a temporary password; /app/change-password comes first until it is changed. */
+  must_change_password?: boolean;
   /** not in legacy: set for a branch manager (and a teacher or student placed in a branch). */
   branch_id?: number | null;
   branch?: { id: number; public_id: string; name: string; code: string | null } | null;
-  school: { id: number; name: string; code: string; logo: string | null; max_branches?: number } | null;
+  school: {
+    id: number;
+    slug?: string;
+    name: string;
+    code: string;
+    logo: string | null;
+    max_branches?: number;
+    /** not in legacy (2026-12-05): the school's white-label look, for its students only. */
+    branding?: Branding | null;
+  } | null;
 };
 
 /** Current user from GET /auth/me, memoised per request. Redirects to /login when signed out. */
@@ -42,6 +61,7 @@ export const getCurrentUser = cache(async (): Promise<User> => {
 /** Authorise a dashboard: wrong role → that user's own home (legacy EnsureRole sends 403). */
 export async function requireRole(...roles: Role[]): Promise<User> {
   const user = await getCurrentUser();
+  if (user.signup_step) redirect('/register/student'); // not in legacy (2026-12-06): finish the stepped sign-up first
   if (!roles.includes(user.role)) redirect(homeFor(user.role));
   return user;
 }

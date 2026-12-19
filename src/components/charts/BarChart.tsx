@@ -41,7 +41,7 @@ export function BarChart({
           const cx = m.l + slot * i + slot / 2;
           const h = Math.max(b.value > 0 ? 2 : 0, ih - (y(b.value) - m.t));
           return (
-            <g key={b.label} className="[&_rect]:transition-opacity hover:[&_rect]:opacity-80">
+            <g key={`${b.label}:${i}`} className="[&_rect]:transition-opacity hover:[&_rect]:opacity-80">
               <title>{`${b.label}: ${prefix}${full(b.value)}${b.note ? ` (${b.note})` : ""}`}</title>
               <rect x={cx - slot / 2} y={m.t} width={slot} height={ih} fill="transparent" />
               <rect x={cx - bw / 2} y={m.t + ih - h} width={bw} height={h} rx="4" fill={color} />
@@ -54,7 +54,7 @@ export function BarChart({
       <div className="sr-only"><table>
         <caption>{label}</caption>
         <thead><tr><th>Period</th><th>Amount</th></tr></thead>
-        <tbody>{bars.map((b) => <tr key={b.label}><td>{b.label}</td><td>{prefix}{b.value}</td></tr>)}</tbody>
+        <tbody>{bars.map((b, i) => <tr key={`${b.label}:${i}`}><td>{b.label}</td><td>{prefix}{b.value}</td></tr>)}</tbody>
       </table></div>
     </div>
   );

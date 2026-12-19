@@ -11,6 +11,8 @@ const TABS = [
   { label: "Performance", path: "/performance" },
   { label: "Assignments", path: "/assignments" },
   { label: "Class & teachers", path: "/class" },
+  // not in legacy (2026-12-05): study notes.
+  { label: "Notes", path: "/notes" },
 ];
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;

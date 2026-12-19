@@ -27,7 +27,10 @@ export function PaywallBody() {
       : null,
   );
   const goTo =
-    user && !student
+    // not in legacy (2026-12-06): an unfinished stepped sign-up resumes first (pages send 402 users here before the shell redirects).
+    user?.signup_step
+      ? "/register/student"
+      : user && !student
       ? homeFor(user.role)
       : access.data?.has_access
         ? "/app/dashboard"

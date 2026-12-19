@@ -170,10 +170,13 @@ export function CommandMenu({ items }: { items: NavItem[] }) {
 
 /* ── Profile menu ──────────────────────────────────────────────────── */
 
-export function ProfileMenu({ name, role, detail, impersonating, logoutLabel }: {
+export function ProfileMenu({ name, role, detail, impersonating, logoutLabel, signInUrl }: {
   name: string; role: string; detail?: string; impersonating: boolean; logoutLabel: string;
+  /** not in legacy (2026-12-05): the institution's own sign-in page (its branding is on). */
+  signInUrl?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -209,6 +212,17 @@ export function ProfileMenu({ name, role, detail, impersonating, logoutLabel }: 
           </div>
           <div className="py-1">
             <Link role="menuitem" href="/app/settings" onClick={() => setOpen(false)} className={item}><Icon d="M10 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM16 10l1.5-1-1.5-2.6-1.7.4-1.4-.8L12.4 4H9.6l-.5 2-1.4.8L6 6.4 4.5 9 6 10l-1.5 1L6 13.6l1.7-.4 1.4.8.5 2h2.8l.5-2 1.4-.8 1.7.4L17.5 11 16 10Z" />Settings</Link>
+            {signInUrl && (
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => void navigator.clipboard.writeText(signInUrl).then(() => (setCopied(true), setTimeout(() => setCopied(false), 2000)))}
+                className={item}
+              >
+                <Icon d="M8 12l4-4M7 9L5.5 10.5a2.5 2.5 0 0 0 3.5 3.5L10.5 13M13 11l1.5-1.5A2.5 2.5 0 0 0 11 6L9.5 7" />
+                <span className="min-w-0"><span className="block">{copied ? "Link copied" : "Copy your sign-in page link"}</span><span className="block text-[11px] text-ink-3">Your institution&apos;s sign-in page</span></span>
+              </button>
+            )}
             <Link role="menuitem" href="/app/settings#appearance" onClick={() => setOpen(false)} className={item}><Icon d="M10 3a7 7 0 1 0 0 14c1 0 1.5-.8 1-1.7-.6-1 0-2.3 1.2-2.3H14a3 3 0 0 0 3-3c0-3.9-3.1-7-7-7Z" />Appearance</Link>
           </div>
           <div className="border-t border-line pt-1">

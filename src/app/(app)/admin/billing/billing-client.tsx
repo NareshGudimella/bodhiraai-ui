@@ -14,12 +14,15 @@ import type { billingApi } from "@/lib/billing-api";
 import { mj, mjY, paise } from "@/lib/money";
 import { useBrowserData } from "@/lib/use-browser-data";
 import { Meter, plural } from "../admin-kit";
+import { DeliveryBadges } from "../../super/billing/invoice-delivery";
+import { InvoiceDownload } from "./invoice-download";
 import { PlanPicker, type PlanOption } from "./plan-picker";
 
 type Billing = Awaited<ReturnType<typeof billingApi.school>>;
 type Pricing = Awaited<ReturnType<typeof billingApi.pricing>>;
 type Seats = Awaited<ReturnType<typeof adminApi.seats>>;
 type Branches = Awaited<ReturnType<typeof adminApi.branches>>;
+type Invoice = { id: number; number: string; plan_name: string; cycle: string; total_paise: number; status: string; issued_at: string | null; email_sent_at: string | null; whatsapp_sent_at: string | null; failed: boolean };
 
 const TONES: Record<string, "success" | "warning" | "danger"> = {
   paid: "success",
@@ -83,11 +86,13 @@ export function BillingClient() {
   const pricingRes = useBrowserData<Pricing>("/pricing");
   const seatsRes = useBrowserData<Seats>("/admin/users/seats");
   const branchesRes = useBrowserData<Branches>("/admin/branches");
+  const invoicesRes = useBrowserData<Invoice[]>("/admin/billing/invoices"); // not in legacy (2026-12-05)
   if (gate) return gate;
   if (!billing || pricingRes.loading || seatsRes.loading || branchesRes.loading)
     return <PageSkeleton label="Loading billing" />;
   const { school, payments, pricing, gateway, configured, students_used } =
     billing;
+  const gst = billing.gst_rate_pct ?? 0;
   const catalogue = pricingRes.data;
   const seats = seatsRes.data;
   const branches = branchesRes.data;
@@ -193,7 +198,7 @@ export function BillingClient() {
               plan && plan.rupees > 0
                 ? `₹${plan.rupees.toLocaleString("en-IN")}`
                 : "Free",
-            hint: plan && plan.rupees > 0 ? "per month" : undefined,
+            hint: plan && plan.rupees > 0 ? (gst > 0 ? `per month + ${gst}% GST` : "per month") : undefined,
           },
           { label: "Renewal", value: renewal.value, hint: renewal.hint },
           {
@@ -317,7 +322,7 @@ export function BillingClient() {
       <section id="plans" className="scroll-mt-20">
         <Panel
           title="Plans"
-          subtitle="Upgrade or switch your institution's plan. Paid plans open the payment gateway; you're charged the monthly price shown."
+          subtitle={`Upgrade or switch your institution's plan. Paid plans open the payment gateway; you're charged the monthly price shown${gst > 0 ? ` plus ${gst}% GST` : ""}.`}
         >
           <PlanPicker plans={plans} current={current} onChanged={reload} />
         </Panel>
@@ -343,6 +348,7 @@ export function BillingClient() {
                   <th className="num">Amount</th>
                   <th>Status</th>
                   <th>Period</th>
+                  <th>Invoice</th>
                   <th>
                     <span className="sr-only">Actions</span>
                   </th>
@@ -375,6 +381,13 @@ export function BillingClient() {
                         ? `${mj(p.period_start)} – ${mjY(p.period_end)}`
                         : "—"}
                     </td>
+                    <td>
+                      {p.invoice ? (
+                        <DeliveryBadges d={p.invoice} />
+                      ) : (
+                        <span className="text-xs text-ink-3">—</span>
+                      )}
+                    </td>
                     <td className="text-right">
                       {p.status === "paid" && (
                         <Link
@@ -395,6 +408,65 @@ export function BillingClient() {
             icon="🧾"
             title="No payments yet"
             hint="Receipts appear here after your first payment."
+          />
+        )}
+      </Panel>
+
+      {/* not in legacy (2026-12-05): the invoices issued for the institution's payments. */}
+      <Panel
+        title="Invoices"
+        subtitle="Issued after each successful payment, and sent to the institution's email and WhatsApp."
+        flush
+      >
+        {invoicesRes.data?.length ? (
+          <div className="overflow-x-auto">
+            <table className="data-table min-w-2xl">
+              <thead>
+                <tr>
+                  <th>Invoice</th>
+                  <th>Date</th>
+                  <th>Plan</th>
+                  <th className="num">Total</th>
+                  <th>Sent</th>
+                  <th>
+                    <span className="sr-only">Actions</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {invoicesRes.data.map((i) => (
+                  <tr key={i.id}>
+                    <td className="font-mono text-xs font-medium text-ink">
+                      {i.number}
+                    </td>
+                    <td className="whitespace-nowrap">{mjY(i.issued_at)}</td>
+                    <td>
+                      {i.plan_name}
+                      <span className="block text-xs text-ink-3">
+                        {ucfirst(i.cycle)}
+                      </span>
+                    </td>
+                    <td className="num font-medium text-ink">
+                      {paise(i.total_paise, 0)}
+                    </td>
+                    <td>
+                      <DeliveryBadges d={i} />
+                    </td>
+                    <td className="text-right">
+                      {i.status === "paid" && (
+                        <InvoiceDownload id={i.id} number={i.number} />
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <EmptyState
+            icon="🧾"
+            title="No invoices yet"
+            hint="An invoice appears here after each successful payment."
           />
         )}
       </Panel>
