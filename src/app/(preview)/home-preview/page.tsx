@@ -26,44 +26,44 @@ const TRUST: [IconName, string][] = [["award", "D-U-N-S® Registered company"], 
 const ROLES: { who: string; title: string; photo: string; alt: string; points: string[] }[] = [
   {
     who: "Students",
-    title: "Lessons they enjoy, and help the moment they are stuck",
-    photo: "content-tablet",
-    alt: "A smiling student with a headset learning on a laptop",
-    points: ["Short video lessons by topic, matched to the syllabus", "Ask AI explains a doubt using the lesson itself", "A quiz after every chapter, and badges as they progress"],
+    title: "Lessons that hold attention, and help the moment it’s needed",
+    photo: "subjects-student",
+    alt: "A student in safety glasses examining a flask in the school laboratory",
+    points: ["Short, syllabus-aligned video lessons for every topic", "Ask AI clears doubts using the lesson being studied", "Chapter quizzes and badges that make progress visible"],
   },
   {
     who: "Teachers",
-    title: "Less paperwork, more time with the class",
-    photo: "faq-students",
-    alt: "A teacher helping a student with his written work",
-    points: ["Attendance, live classes and assignments in one place", "Quiz results for every class, marked automatically", "See who watched each lesson and who is struggling"],
+    title: "More time teaching, less time on administration",
+    photo: "role-teacher",
+    alt: "A teacher leading an animated discussion with students in uniform",
+    points: ["Attendance, live classes and assignments in one workspace", "Quizzes marked automatically, with results for every class", "See who is falling behind long before the exams"],
   },
   {
     who: "Parents",
-    title: "A clear view of their child's day",
-    photo: "how-it-works-classroom",
-    alt: "A mother and her son following a lesson together on a tablet",
-    points: ["Lessons watched, quiz scores and attendance", "Upcoming live classes and assignments", "Message the child's teachers directly"],
+    title: "A clear, timely view of their child’s progress",
+    photo: "role-parent",
+    alt: "A mother helping her daughter with a lesson on a laptop at home",
+    points: ["Lessons completed, quiz scores and attendance at a glance", "Upcoming live classes and assignment deadlines", "Direct, secure messages with their child’s teachers"],
   },
   {
     who: "School leaders",
-    title: "The whole school, on one dashboard",
-    photo: "about-smart-classroom",
-    alt: "A teacher leading a biology lesson for students in uniform",
-    points: ["Add teachers, students, parents and classes", "Choose the curricula your school uses", "Run more than one branch from the same account"],
+    title: "Every class and every campus, on one dashboard",
+    photo: "role-leader",
+    alt: "A school leader in a suit presenting at a whiteboard",
+    points: ["Bring teachers, students and parents on board in minutes", "Choose the curricula your school follows", "Manage several branches from a single account"],
   },
 ];
 const STAGES = [
   ["Primary", "Class 1 to 5", "setup-school", "Young students exploring a globe in the school library"],
-  ["Middle", "Class 6 to 8", "why-video-lessons", "Two girls working on a lesson at their desks"],
-  ["Secondary", "Class 9 and 10", "content-student", "Two students in uniform writing answers in class"],
+  ["Middle", "Class 6 to 8", "grade-middle", "Smiling schoolboys in uniform seated together at an assembly"],
+  ["Secondary", "Class 9 and 10", "grade-secondary", "A class of secondary students in uniform writing at their desks"],
   ["Senior secondary", "Class 11 and 12", "why-quizzes", "Senior students studying together on the school lawn"],
 ];
 const SAFE: [IconName, string, string][] = [
-  ["shield", "Videos stay yours", "Lesson videos are encrypted and can't be downloaded."],
-  ["eye", "Every view is named", "Each viewer's name is watermarked on the video they watch."],
-  ["smartphone", "No screen copies", "The Android app blocks screenshots and screen recording."],
-  ["check", "Private student files", "Assignments and photos open only through short-lived secure links."],
+  ["shield", "Your content stays yours", "Lesson videos are encrypted and can’t be downloaded."],
+  ["eye", "Every view is traceable", "Each viewer’s name is watermarked across the video they watch."],
+  ["smartphone", "Screen capture blocked", "The Android app prevents screenshots and screen recording."],
+  ["check", "Private files stay private", "Assignments and photos open only through secure, short-lived links."],
 ];
 const FAQS = [
   ["How does our school get started?", "Request a walkthrough below. We set up your school and its School Admin account. The admin then adds teachers, students and parents, creates classes and chooses which curricula the school uses. Teachers and parents can also sign up with your school code and join once the admin approves them."],
@@ -118,9 +118,9 @@ export default async function HomePreview() {
         <section className="hero">
           <div className="wrap">
             <div className="say">
-              <p className="kicker">For schools, students and parents across India</p>
+              <p className="kicker">The learning platform for India’s schools</p>
               <h1>{["Every", "child’s", "learning", "begins", "here"].map((w, i) => <span key={w} style={{ "--w": i } as React.CSSProperties}>{w}</span>).flatMap((x, i) => (i ? [" ", x] : [x]))}</h1>
-              <p className="lede">Video lessons, live classes, quizzes and an AI tutor that explains from the lesson. One platform for the whole school, from Class 1 to Class 12.</p>
+              <p className="lede">Syllabus-aligned video lessons, live classes, chapter quizzes and an AI tutor that answers from the lesson itself. One secure platform for students, teachers, parents and school leaders, from Class 1 to Class 12.</p>
               <div className="acts">
                 <a className="btn" href="/book-demo">Book a free demo <Icon name="arrowRight" size={18} /></a>
                 <a className="btn ghost" href="/register/student">{trial > 0 ? "Start free trial" : "Get started"}</a>
@@ -131,7 +131,7 @@ export default async function HomePreview() {
                 <li><strong>3</strong> languages in the app</li>
               </ul>
             </div>
-            <Book video={setting("home.video_url") || undefined} p={{ watch: photo("content-tablet"), learn: photo("subjects-student"), practise: photo("why-video-lessons"), teach: photo("faq-students"), home: photo("how-it-works-classroom"), logo: asset("assets/img/logo/bodhira-logo-light.png") }} />
+            <Book video={setting("home.video_url") || undefined} p={{ watch: photo("watch-online"), learn: photo("content-tablet"), practise: photo("content-student"), teach: photo("teach-smartboard"), home: photo("how-it-works-classroom"), logo: asset("assets/img/logo/bodhira-logo-light.png") }} />
           </div>
         </section>
 
@@ -146,8 +146,8 @@ export default async function HomePreview() {
         {/* Who it is for: the photo follows the block being read */}
         <section className="roles wrap pad">
           <div className="intro up">
-            <p className="kicker">One platform, everyone connected</p>
-            <h2>Built for every person in your school</h2>
+            <p className="kicker">One platform, every role</p>
+            <h2>Designed for everyone who makes a school work</h2>
           </div>
           <div className="split">
             <div className="blocks">
@@ -171,9 +171,9 @@ export default async function HomePreview() {
         <section className="subjects pad">
           <div className="wrap">
             <div className="intro center up">
-              <p className="kicker">Every subject, one platform</p>
-              <h2>All your subjects, in one place</h2>
-              <p className="lede">{SITE_STATS.subjects.label} subjects and topics for Class 1 to 12. Tilt your phone, move your mouse or shake the box, and watch them move.</p>
+              <p className="kicker">The complete curriculum</p>
+              <h2>Every subject, in one place</h2>
+              <p className="lede">{SITE_STATS.subjects.label} subjects and topics from Class 1 to 12, organised the way your school teaches. Tilt your phone, move your cursor or shake the box to explore.</p>
             </div>
             <SubjectBox />
           </div>
@@ -183,9 +183,9 @@ export default async function HomePreview() {
         <section className="product">
           <div className="wrap pad">
             <div className="intro center up">
-              <p className="kicker">See it at a glance</p>
-              <h2>Everything a class needs, on one screen</h2>
-              <p className="lede">Attendance, lessons, quiz results and the students who need attention, as they happen.</p>
+              <p className="kicker">The teacher’s dashboard</p>
+              <h2>Every class, understood at a glance</h2>
+              <p className="lede">Attendance, lesson completion, quiz performance and the students who need support, updated as the school day unfolds.</p>
             </div>
             <div className="screen tilt" aria-label="A sample teacher dashboard">
               <div className="chrome"><i /><i /><i /><span>app.bodhira.ai</span></div>
@@ -232,7 +232,7 @@ export default async function HomePreview() {
         <section className="wrap pad grades">
           <div className="intro up">
             <p className="kicker">From the first day of school to the board exams</p>
-            <h2>Every major subject, Class 1 to 12</h2>
+            <h2>A learning path for every stage of school</h2>
           </div>
           <ul className="cards">
             {STAGES.map(([name, classes, img, alt]) => (
@@ -250,9 +250,9 @@ export default async function HomePreview() {
         <section className="safe">
           <div className="wrap pad">
             <div className="intro up">
-              <p className="kicker">Safe by design</p>
-              <h2>Your lessons and your students are protected</h2>
-              <p className="lede">Schools trust us with their content and their children. We take both seriously.</p>
+              <p className="kicker">Security and privacy</p>
+              <h2>Your content and your students, protected by design</h2>
+              <p className="lede">Schools entrust us with their teaching material and their children’s data. Every layer of the platform is built to protect both.</p>
             </div>
             <ul>
               {SAFE.map(([icon, title, text]) => <li key={title} className="turn"><Icon name={icon} size={26} /><strong>{title}</strong><span>{text}</span></li>)}
@@ -273,9 +273,9 @@ export default async function HomePreview() {
 
         <section className="wrap pad faq">
           <div className="intro up">
-            <p className="kicker">Questions</p>
-            <h2>What schools and parents ask first</h2>
-            <p className="lede">Can&rsquo;t find your answer? Call us on <a href={`tel:${tel}`}>{biz.phone}</a>.</p>
+            <p className="kicker">FAQ</p>
+            <h2>The questions schools ask us first</h2>
+            <p className="lede">Need something else? Speak with our team on <a href={`tel:${tel}`}>{biz.phone}</a>.</p>
             <a className="more" href="/faq">See all questions <Icon name="arrowRight" size={16} /></a>
           </div>
           <div className="list">
@@ -309,8 +309,8 @@ export default async function HomePreview() {
           <div className="wrap">
             <div className="pitch">
               <h2>Bring Bodhira.ai to your school</h2>
-              <p>Tell us your school name and email. We will arrange a walkthrough and help you bring your teachers, students and parents on.</p>
-              <ul>{["A free walkthrough for your team", "We set up your school for you", "Help in English, Hindi and Telugu"].map((x) => <li key={x}><Icon name="check" size={18} />{x}</li>)}</ul>
+              <p>Share your school’s name and email. Our onboarding team will arrange a personalised walkthrough, then help you bring your teachers, students and parents on board.</p>
+              <ul>{["A free, personalised walkthrough for your leadership team", "Complete school setup, handled by our team", "Support in English, Hindi and Telugu"].map((x) => <li key={x}><Icon name="check" size={18} />{x}</li>)}</ul>
             </div>
             <form key={JSON.stringify(old)} action={contactSubmit}>
               <h3>Request a walkthrough</h3>
@@ -330,7 +330,7 @@ export default async function HomePreview() {
         <div className="wrap">
           <div className="about">
             {logo("logo")}
-            <p>{setting("footer.about", "A modern learning platform built around the way your school already teaches.")}</p>
+            <p>{setting("footer.about", "Lessons, live classes, assessments and parent communication on one secure platform, built around the way Indian schools teach.")}</p>
             {dnbOn && dnbSeal && <a className="dnb" href={setting("dnb.profile_url", "https://dunsregistered.dnb.com/DunsRegisteredProfileAnywhere.aspx?Key1=3208746&PaArea=Email")} target="_blank" rel="noopener"><img src={dnbSeal} alt="Dun & Bradstreet D-U-N-S® Registered seal" loading="lazy" /></a>}
           </div>
           <div><h4>Company</h4>{links}</div>

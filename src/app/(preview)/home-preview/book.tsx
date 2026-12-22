@@ -69,9 +69,9 @@ export function Book({ p, video }: { p: Photos; video?: string }) {
         <span className="time">02:14 / 08:30</span>
       </div>
       <ol className="how">
-        <li>Open a subject and pick a chapter</li>
-        <li>Press play. Videos stream and can&rsquo;t be downloaded</li>
-        <li>Stuck? Tap Ask AI for help from the lesson</li>
+        <li>Choose a subject, then a chapter</li>
+        <li>Press play: lessons stream securely and can&rsquo;t be downloaded</li>
+        <li>Have a doubt? Tap Ask AI for an answer from the lesson</li>
       </ol>
       <span className="pn">1</span>
     </div>,
@@ -79,7 +79,7 @@ export function Book({ p, video }: { p: Photos; video?: string }) {
       <p className="pk">Ask AI</p>
       <p className="pt">A doubt, answered from the lesson</p>
       <p className="bq">Why does ice float?</p>
-      <p className="ba">Water expands when it freezes, so ice is lighter than the water around it.</p>
+      <p className="ba">Water expands when it freezes, so ice is less dense than the water around it and floats on top.</p>
       <span className="pn">2</span>
     </div>,
     <div key="2" className="paper">
@@ -109,11 +109,11 @@ export function Book({ p, video }: { p: Photos; video?: string }) {
     </div>,
   ];
   const backs = [
-    photo(p.watch, "Watch", "A smiling student with a headset watching a lesson on a laptop"),
-    photo(p.learn, "Ask", "A student examining a flask in the school laboratory"),
-    photo(p.practise, "Practise", "Two young students working at their desks"),
-    photo(p.teach, "Teach", "A teacher helping a student with his written work"),
-    photo(p.home, "Stay close", "A mother and her son following a lesson on a tablet"),
+    photo(p.watch, "Watch", "A student taking notes while her teacher explains a lesson on a laptop"),
+    photo(p.learn, "Ask", "A smiling student with a headset asking a question during a lesson"),
+    photo(p.practise, "Practise", "Two students in uniform writing answers in class"),
+    photo(p.teach, "Teach", "A teacher explaining a circuit diagram on an interactive smart board"),
+    photo(p.home, "Stay close", "A mother and her son following a lesson together on a tablet"),
     <div key="e" className="paper end" />,
   ];
 

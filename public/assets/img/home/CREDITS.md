@@ -36,3 +36,17 @@ replacement saved under that legacy key still wins (see the page's `img()` helpe
 
 Note: the Pexels page for `cta-school-campus.jpg` does not state a location (it came up under
 "Indian school building"); replace it with a photo of a partner school's campus when one is available.
+
+### Homepage sample (`/home-preview`), added 2026-12-22
+
+Each photo appears once on the page. New Pexels photos were downloaded at 2400px wide and cropped to 1600×1200 (sharp, mozjpeg q78).
+
+| File | Shows / used for | Source | Photographer |
+|---|---|---|---|
+| `watch-online.jpg` | Book "Watch" page: a student taking notes while her teacher explains a lesson on a laptop | https://www.pexels.com/photo/intelligent-ethnic-girl-studying-online-and-writing-in-notebook-5905706/ | Katerina Holmes (Pexels) |
+| `role-teacher.jpg` | Roles "Teachers": a teacher leading a discussion with students in uniform | https://www.pexels.com/photo/teacher-standing-among-young-boys-in-shirts-22616347/ | Fahad Puthawala (Pexels) |
+| `role-parent.jpg` | Roles "Parents": a mother helping her daughter with a lesson on a laptop | https://www.pexels.com/photo/mother-helping-her-daughter-with-her-homework-4260323/ | August de Richelieu (Pexels) |
+| `role-leader.jpg` | Roles "School leaders": a leader in a suit at a whiteboard | https://www.pexels.com/photo/portrait-of-a-teacher-writing-on-a-whiteboard-18870261/ | World Sikh Organization of Canada (Pexels) |
+| `grade-middle.jpg` | Grades "Middle": schoolboys in uniform, Hyderabad, Telangana | https://www.pexels.com/photo/group-of-schoolchildren-in-uniform-outdoors-40378015/ | Suresh Photography (Pexels) |
+| `teach-smartboard.jpg` | Book "Teach" page: 1200×900 crop of `pages/content/features-hero.jpg` (teacher at a smart board) | https://www.pexels.com/photo/engineer-teaching-igbt-gate-driver-circuit-class-35157344/ | Multitech Institute (Pexels) |
+| `grade-secondary.jpg` | Grades "Secondary": copy of `pages/content/courses-secondary.jpg` | https://unsplash.com/photos/a-classroom-full-of-students-sitting-at-desks-I4lLt9g8i3k | CIMT HOOGHLY (Unsplash) |
