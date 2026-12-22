@@ -13,11 +13,14 @@ import { getSiteFlash } from "@/lib/site-flash";
 import { SITE_STATS } from "@/lib/site-stats";
 import { Book } from "./book";
 import { Count, RoleWatch } from "./motion";
+import { SubjectBox } from "./subject-box";
 
 export const instant = false;
 
 const NAV = [["About", "/about"], ["Courses", "/courses"], ["Platform", "/features"], ["Success stories", "/success-stories"], ["Pricing", "/pricing"], ["Contact", "/contact"]];
-const SUBJECTS = ["Mathematics", "Science", "English", "Hindi", "Social Studies", "Computer Science", "EVS / GK", "Sanskrit", "Mental Maths"];
+const FEATURES = ["Video lessons", "Ask AI", "Chapter quizzes", "Live classes", "Attendance", "Assignments", "Parent app", "Class reports", "Badges", "Notes and discussions"];
+/** Facts we can stand behind: the D&B profile, the consent forms, the video protection, the app. */
+const TRUST: [IconName, string][] = [["award", "D-U-N-S® Registered company"], ["shield", "Encrypted, watermarked lesson videos"], ["check", "Consent-first forms under India’s DPDP Act"], ["smartphone", "Web and mobile app in 3 languages"]];
 
 /** Who uses it, each with a real photo and what they do on Bodhira.ai. */
 const ROLES: { who: string; title: string; photo: string; alt: string; points: string[] }[] = [
@@ -132,8 +135,12 @@ export default async function HomePreview() {
           </div>
         </section>
 
-        <div className="ribbon" aria-label="Subjects">
-          <ul>{[...SUBJECTS, ...SUBJECTS].map((s, i) => <li key={i} aria-hidden={i >= SUBJECTS.length || undefined}>{s}</li>)}</ul>
+        <div className="trust" aria-label="Why schools trust Bodhira.ai">
+          <ul className="wrap">{TRUST.map(([icon, text]) => <li key={text}><Icon name={icon} size={20} />{text}</li>)}</ul>
+        </div>
+
+        <div className="ribbon" aria-label="Platform features">
+          <ul>{[...FEATURES, ...FEATURES].map((s, i) => <li key={i} aria-hidden={i >= FEATURES.length || undefined}>{s}</li>)}</ul>
         </div>
 
         {/* Who it is for: the photo follows the block being read */}
@@ -158,6 +165,18 @@ export default async function HomePreview() {
             </div>
           </div>
           <RoleWatch count={ROLES.length} />
+        </section>
+
+        {/* Every subject in one box: tilt, shake, throw */}
+        <section className="subjects pad">
+          <div className="wrap">
+            <div className="intro center up">
+              <p className="kicker">Every subject, one platform</p>
+              <h2>All your subjects, in one place</h2>
+              <p className="lede">{SITE_STATS.subjects.label} subjects and topics for Class 1 to 12. Tilt your phone, move your mouse or shake the box, and watch them move.</p>
+            </div>
+            <SubjectBox />
+          </div>
         </section>
 
         {/* The product: a teacher's dashboard that settles flat as it scrolls in */}
@@ -225,7 +244,6 @@ export default async function HomePreview() {
               </li>
             ))}
           </ul>
-          <ul className="chips">{SUBJECTS.map((s) => <li key={s}>{s}</li>)}</ul>
         </section>
 
         {/* Protection */}
