@@ -128,7 +128,7 @@ export default async function HomePreview() {
                 <li><strong>3</strong> languages in the app</li>
               </ul>
             </div>
-            <Book p={{ learn: photo("subjects-student"), practise: photo("why-video-lessons"), teach: photo("faq-students"), home: photo("how-it-works-classroom"), logo: asset("assets/img/logo/bodhira-logo-light.png") }} />
+            <Book video={setting("home.video_url") || undefined} p={{ watch: photo("content-tablet"), learn: photo("subjects-student"), practise: photo("why-video-lessons"), teach: photo("faq-students"), home: photo("how-it-works-classroom"), logo: asset("assets/img/logo/bodhira-logo-light.png") }} />
           </div>
         </section>
 

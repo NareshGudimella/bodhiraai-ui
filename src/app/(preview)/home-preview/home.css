@@ -110,6 +110,37 @@ h1 span { display: inline-block; }
 .pager .dot[aria-current]::before { width: 22px; border-radius: 6px; background: var(--gold); }
 @container (max-width: 420px) { .ba, .qz li:nth-child(3), .dy div:nth-child(4) { display: none; } }
 
+/* The "how to watch a lesson" page: a lesson video that plays itself */
+.player { position: relative; flex: none; border-radius: 1.2cqw; overflow: hidden; box-shadow: 0 1cqw 3cqw -1cqw rgba(10, 18, 64, .4); }
+.player svg { display: block; width: 100%; height: auto; }
+.tap { position: absolute; left: 50%; top: 46%; display: grid; place-items: center; width: 8cqw; height: 8cqw; margin: -4cqw 0 0 -4cqw; padding-left: .4cqw; border-radius: 50%; background: var(--gold-2); color: var(--navy); box-shadow: 0 0 0 1.2cqw rgba(232, 200, 112, .25); font-size: max(10px, 2.4cqw); }
+.askbtn { position: absolute; right: 2cqw; top: 2cqw; padding: .5cqw 1.4cqw; border-radius: 99px; background: var(--gold); color: var(--navy) !important; color: #fff; font-size: max(9px, 1.5cqw); font-weight: 700; }
+.player .bar { position: absolute; left: 2cqw; right: 2cqw; bottom: 3.2cqw; height: .7cqw; border-radius: 1cqw; background: rgba(255, 255, 255, .25); overflow: hidden; }
+.player .bar i { display: block; height: 100%; width: 26%; background: var(--gold); }
+.time { position: absolute; left: 2cqw; bottom: .7cqw; font-size: max(9px, 1.4cqw); font-weight: 600; color: #fff; }
+.paper:has(.player) { gap: 1.3cqw; padding-inline: 7% 6%; }
+.paper:has(.player) .pt { margin-bottom: .4cqw; }
+.how { display: grid; gap: .9cqw; margin: .6cqw 0 0; padding: 0; list-style: none; counter-reset: how; }
+.how li { display: flex; gap: 1.2cqw; align-items: baseline; font-size: max(10px, 1.75cqw); line-height: 1.3; counter-increment: how; }
+.how li::before { content: counter(how); flex: none; display: grid; place-items: center; width: 2.6cqw; height: 2.6cqw; border-radius: 50%; background: var(--navy); color: var(--gold-2); font-size: max(9px, 1.4cqw); font-weight: 700; }
+@container (max-width: 420px) { .how li:nth-child(n+2) { display: none; } .askbtn { display: none; } }
+.btn.watch { min-height: 48px; background: var(--navy); color: var(--gold-2); }
+.btn.watch:hover { background: var(--blue); }
+.vid { width: min(960px, 94vw); padding: 0; border: 0; border-radius: 16px; background: #000; overflow: visible; }
+.vid::backdrop { background: rgba(10, 18, 64, .8); }
+.vid iframe, .vid video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 16px; }
+.vid .x { position: absolute; right: 0; top: -52px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; color: var(--navy); font-size: 26px; cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  .cube { animation: bob 3s ease-in-out infinite; }
+  .tap { animation: tap 9s ease-in-out infinite; }
+  .player .bar i { animation: play 9s linear infinite; }
+  .mark { animation: mark 9s ease-in-out infinite; }
+}
+@keyframes bob { 50% { transform: translateY(2.5px) rotate(1.5deg); } }
+@keyframes tap { 0%, 8% { opacity: 1; transform: scale(1); } 12% { opacity: 1; transform: scale(.8); } 18%, 92% { opacity: 0; transform: scale(1.3); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes play { 0%, 14% { width: 0; } 100% { width: 100%; } }
+@keyframes mark { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-92px, -30px); } }
+
 /* Subjects ribbon */
 .ribbon { overflow: hidden; background: linear-gradient(90deg, var(--navy), var(--blue) 50%, var(--navy)); border-block: 1px solid rgba(232, 200, 112, .5); color: #fff; padding-block: 18px; }
 .ribbon ul { display: flex; width: max-content; }
