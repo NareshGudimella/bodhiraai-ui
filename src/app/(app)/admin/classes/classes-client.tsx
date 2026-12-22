@@ -243,6 +243,7 @@ export function ClassesClient() {
               sections={byGrade.get(g)!}
               addSection={add(smallBtn, g)}
               onChanged={() => void reload()}
+              canForce={me.role === "admin"}
             />
           ))}
         </div>
@@ -293,12 +294,14 @@ export function ClassesClient() {
 
 /** One grade (a class) and its sections; each section and the whole grade can be deleted. */
 function GradeCard({
+  canForce,
   grade,
   syllabus,
   sections,
   addSection,
   onChanged,
 }: {
+  canForce: boolean;
   grade: string;
   syllabus?: string;
   sections: ClassRow[];
@@ -332,6 +335,18 @@ function GradeCard({
           {addSection}
           <DeleteButton
             action={() => deleteClasses(list.map((c) => c.id))}
+            force={
+              canForce
+                ? {
+                    action: () =>
+                      deleteClasses(
+                        list.map((c) => c.id),
+                        true,
+                      ),
+                    warning: `Delete Grade ${grade} with all its sections' attendance, homework and notes?`,
+                  }
+                : undefined
+            }
             confirmText={`Delete Grade ${grade} and all its ${plural(list.length, "section")}? The students stay in your institution; they only leave these sections.`}
             onDone={onChanged}
           >
@@ -341,14 +356,27 @@ function GradeCard({
       </header>
       <ul className="divide-y divide-line">
         {list.map((c) => (
-          <SectionRow key={c.id} c={c} onChanged={onChanged} />
+          <SectionRow
+            key={c.id}
+            c={c}
+            onChanged={onChanged}
+            canForce={canForce}
+          />
         ))}
       </ul>
     </section>
   );
 }
 
-function SectionRow({ c, onChanged }: { c: ClassRow; onChanged: () => void }) {
+function SectionRow({
+  c,
+  onChanged,
+  canForce,
+}: {
+  c: ClassRow;
+  onChanged: () => void;
+  canForce: boolean;
+}) {
   const href = `/app/classes/${c.slug ?? c.id}`;
   const missing = [
     !c.class_teacher && "no teacher",
@@ -393,6 +421,14 @@ function SectionRow({ c, onChanged }: { c: ClassRow; onChanged: () => void }) {
       </Link>
       <DeleteButton
         action={() => deleteClasses([c.id])}
+        force={
+          canForce
+            ? {
+                action: () => deleteClasses([c.id], true),
+                warning: `Delete Grade ${c.grade} – ${c.section.toUpperCase()} with all its attendance, homework and notes?`,
+              }
+            : undefined
+        }
         confirmText={`Delete Grade ${c.grade} – ${c.section.toUpperCase()}? Its ${plural(c.students_count, "student")} stay in your institution; they only leave this section.`}
         onDone={onChanged}
       />

@@ -176,12 +176,16 @@ export async function unlinkUser(userId: number, otherId: number) {
  * the institution. A class with attendance, homework or notes is refused (422) and kept;
  * the others are still deleted, and the message names what was kept.
  */
-export async function deleteClasses(classIds: number[]): Promise<FormState> {
+export async function deleteClasses(
+  classIds: number[],
+  /** The institution admin's "Delete anyway": attendance, homework and notes go too. */
+  force = false,
+): Promise<FormState> {
   const kept: string[] = [];
   let done = 0;
   for (const id of classIds) {
     try {
-      await api(`/admin/classes/${idSeg(id)}`, { method: "DELETE" });
+      await api(`/admin/classes/${idSeg(id)}${force ? "?force=1" : ""}`, { method: "DELETE" });
       done++;
     } catch (e) {
       const f = failure(e, "Could not delete the class.");

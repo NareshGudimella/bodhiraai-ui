@@ -27,6 +27,7 @@ import type { adminApi, ClassInsights } from "@/lib/admin-api";
 import { BrowserApiError, browserApi } from "@/lib/browser-api";
 import { useBrowserData } from "@/lib/use-browser-data";
 import { DeleteButton } from "@/components/delete-button";
+import { useShell } from "@/components/client-shell";
 import { deleteClasses } from "@/lib/admin-actions";
 import { CHART_COLORS } from "@/components/charts/scale";
 import { ProgressRing } from "@/components/charts/ProgressRing";
@@ -114,6 +115,7 @@ type Options = Awaited<ReturnType<typeof adminApi.classOptions>>;
  */
 export function AdminClassClient() {
   const router = useRouter();
+  const { user: me } = useShell();
   const { id = "" } = useParams<{ id: string }>();
   const sp = useSearchParams();
   // not in legacy (2026-12-22): a section opens on its students.
@@ -281,6 +283,14 @@ export function AdminClassClient() {
             </Link>
             <DeleteButton
               action={() => deleteClasses([c.id])}
+              force={
+                me?.role === "admin"
+                  ? {
+                      action: () => deleteClasses([c.id], true),
+                      warning: `Delete ${c.label} with all its attendance, homework and notes?`,
+                    }
+                  : undefined
+              }
               confirmText={`Delete ${c.label}? Its ${plural(students.length, "student")} stay in your institution; they only leave this section.`}
               onDone={() => router.push("/app/classes")}
               className="rounded-lg bg-card px-3 py-2 text-sm font-medium text-danger ring-1 ring-danger/30 transition hover:bg-danger/10 disabled:opacity-50"
