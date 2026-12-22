@@ -40,17 +40,21 @@ export function SubjectsClient() {
   const grades = [...new Set(everything.map((s) => s.grade ?? "All"))].sort(
     gradeOrder,
   );
+  // The student's own grade only when some subject is theirs (the API's `own_grade`). Before
+  // (2026-12-22 fix) a student with none of their own grade got the first grade shown as theirs:
+  // its subjects looked open, and opening one answered 403, shown as a 404.
   const ownGrade =
-    everything.find((s) => s.own_grade && s.grade)?.grade ?? grades[0] ?? "";
+    everything.find((s) => s.own_grade && s.grade)?.grade ??
+    (everything.some((s) => s.own_grade) ? "All" : "");
   const grade = grades.includes(sp.get("grade") ?? "")
     ? sp.get("grade")!
-    : ownGrade;
+    : ownGrade || grades[0] || "";
   const years = [...new Set(everything.map(yearOf))].sort().reverse();
   const year = years.includes(sp.get("year") ?? "") ? sp.get("year")! : "";
   const inScope = (s: Subject) =>
     (s.grade ?? "All") === grade && (!year || yearOf(s) === year);
   const subjects = everything.filter(inScope);
-  const locked = grade !== ownGrade && subjects.every((s) => !s.own_grade);
+  const locked = subjects.length > 0 && subjects.every((s) => !s.own_grade);
   const href = (next: Record<string, string>) => {
     const p = new URLSearchParams({
       ...(grade !== ownGrade && { grade }),
