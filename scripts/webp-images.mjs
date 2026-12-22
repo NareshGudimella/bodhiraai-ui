@@ -3,7 +3,7 @@
  *
  *   node scripts/webp-images.mjs
  *
- * For every public/assets/img/{home,pages,auth}/**\/*.jpg it writes a .webp
+ * For every public/assets/img/{home,home-new,pages,auth}/**\/*.jpg it writes a .webp
  * sibling (sharp, quality 78) when the .webp is missing or older, and lists
  * the converted paths in src/lib/webp-manifest.json. `assetResolver()` and the
  * auth shell serve the .webp for a listed path (unless the Site Image Manager
@@ -17,7 +17,7 @@ import sharp from 'sharp';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const pub = join(root, 'public');
-const dirs = ['home', 'pages', 'auth'].map((d) => join(pub, 'assets/img', d));
+const dirs = ['home', 'home-new', 'pages', 'auth'].map((d) => join(pub, 'assets/img', d));
 
 async function* jpgs(dir) {
   for (const e of await readdir(dir, { withFileTypes: true })) {

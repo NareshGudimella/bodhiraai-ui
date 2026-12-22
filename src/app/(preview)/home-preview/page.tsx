@@ -37,37 +37,37 @@ const ROLES: { who: string; title: string; photo: string; alt: string; points: s
   {
     who: "Students",
     title: "Lessons that hold attention, and help the moment it’s needed",
-    photo: "subjects-student",
+    photo: "role-students",
     alt: "A student in safety glasses examining a flask in the school laboratory",
     points: ["Short, syllabus-aligned video lessons for every topic", "Ask AI clears doubts using the lesson being studied", "Chapter quizzes and badges that make progress visible"],
   },
   {
     who: "Teachers",
     title: "More time teaching, less time on administration",
-    photo: "role-teacher",
+    photo: "role-teachers",
     alt: "A teacher leading an animated discussion with students in uniform",
     points: ["Attendance, live classes and assignments in one workspace", "Quizzes marked automatically, with results for every class", "See who is falling behind long before the exams"],
   },
   {
     who: "Parents",
     title: "A clear, timely view of their child’s progress",
-    photo: "role-parent",
+    photo: "role-parents",
     alt: "A mother helping her daughter with a lesson on a laptop at home",
     points: ["Lessons completed, quiz scores and attendance at a glance", "Upcoming live classes and assignment deadlines", "Direct, secure messages with their child’s teachers"],
   },
   {
     who: "School leaders",
     title: "Every class and every campus, on one dashboard",
-    photo: "role-leader",
+    photo: "role-leaders",
     alt: "A school leader in a suit presenting at a whiteboard",
     points: ["Bring teachers, students and parents on board in minutes", "Choose the curricula your school follows", "Manage several branches from a single account"],
   },
 ];
 const STAGES = [
-  ["Primary", "Class 1 to 5", "setup-school", "Young students exploring a globe in the school library"],
-  ["Middle", "Class 6 to 8", "grade-middle", "Smiling schoolboys in uniform seated together at an assembly"],
-  ["Secondary", "Class 9 and 10", "grade-secondary", "A class of secondary students in uniform writing at their desks"],
-  ["Senior secondary", "Class 11 and 12", "why-quizzes", "Senior students studying together on the school lawn"],
+  ["Primary", "Class 1 to 5", "stage-primary", "Young students exploring a globe in the school library"],
+  ["Middle", "Class 6 to 8", "stage-middle", "Smiling schoolboys in uniform seated together at an assembly"],
+  ["Secondary", "Class 9 and 10", "stage-secondary", "A class of secondary students in uniform writing at their desks"],
+  ["Senior secondary", "Class 11 and 12", "stage-senior", "Senior students studying together on the school lawn"],
 ];
 const SAFE: [IconName, string, string][] = [
   ["shield", "Your content stays yours", "Lesson videos are encrypted and can’t be downloaded."],
@@ -93,7 +93,7 @@ export default async function HomePreview() {
   const [asset, setting, { header_menu }, { testimonials }, posts, trial, account, year, biz, flash] = await Promise.all([
     assetResolver(), settingResolver(), getChrome(), getCollections(), latestPosts(), trialDays(), accountLink(), currentYear(), businessDetails(), getSiteFlash(),
   ]);
-  const photo = (name: string) => asset(`assets/img/home/${name}.jpg`);
+  const photo = (name: string) => asset(`assets/img/home-new/${name}.jpg`);
   const nav = header_menu.length ? header_menu.filter((i) => i.url !== "/").map((i) => [i.label, i.url]) : NAV;
   const links = nav.map(([label, url]) => <a key={url} href={url}>{label}</a>);
   const logo = (cls: string) => <a href="/" className={cls}><img src={asset("assets/img/logo/bodhira-logo-light.png")} alt="Bodhira.ai home" width={1517} height={324} /></a>;
@@ -141,7 +141,7 @@ export default async function HomePreview() {
                 <li><strong>3</strong> languages in the app</li>
               </ul>
             </div>
-            <Book video={setting("home.video_url") || undefined} p={{ watch: photo("watch-online"), learn: photo("content-tablet"), practise: photo("content-student"), teach: photo("teach-smartboard"), home: photo("how-it-works-classroom"), logo: asset("assets/img/logo/bodhira-logo-light.png") }} />
+            <Book video={setting("home.video_url") || undefined} p={{ watch: photo("book-watch"), learn: photo("book-ask"), practise: photo("book-practise"), teach: photo("book-teach"), home: photo("book-home"), logo: asset("assets/img/logo/bodhira-logo-light.png") }} />
           </div>
         </section>
 
@@ -304,7 +304,7 @@ export default async function HomePreview() {
             <ul>
               {posts.map((p, i) => (
                 <li key={p.id} className="turn"><a href={`/blog/${p.slug}`}>
-                  <img src={mediaUrl(p.cover_image_url) ?? asset(`assets/img/home/blog-fallback-${i + 1}.jpg`)} alt="" width={800} height={520} loading="lazy" />
+                  <img src={mediaUrl(p.cover_image_url) ?? photo(`blog-${i + 1}`)} alt="" width={800} height={520} loading="lazy" />
                   {p.published_at && <time dateTime={p.published_at}>{fmtDate(p.published_at, "M d, Y")}</time>}
                   <h3>{p.title}</h3>
                 </a></li>
@@ -315,7 +315,7 @@ export default async function HomePreview() {
 
         {/* Request a walkthrough, over the school photo */}
         <section className="start" id="setup-school">
-          <img className="bg" src={photo("cta-school-campus")} alt="" loading="lazy" width={1000} height={700} />
+          <img className="bg" src={photo("cta-campus")} alt="" loading="lazy" width={1000} height={700} />
           <div className="wrap">
             <div className="pitch">
               <h2>Bring Bodhira.ai to your school</h2>
