@@ -198,3 +198,17 @@ export async function deleteClasses(classIds: number[]): Promise<FormState> {
       (kept.length === 1 ? kept[0] : `${kept.length} kept: they have attendance, homework or notes.`),
   };
 }
+
+/**
+ * not in legacy (2026-12-22): delete a student or teacher for good. Refused (422) for a
+ * teacher who set homework or hosts live classes: the message says so.
+ */
+export async function deleteUser(userId: number): Promise<FormState> {
+  try {
+    const r = await apiEnvelope(`/admin/users/${idSeg(userId)}`, { method: "DELETE" });
+    refresh();
+    return { ok: true, message: r.message ?? "Deleted." };
+  } catch (e) {
+    return failure(e, "Could not delete the account.");
+  }
+}

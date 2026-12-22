@@ -25,6 +25,9 @@ import { ROLE_LABELS, type Role } from "@/lib/roles";
 import type { Branch } from "@/lib/super-api";
 import { SECTIONS, personHref, sectionOf, type Section } from "@/lib/people";
 import { plural } from "../admin-kit";
+import { DeleteButton } from "@/components/delete-button";
+import { deleteUser } from "@/lib/admin-actions";
+import { deleteText } from "./people-list";
 import { InviteActions, inviteSentText } from "./invite";
 import { ResetPasswordButton } from "@/components/reset-password";
 import { LinkForm } from "./link-form";
@@ -323,12 +326,23 @@ export function PersonPage({
         icon={<Avatar name={u.name} src={u.avatar} size={56} />}
         chips={chips}
         actions={
-          addLink || u.status === "invited" || ["student", "parent"].includes(u.role) ? (
+          addLink || u.status === "invited" || ["student", "parent", "teacher"].includes(u.role) ? (
             <>
               {u.status === "invited" && u.invite && <span className="self-center text-xs text-ink-3">{inviteSentText(u.invite)}</span>}
               {u.status === "invited" && ["student", "teacher", "parent"].includes(u.role) && <InviteActions userId={u.id} />}
               {["student", "parent"].includes(u.role) && u.status !== "invited" && <ResetPasswordButton user={u} />}
               {addLink}
+              {/* not in legacy (2026-12-22) */}
+              {["student", "teacher"].includes(u.role) && (
+                <DeleteButton
+                  action={() => deleteUser(u.id)}
+                  confirmText={deleteText(u)}
+                  onDone={() => router.push(sec.path)}
+                  className="rounded-lg bg-card px-3 py-2 text-sm font-medium text-danger ring-1 ring-danger/30 transition hover:bg-danger/10 disabled:opacity-50"
+                >
+                  Delete {u.role}
+                </DeleteButton>
+              )}
             </>
           ) : undefined
         }

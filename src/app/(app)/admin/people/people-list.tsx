@@ -27,6 +27,8 @@ import type { AdminUserRow, PageMeta } from "@/lib/admin-api";
 import { BrowserApiError, browserApi } from "@/lib/browser-api";
 import { ROLE_LABELS, homeFor, type Role } from "@/lib/roles";
 import type { Branch } from "@/lib/super-api";
+import { DeleteButton } from "@/components/delete-button";
+import { deleteUser } from "@/lib/admin-actions";
 import { useBrowserData } from "@/lib/use-browser-data";
 import { SECTIONS, personHref, type Section } from "@/lib/people";
 import { academicYears, currentAcademicYear } from "@/lib/academic-year";
@@ -616,6 +618,7 @@ export function PeopleList({ section }: { section: Section }) {
                     loginAs={loginAs}
                     back={href({})}
                     onToggle={() => void toggle(u.id)}
+                    onDeleted={refresh}
                   />
                 ))}
               </tbody>
@@ -670,7 +673,9 @@ function UserRow({
   loginAs,
   back,
   onToggle,
+  onDeleted,
 }: {
+  onDeleted: () => void;
   u: AdminUserRow;
   role: string;
   showBranch: boolean;
@@ -840,8 +845,23 @@ function UserRow({
                 ? "Approve"
                 : "Activate"}
           </button>
+          {/* not in legacy (2026-12-22) */}
+          {["student", "teacher"].includes(u.role) && (
+            <DeleteButton
+              action={() => deleteUser(u.id)}
+              confirmText={deleteText(u)}
+              onDone={onDeleted}
+              className="self-start rounded-lg px-2.5 py-1 text-xs font-medium text-danger ring-1 ring-danger/30 transition hover:bg-danger/10 disabled:opacity-50"
+            />
+          )}
         </div>
       </td>
     </tr>
   );
 }
+
+/** not in legacy (2026-12-22): what deleting a student or teacher removes, asked first. */
+export const deleteText = (u: { name: string; role: string }) =>
+  u.role === "teacher"
+    ? `Delete ${u.name} for good? They are removed from their classes and subjects. A teacher who set homework or hosts live classes can't be deleted: switch them off instead.`
+    : `Delete ${u.name} for good? Their marks, attendance and progress are deleted too, and this can't be undone. Their parents' accounts stay. To keep the records, switch the student off instead.`;
