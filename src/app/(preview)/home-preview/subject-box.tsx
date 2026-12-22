@@ -9,7 +9,7 @@ import { Icon, type IconName } from "@/components/site/icons";
  * cards about, and a card can be picked up and thrown. Without JavaScript, or for
  * people who ask for reduced motion, it stays a plain grid of links.
  */
-type Item = { name: string; sub?: string; icon?: IconName; coin?: boolean };
+type Item = { name: string; sub?: string; icon?: IconName; coin?: boolean; chip?: boolean };
 
 const ITEMS: Item[] = [
   { name: "Mathematics", sub: "Concepts and practice", icon: "calculator" },
@@ -21,6 +21,8 @@ const ITEMS: Item[] = [
   { name: "EVS / GK", sub: "Environment and awareness", icon: "sprout" },
   { name: "Sanskrit", sub: "Language and grammar", icon: "languages" },
   { name: "Mental Maths", sub: "Speed and reasoning", icon: "zap" },
+  // Topics the site already names inside those subjects, and Computer Applications from the catalogue.
+  ...["Physics", "Chemistry", "Biology", "History", "Geography", "Civics", "Grammar", "Writing", "Coding", "Digital skills", "Computer Applications", "Reasoning", "Environment"].map((name) => ({ name, chip: true })),
   { name: "1–5", coin: true },
   { name: "6–8", coin: true },
   { name: "9–10", coin: true },
@@ -68,7 +70,7 @@ export function SubjectBox() {
         b.x += b.vx * dt; b.y += b.vy * dt;
       }
       const rest = new Set<Body>();
-      for (let it = 0; it < 6; it++) {
+      for (let it = 0; it < 12; it++) {
         for (let i = 0; i < bodies.length; i++) {
           const a = bodies[i];
           for (let j = i + 1; j < bodies.length; j++) {
@@ -238,10 +240,12 @@ export function SubjectBox() {
       <div ref={box} className={`sbox${live ? " live" : ""}`}>
         <ul aria-label="Subjects and classes">
           {ITEMS.map((it) => (
-            <li key={it.name} data-tile className={it.coin ? "coin" : "tile"}>
+            <li key={it.name} data-tile className={it.coin ? "coin" : it.chip ? "chip" : "tile"}>
               <a href="/courses" draggable={false}>
                 {it.coin ? (
                   <><small>Class</small><b>{it.name}</b></>
+                ) : it.chip ? (
+                  it.name
                 ) : (
                   <>
                     {it.icon && <span className="ic"><Icon name={it.icon} size={20} /></span>}
