@@ -107,7 +107,7 @@ function ResetForm({ user, onDone }: { user: { id: number; name: string }; onDon
       </fieldset>
       {method === "set" && (
         <div className="space-y-2">
-          <Field label="New password" error={error?.field ? [error.message] : undefined} hint="6 to 128 characters with an uppercase letter, a lowercase letter, a digit and a symbol.">
+          <Field label="New password" error={error?.field ? [error.message] : undefined} hint="6 or more characters.">
             <input name="password" required value={password} onChange={(e) => setPassword(e.target.value)} {...newPasswordProps()} className={inputClass} />
           </Field>
           <button type="button" onClick={() => setPassword(generate())} className={secondaryButtonClass}>

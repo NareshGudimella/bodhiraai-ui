@@ -1,6 +1,7 @@
 "use client";
 
 import { Select } from "@/components/select";
+import { RevealInput } from "@/components/reveal-input";
 import { useActionState, useState } from "react";
 import { DetailList } from "@/components/kit";
 import { Field, FormMessage, inputClass } from "@/components/form";
@@ -149,9 +150,8 @@ export function MailSettingsForm({
               error={e.secret_access_key}
               hint="Leave blank to keep the saved value. Set together with the access key ID"
             >
-              <input
+              <RevealInput
                 name="secret_access_key"
-                type="password"
                 maxLength={500}
                 autoComplete="new-password"
                 className={inputClass}
@@ -221,9 +221,8 @@ export function MailSettingsForm({
               error={e.password}
               hint="Leave blank to keep the saved password"
             >
-              <input
+              <RevealInput
                 name="password"
-                type="password"
                 maxLength={500}
                 autoComplete="new-password"
                 className={inputClass}

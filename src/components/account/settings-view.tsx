@@ -468,8 +468,7 @@ export function SettingsView() {
                     <div className="min-w-0 flex-1">
                       <p className="font-medium text-ink">Password rules</p>
                       <p className="mt-0.5 text-xs text-ink-3">
-                        Every account needs at least 6 characters with upper and
-                        lower case letters, a digit and a symbol. Web sign-ins
+                        Every account needs at least 6 characters. Web sign-ins
                         last 30 days; mobile sign-ins end after 90 days unused.
                       </p>
                     </div>

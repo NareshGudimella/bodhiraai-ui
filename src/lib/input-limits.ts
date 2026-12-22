@@ -23,17 +23,9 @@ export const digitsOnly = (e: { currentTarget: HTMLInputElement }) => {
 /** Person names (user decision): required, at least one non-space character; the API trims first. */
 export const NAME_PATTERN = String.raw`.*\S.*`;
 export const NAME_TITLE = "Enter at least one character that is not a space";
-/** New passwords (user decision): 6 to 128 characters with an uppercase letter, a lowercase letter, a digit and a symbol. */
-export const PASSWORD_RE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{6,128}$/;
-export const PASSWORD_PATTERN = String.raw`(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{6,128}`;
-/** The checklist shown under a new-password field. */
-export const PASSWORD_CHECKS: [string, (v: string) => boolean][] = [
-  ["6 or more characters", (v) => v.length >= 6],
-  ["An uppercase letter", (v) => /[A-Z]/.test(v)],
-  ["A lowercase letter", (v) => /[a-z]/.test(v)],
-  ["A digit", (v) => /\d/.test(v)],
-  ["A symbol (not a letter or digit)", (v) => /[^A-Za-z0-9]/.test(v)],
-];
+/** New passwords (user decision, 2026-12-22): 6 to 128 characters, any kind. */
+/** 2026-12-22 (owner): simple passwords: 6 or more characters, nothing else. */
+export const PASSWORD_RE = /^[\s\S]{6,128}$/;
 export const USERNAME_PATTERN = String.raw`[a-zA-Z0-9._\-]+`;
 export const SLUG_PATTERN = String.raw`[a-z0-9\-]+`;
 export const PLAN_KEY_PATTERN = String.raw`[a-z0-9_]+`;
@@ -144,9 +136,9 @@ export const emailProps = (max: number) =>
 
 export const urlProps = (max: number = L.url) => ({ type: "url", inputMode: "url", maxLength: max, spellCheck: false }) as const;
 
-/** New password: the user's rule (see PASSWORD_RE); pair with `<PasswordRules>` for the checklist. */
+/** New password: 6 or more characters (see PASSWORD_RE). */
 export const newPasswordProps = () =>
-  ({ minLength: 6, maxLength: L.passwordMax, pattern: PASSWORD_PATTERN, autoComplete: "new-password" }) as const;
+  ({ minLength: 6, maxLength: L.passwordMax, autoComplete: "new-password" }) as const;
 
 export const currentPasswordProps = { maxLength: L.currentPasswordMax, autoComplete: "current-password" } as const;
 

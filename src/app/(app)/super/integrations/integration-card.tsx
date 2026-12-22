@@ -1,6 +1,7 @@
 "use client";
 
 import { Select } from "@/components/select";
+import { RevealInput } from "@/components/reveal-input";
 import { Fragment, useActionState, useState, useTransition } from "react";
 import { Field, FormMessage, inputClass } from "@/components/form";
 import { StatusPill } from "@/components/kit";
@@ -141,9 +142,8 @@ function SecretInput({
             )}
           </>
         ) : (
-          <input
+          <RevealInput
             name={f.name}
-            type="password"
             maxLength={f.maxLength ?? 500}
             autoComplete="new-password"
             className={inputClass}

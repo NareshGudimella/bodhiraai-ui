@@ -1,6 +1,7 @@
 "use client";
 
 import { Select } from "@/components/select";
+import { RevealInput } from "@/components/reveal-input";
 import { useActionState, useEffect, useState } from "react";
 import { Field, FormMessage, inputClass } from "@/components/form";
 import {
@@ -280,9 +281,8 @@ export function PasswordForm({ onSaved }: { onSaved?: () => void } = {}) {
   return (
     <form action={action} className="space-y-4">
       <Field label="Current password" error={e.current_password}>
-        <input
+        <RevealInput
           name="current_password"
-          type="password"
           {...currentPasswordProps}
           required
           className={inputClass}
@@ -292,9 +292,8 @@ export function PasswordForm({ onSaved }: { onSaved?: () => void } = {}) {
         <NewPasswordInput name="password" required className={inputClass} />
       </Field>
       <Field label="Confirm new password" error={e.password_confirmation}>
-        <input
+        <RevealInput
           name="password_confirmation"
-          type="password"
           maxLength={L.passwordMax}
           autoComplete="new-password"
           required
@@ -350,7 +349,7 @@ export function PasswordPanel() {
         >
           {done
             ? "Password changed. Other devices were signed out."
-            : "Use at least 6 characters with upper and lower case, a digit and a symbol."}
+            : "Use at least 6 characters."}
         </p>
       </div>
       <button
