@@ -11,6 +11,7 @@ import { getBlog, getChrome, getCollections, getPricing } from "@/lib/site-api";
 import { businessDetails } from "@/lib/site-business";
 import { getSiteFlash } from "@/lib/site-flash";
 import { SITE_STATS } from "@/lib/site-stats";
+import { Book } from "./book";
 import { Count, RoleWatch } from "./motion";
 
 export const instant = false;
@@ -95,6 +96,7 @@ export default async function HomePreview() {
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
+      <div className="progress" aria-hidden="true" />
       <header className="head">
         <div className="wrap">
           {logo("logo")}
@@ -114,7 +116,7 @@ export default async function HomePreview() {
           <div className="wrap">
             <div className="say">
               <p className="kicker">For schools, students and parents across India</p>
-              <h1>Every child&rsquo;s learning begins here</h1>
+              <h1>{["Every", "child’s", "learning", "begins", "here"].map((w, i) => <span key={w} style={{ "--w": i } as React.CSSProperties}>{w}</span>).flatMap((x, i) => (i ? [" ", x] : [x]))}</h1>
               <p className="lede">Video lessons, live classes, quizzes and an AI tutor that explains from the lesson. One platform for the whole school, from Class 1 to Class 12.</p>
               <div className="acts">
                 <a className="btn" href="/book-demo">Book a free demo <Icon name="arrowRight" size={18} /></a>
@@ -126,24 +128,7 @@ export default async function HomePreview() {
                 <li><strong>3</strong> languages in the app</li>
               </ul>
             </div>
-            <div className="collage">
-              <img className="main" src={photo("subjects-student")} alt="A student in a lab coat examining a flask in the school laboratory" width={1200} height={1520} fetchPriority="high" />
-              <img className="second" src={photo("why-video-lessons")} alt="Two young students working at their desks" width={1000} height={760} />
-              <div className="card ask" aria-hidden="true">
-                <span className="tag"><Icon name="sparkles" size={14} /> Ask AI</span>
-                <p className="q">Why does ice float?</p>
-                <p>Water expands when it freezes, so ice is lighter than the water around it.</p>
-              </div>
-              <div className="card score" aria-hidden="true">
-                <span className="ring"><b>8</b>/10</span>
-                <span><strong>Chapter 4 quiz</strong>States of matter</span>
-              </div>
-              <div className="card present" aria-hidden="true">
-                <Icon name="check" size={18} />
-                <span><strong>96% present today</strong>Class 7B attendance</span>
-              </div>
-              <p className="sample">App cards show sample data</p>
-            </div>
+            <Book p={{ learn: photo("subjects-student"), practise: photo("why-video-lessons"), teach: photo("faq-students"), home: photo("how-it-works-classroom"), logo: asset("assets/img/logo/bodhira-logo-light.png") }} />
           </div>
         </section>
 
@@ -232,7 +217,7 @@ export default async function HomePreview() {
           </div>
           <ul className="cards">
             {STAGES.map(([name, classes, img, alt]) => (
-              <li key={name} className="up">
+              <li key={name} className="turn">
                 <a href="/courses">
                   <span className="pic"><img src={photo(img)} alt={alt} loading="lazy" width={800} height={600} /></span>
                   <span className="cap"><strong>{name}</strong><span>{classes}</span><Icon name="arrowRight" size={20} /></span>
@@ -252,7 +237,7 @@ export default async function HomePreview() {
               <p className="lede">Schools trust us with their content and their children. We take both seriously.</p>
             </div>
             <ul>
-              {SAFE.map(([icon, title, text]) => <li key={title} className="up"><Icon name={icon} size={26} /><strong>{title}</strong><span>{text}</span></li>)}
+              {SAFE.map(([icon, title, text]) => <li key={title} className="turn"><Icon name={icon} size={26} /><strong>{title}</strong><span>{text}</span></li>)}
             </ul>
           </div>
         </section>
@@ -260,7 +245,7 @@ export default async function HomePreview() {
         {quotes.length > 0 && (
           <section className="wrap pad quotes" aria-label="What people say">
             {quotes.map((t) => (
-              <figure key={t.id} className="up">
+              <figure key={t.id} className="turn">
                 <blockquote>&ldquo;{t.quote}&rdquo;</blockquote>
                 <figcaption><strong>{t.name}</strong>{[t.role, t.company].filter(Boolean).join(", ")}</figcaption>
               </figure>
@@ -277,7 +262,7 @@ export default async function HomePreview() {
           </div>
           <div className="list">
             {FAQS.map(([q, a], i) => (
-              <details key={q} name="faq" open={i === 0}>
+              <details key={q} name="faq" open={i === 0} className="turn">
                 <summary>{q}<Icon name="chevronDown" size={22} /></summary>
                 <p>{a}</p>
               </details>
@@ -290,7 +275,7 @@ export default async function HomePreview() {
             <div className="intro row"><h2>From our blog</h2><a className="more" href="/blog">All articles <Icon name="arrowRight" size={16} /></a></div>
             <ul>
               {posts.map((p, i) => (
-                <li key={p.id} className="up"><a href={`/blog/${p.slug}`}>
+                <li key={p.id} className="turn"><a href={`/blog/${p.slug}`}>
                   <img src={mediaUrl(p.cover_image_url) ?? asset(`assets/img/home/blog-fallback-${i + 1}.jpg`)} alt="" width={800} height={520} loading="lazy" />
                   {p.published_at && <time dateTime={p.published_at}>{fmtDate(p.published_at, "M d, Y")}</time>}
                   <h3>{p.title}</h3>
