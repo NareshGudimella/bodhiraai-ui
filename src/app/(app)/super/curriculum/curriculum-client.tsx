@@ -9,7 +9,6 @@ import {
   Empty,
   PageHeader,
   buttonClass,
-  secondaryButtonClass,
 } from "@/components/ui";
 import { BOARD_TYPES, GRID_GRADES, boardLabel } from "@/lib/boards";
 import type { Board } from "@/lib/super-api";
@@ -98,12 +97,6 @@ export function CurriculumClient() {
         subtitle={`Boards, classes 1–${GRID_GRADES.length} and their syllabuses, by academic year and term.`}
         action={
           <>
-            <Link
-              href="/app/curriculum/boards/new"
-              className={secondaryButtonClass}
-            >
-              Add board
-            </Link>
             <Link href="/app/curriculum/new" className={buttonClass}>
               New syllabus
             </Link>

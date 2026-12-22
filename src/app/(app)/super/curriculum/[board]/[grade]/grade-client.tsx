@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
+import { ConfirmButton } from "@/components/confirm-button";
 import { PageHeader, Pill, buttonClass } from "@/components/ui";
+import { deleteSyllabus } from "@/lib/super-actions";
 import {
   boardPath,
   newSyllabusHref,
@@ -49,7 +51,7 @@ export function CurriculumClassClient() {
       {sorted.length ? (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {sorted.map((s) => (
-            <li key={s.id}>
+            <li key={s.id} className="flex flex-col gap-2">
               <Link
                 href={syllabusPath(s)}
                 className="group flex h-full flex-col rounded-card bg-card p-5 shadow-card ring-1 ring-line transition hover:-translate-y-0.5 hover:ring-primary"
@@ -85,6 +87,14 @@ export function CurriculumClassClient() {
                   </span>
                 </span>
               </Link>
+              {/* not in legacy (2026-12-22, owner): delete from the list too, not only inside the syllabus. */}
+              <ConfirmButton
+                action={deleteSyllabus.bind(null, s.id)}
+                message={`Delete ${s.name}? ${librarySubjects(s) ? `Its ${librarySubjects(s)} subjects lose their syllabus. ` : ""}${s.schools_count ? `${s.schools_count} institutions stop offering it.` : ""}`}
+                className="self-end rounded-lg px-3 py-1.5 text-sm font-medium text-danger hover:bg-danger-light"
+              >
+                Delete syllabus
+              </ConfirmButton>
             </li>
           ))}
         </ul>
