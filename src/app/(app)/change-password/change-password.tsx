@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { forgetBranding } from "@/lib/branding";
 import { PageSkeleton } from "@/components/browser-page";
 import { PasswordForm } from "@/components/account/settings-forms";
 import { Panel } from "@/components/kit";
@@ -31,7 +32,7 @@ export function ChangePassword() {
       <Panel>
         <PasswordForm onSaved={() => window.location.replace(homeFor(user.role))} />
       </Panel>
-      <form action={logout}>
+      <form action={logout} onSubmit={forgetBranding}>
         <button className="text-sm font-medium text-ink-3 hover:text-ink hover:underline">Sign out</button>
       </form>
     </>

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { forgetBranding } from "@/lib/branding";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { LoadFailed } from "@/components/browser-page";
@@ -74,7 +75,7 @@ export function PaywallBody() {
           {user.school.name}&apos;s plan isn&apos;t active right now. Please
           contact your school.
         </p>
-        <form action={logout} className="mt-6">
+        <form action={logout} onSubmit={forgetBranding} className="mt-6">
           <button className="w-full rounded-lg bg-card py-2 text-sm font-medium text-ink ring-1 ring-line transition hover:bg-primary-light">
             Log out
           </button>
@@ -119,7 +120,7 @@ export function PaywallBody() {
           Sign in
         </Link>
         {" · "}
-        <form action={logout} className="inline">
+        <form action={logout} onSubmit={forgetBranding} className="inline">
           <button className="font-semibold text-ink underline underline-offset-2">
             Sign out
           </button>

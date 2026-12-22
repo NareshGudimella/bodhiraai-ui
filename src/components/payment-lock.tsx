@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { forgetBranding } from "@/lib/branding";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 import { logout } from "@/lib/auth-actions";
@@ -48,7 +49,7 @@ function PaymentLock({ user, onCheck }: { user: User; onCheck: () => void }) {
         <button type="button" onClick={onCheck} className={secondaryButtonClass}>
           Already paid? Check again
         </button>
-        <form action={logout}>
+        <form action={logout} onSubmit={forgetBranding}>
           <button className="mt-1 text-sm text-ink-3 hover:text-ink hover:underline">Sign out</button>
         </form>
       </div>

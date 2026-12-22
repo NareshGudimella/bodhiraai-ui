@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { logout } from "@/lib/auth-actions";
+import { forgetBranding } from "@/lib/branding";
 import { returnToAccount } from "@/lib/impersonation-actions";
 import { SIDEBAR_KEY } from "@/lib/appearance";
 import type { NavItem } from "./nav-links";
@@ -227,11 +228,11 @@ export function ProfileMenu({ name, role, detail, impersonating, logoutLabel, si
           </div>
           <div className="border-t border-line pt-1">
             {impersonating && (
-              <form action={returnToAccount}>
+              <form action={returnToAccount} onSubmit={forgetBranding}>
                 <button role="menuitem" className={item}><Icon d="M8 6L4 10l4 4M4 10h9a3 3 0 0 0 0-6h-1" />Return to my account</button>
               </form>
             )}
-            <form action={logout}>
+            <form action={logout} onSubmit={forgetBranding}>
               <button role="menuitem" className={`${item} hover:text-danger`}><Icon d="M12 14l4-4-4-4M16 10H8M10 16H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5" />{logoutLabel}</button>
             </form>
           </div>

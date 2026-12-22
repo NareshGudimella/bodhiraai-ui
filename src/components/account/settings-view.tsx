@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { forgetBranding } from "@/lib/branding";
 import { PageHero } from "@/components/kit";
 import { PageSkeleton, usePageData } from "@/components/browser-page";
 import { useShell } from "@/components/client-shell";
@@ -235,7 +236,7 @@ export function SettingsView() {
                       </b>
                       .
                     </p>
-                    <form action={logout}>
+                    <form action={logout} onSubmit={forgetBranding}>
                       <button className="rounded-lg px-3 py-1.5 text-sm font-medium text-danger ring-1 ring-inset ring-danger/30 transition hover:bg-danger-light">
                         Sign out
                       </button>

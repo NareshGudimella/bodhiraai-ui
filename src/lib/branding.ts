@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 
 import type { Branding } from "./brand-theme";
 
@@ -69,4 +69,47 @@ export function useBranding(branding: Branding | null | undefined) {
       delete root.dataset.branded;
     };
   }, [theme]);
+}
+
+/**
+ * not in legacy (2026-12-22): the signed-in institution's look, remembered in this browser so
+ * a refresh shows its name, logo and colours at once instead of Bodhira's first. `undefined`
+ * means not known yet; `null` means Bodhira's own look. Cleared on sign-out.
+ */
+const SHELL_BRAND = "bodhira.shell-brand";
+const noSubscribe = () => () => {};
+export function useRememberedBranding(): Branding | null | undefined {
+  const raw = useSyncExternalStore(
+    noSubscribe,
+    () => {
+      try {
+        return localStorage.getItem(SHELL_BRAND);
+      } catch {
+        return null;
+      }
+    },
+    () => null,
+  );
+  return useMemo(() => {
+    if (raw === null) return undefined;
+    try {
+      return JSON.parse(raw) as Branding | null;
+    } catch {
+      return undefined;
+    }
+  }, [raw]);
+}
+export function rememberBranding(b: Branding | null) {
+  try {
+    localStorage.setItem(SHELL_BRAND, JSON.stringify(b));
+  } catch {
+    // private mode or storage full: the shell just loads as before
+  }
+}
+export function forgetBranding() {
+  try {
+    localStorage.removeItem(SHELL_BRAND);
+  } catch {
+    // nothing stored
+  }
 }

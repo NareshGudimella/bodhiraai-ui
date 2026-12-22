@@ -12,7 +12,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { browserApi, resetSession, sessionInfo } from "@/lib/browser-api";
 import { returnToAccount } from "@/lib/impersonation-actions";
-import { useBranding } from "@/lib/branding";
+import { rememberBranding, useBranding, useRememberedBranding } from "@/lib/branding";
 import { inkOn, type Branding } from "@/lib/brand-theme";
 import { homeFor, type Role } from "@/lib/roles";
 import type { User } from "@/lib/dal";
@@ -226,8 +226,13 @@ export function ClientShell({
   }, [shell, router, attempt]);
 
   // not in legacy (2026-12-05): the school's white-label look, for everyone in the institute.
-  const branding = s?.user.school?.branding;
-  useBranding(branding);
+  // 2026-12-22: until /auth/me answers, the look remembered from the last visit (no Bodhira flash).
+  const remembered = useRememberedBranding();
+  const branding = s ? (s.user.school?.branding ?? null) : remembered;
+  useEffect(() => {
+    if (s) rememberBranding(s.user.school?.branding ?? null);
+  }, [s]);
+  useBranding(branding ?? undefined);
   // not in legacy (2026-12-19): an institution that hasn't paid sees Billing only.
   const due = !!s?.user.school?.payment_due;
   const nav = (s?.nav ?? shell.nav ?? []).filter((i) => !due || i.href === "/app/billing").map((i) => ({
@@ -349,6 +354,14 @@ export function ClientShell({
 
 function Brand({ title, branding }: { title: string; branding?: Branding | null }) {
   const [broken, setBroken] = useState<string | null>(null); // the link that failed (a new link gets a new try)
+  // not in legacy (2026-12-22): not known yet (first visit in this browser): a placeholder, not "Bodhira".
+  if (branding === undefined)
+    return (
+      <div className="brand flex items-center gap-3 px-5 pb-4 pt-5" aria-hidden>
+        <span className="size-9 shrink-0 animate-pulse rounded-lg bg-line/70" />
+        <span className="brand-text block h-4 w-28 animate-pulse rounded bg-line/70" />
+      </div>
+    );
   const logo = branding?.logo && broken !== branding.logo ? branding.logo : null;
   return (
     <div className="brand flex items-center gap-3 px-5 pb-4 pt-5">
