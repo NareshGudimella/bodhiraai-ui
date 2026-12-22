@@ -10,8 +10,8 @@ import { lessonPlayback } from "@/lib/playback-actions";
  * The playlist URL carries a short-lived token: shortly before `expiresAt` we
  * fetch a new one and swap it in at the same position (strict playback protection:
  * a 403 from a playlist or key means another playback revoked this session, so
- * we start a new one, twice at most). Three moving, semi-transparent watermarks
- * of the viewer's email sit in the same container as the video, so they stay
+ * we start a new one, twice at most). One moving, semi-transparent watermark
+ * of the viewer's email sits in the same container as the video, so they stay
  * visible in fullscreen (the container's, or a CSS full-viewport mode on iPhone
  * and iPad, where only the native video fullscreen exists and it hides overlays).
  * security: not in legacy
@@ -31,7 +31,7 @@ type Props = {
 const REFRESH_AHEAD_MS = 60_000;
 /** Never refresh more often than this, whatever `expires_at` says. */
 const MIN_REFRESH_MS = 15_000;
-const WATERMARK_MS = 3_000;
+const WATERMARK_MS = 4_000;
 const MAX_RECOVERIES = 2;
 /** Watched seconds after a recovery before it stops counting against the limit. */
 const STABLE_SECONDS = 30;
@@ -265,8 +265,7 @@ export function HlsPlayer({ lessonId, initial, poster, onTime, onEnded }: Props)
       >
         {cssFull ? "Close" : "Fullscreen"}
       </button>
-      {source.watermark && <CopyrightOverlay viewer={source.watermark.split(" · ")[0]} />}
-      {source.watermark && <Watermarks text={source.watermark} />}
+      {source.watermark && <Watermark text={source.watermark} />}
       {(stopped || error) && (
         <div role="alert" className="absolute inset-0 z-20 grid place-items-center bg-black/85 p-6 text-center text-white">
           <div>
@@ -294,56 +293,34 @@ export function HlsPlayer({ lessonId, initial, poster, onTime, onEnded }: Props)
   );
 }
 
-const spots = () =>
-  Array.from({ length: 3 }, () => ({ x: 3 + Math.random() * 60, y: 6 + Math.random() * 82 }));
-
-/** Three copies, each at its own random spot, all moving every 3 s; with reduced motion they still move, without the glide. */
-function Watermarks({ text }: { text: string }) {
-  const [pos, setPos] = useState(spots);
-  useEffect(() => {
-    const id = window.setInterval(() => setPos(spots()), WATERMARK_MS);
-    return () => window.clearInterval(id);
-  }, []);
-  return pos.map((p, i) => (
-    <span
-      key={i}
-      aria-hidden
-      style={{ left: `${p.x}%`, top: `${p.y}%`, opacity: 0.35, textShadow: "0 1px 3px rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,0.9)" }}
-      className="pointer-events-none absolute z-10 select-none whitespace-nowrap text-sm font-medium text-white transition-[left,top] duration-1000 ease-in-out motion-reduce:transition-none"
-    >
-      {text}
-    </span>
-  ));
-}
+/** A new spot inside the frame, away from the very edges. */
+const spot = () => ({ x: 3 + Math.random() * 40, y: 8 + Math.random() * 78 });
 
 /**
- * not in legacy: copyright marking for learning videos. A faint diagonal pattern
- * over the whole frame (cannot be cropped out of a screen recording) and a fixed
- * corner notice, both naming the viewer. Click-through; inside our fullscreen.
+ * not in legacy (2026-12-22): one watermark naming the viewer that keeps gliding across the
+ * video (a new spot every few seconds, the glide almost as long, so it is always moving).
+ * It replaced three copies plus a tiled pattern, which looked cluttered. With reduced
+ * motion it still moves, without the glide.
  */
-function CopyrightOverlay({ viewer }: { viewer: string }) {
-  const line = `© Bodhira.ai · ${viewer} · Do not record or share`;
+function Watermark({ text }: { text: string }) {
+  const [pos, setPos] = useState(spot);
+  useEffect(() => {
+    const id = window.setInterval(() => setPos(spot()), WATERMARK_MS);
+    return () => window.clearInterval(id);
+  }, []);
   return (
-    <>
-      <div aria-hidden className="pointer-events-none absolute inset-0 z-10 select-none overflow-hidden">
-        <div className="absolute -inset-1/2 flex -rotate-[24deg] flex-wrap content-center justify-center gap-x-16 gap-y-12">
-          {Array.from({ length: 48 }, (_, i) => (
-            <span
-              key={i}
-              style={{ opacity: 0.12, textShadow: "0 1px 2px rgba(0,0,0,0.8)" }}
-              className="whitespace-nowrap text-sm font-semibold text-white"
-            >
-              {line}
-            </span>
-          ))}
-        </div>
-      </div>
-      <p
-        aria-hidden
-        className="pointer-events-none absolute right-3 top-3 z-10 max-w-[70%] select-none truncate rounded-full bg-black/55 px-3 py-1 text-[11px] font-medium text-white/85"
-      >
-        © Bodhira.ai · For {viewer} only · Recording or sharing is prohibited
-      </p>
-    </>
+    <span
+      aria-hidden
+      style={{
+        left: `${pos.x}%`,
+        top: `${pos.y}%`,
+        opacity: 0.4,
+        textShadow: "0 1px 3px rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,0.9)",
+        transitionDuration: `${WATERMARK_MS - 300}ms`,
+      }}
+      className="pointer-events-none absolute z-10 select-none whitespace-nowrap text-[11px] font-medium text-white transition-[left,top] ease-in-out motion-reduce:transition-none sm:text-sm"
+    >
+      © Bodhira.ai · {text}
+    </span>
   );
 }
