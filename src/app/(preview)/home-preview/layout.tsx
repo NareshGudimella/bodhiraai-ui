@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Hanken_Grotesk, Source_Serif_4 } from "next/font/google";
 import { connection } from "next/server";
 import { SiteAnalytics } from "@/components/site/analytics";
+import { DunsFloatingSeal } from "@/components/site/duns-seal";
 import { SiteSchema } from "@/components/site/site-schema";
 import { Cookies } from "./cookies";
 import "./home.css";
@@ -27,6 +28,7 @@ export default async function PreviewLayout({ children }: { children: React.Reac
         <SiteSchema />
         {children}
         <Cookies />
+        <DunsFloatingSeal />
       </body>
     </html>
   );

@@ -37,8 +37,9 @@ export const LEGACY_CSP = [
   // Cloudflare Web Analytics: Cloudflare injects its cookieless beacon (static.cloudflareinsights.com)
   // and it reports to cloudflareinsights.com.
   `connect-src 'self' https://api.razorpay.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.facebook.com https://api.bodhiraai.com https://cloudflareinsights.com${browserApiOrigin ? ` ${browserApiOrigin}` : ""}`,
-  // Embeds: Razorpay checkout, the contact map (Google Maps), the homepage/popup video (YouTube, no-cookie). security: not in legacy
-  "frame-src 'self' https://api.razorpay.com https://www.google.com https://www.youtube-nocookie.com https://www.youtube.com",
+  // Embeds: Razorpay checkout, the contact map (Google Maps), the homepage/popup video (YouTube, no-cookie),
+  // and D&B's live D-U-N-S seal (dunsregistered.dnb.com redirects to profiles.dunsregistered.com). security: not in legacy
+  "frame-src 'self' https://api.razorpay.com https://www.google.com https://www.youtube-nocookie.com https://www.youtube.com https://dunsregistered.dnb.com https://profiles.dunsregistered.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self' https://api.razorpay.com https://checkout.stripe.com",

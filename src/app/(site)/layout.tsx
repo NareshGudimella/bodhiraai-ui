@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { SiteAnalytics } from "@/components/site/analytics";
 import { CookieConsent } from "@/components/site/cookie-consent";
+import { DunsFloatingSeal } from "@/components/site/duns-seal";
 import { SiteFooter } from "@/components/site/footer";
 import { CursorDot } from "@/components/site/footer-client";
 import { SiteHeader } from "@/components/site/header";
@@ -47,6 +48,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <VideoPopup />
         {/* Cookie banner (not in legacy): stores bh_consent, fires `bh-consent` */}
         <CookieConsent />
+        {/* D&B's live D-U-N-S seal, bottom right above back-to-top (not in legacy, 2026-12-22) */}
+        <DunsFloatingSeal lift />
         <CursorDot />
       </body>
     </html>
