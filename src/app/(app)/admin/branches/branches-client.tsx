@@ -5,6 +5,8 @@ import { usePageData } from "@/components/browser-page";
 import { EmptyState, PageHero, Panel } from "@/components/kit";
 import { ProgressRing } from "@/components/charts/ProgressRing";
 import type { adminApi } from "@/lib/admin-api";
+import type { ClassGrades } from "@/lib/grades";
+import { useBrowserData } from "@/lib/use-browser-data";
 
 type Branches = Awaited<ReturnType<typeof adminApi.branches>>;
 
@@ -15,6 +17,8 @@ export function BranchesClient() {
     {},
     "branches",
   );
+  // not in legacy (2026-12-22): the institution's grades, to choose each branch's from.
+  const { data: gradeData } = useBrowserData<ClassGrades>("/admin/class-grades");
   if (gate) return gate;
   if (!data) return null;
   const { max_branches: max, branches, unassigned, login_as: loginAs } = data;
@@ -95,6 +99,7 @@ export function BranchesClient() {
           unassigned={unassigned}
           loginAs={loginAs}
           canAdd
+          gradeOptions={gradeData?.grades.map((g) => g.grade)}
           onChanged={reload}
         />
       )}

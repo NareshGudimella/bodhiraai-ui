@@ -26,6 +26,8 @@ import {
 import type { adminApi, ClassInsights } from "@/lib/admin-api";
 import { BrowserApiError, browserApi } from "@/lib/browser-api";
 import { useBrowserData } from "@/lib/use-browser-data";
+import { DeleteButton } from "@/components/delete-button";
+import { deleteClasses } from "@/lib/admin-actions";
 import { CHART_COLORS } from "@/components/charts/scale";
 import { ProgressRing } from "@/components/charts/ProgressRing";
 import { Meter, plural } from "../../admin-kit";
@@ -114,10 +116,12 @@ export function AdminClassClient() {
   const router = useRouter();
   const { id = "" } = useParams<{ id: string }>();
   const sp = useSearchParams();
+  // not in legacy (2026-12-22): a section opens on its students.
   const tab =
-    sp.get("tab") === "students" || sp.get("tab") === "subjects"
-      ? (sp.get("tab") as "students" | "subjects")
-      : "overview";
+    sp.get("tab") === "overview" || sp.get("tab") === "subjects"
+      ? (sp.get("tab") as "overview" | "subjects")
+      : "students";
+  const isNew = sp.get("new") === "1";
   const q = (sp.get("q") ?? "").trim();
   const sortParam = sp.get("sort") ?? "";
   const sort = sortParam in SORTS ? sortParam : "roll";
@@ -139,7 +143,7 @@ export function AdminClassClient() {
   useEffect(() => {
     if (slug && /^\d+$/.test(id))
       router.replace(
-        `/app/classes/${encodeURIComponent(slug)}${tab === "overview" ? "" : `?tab=${tab}`}`,
+        `/app/classes/${encodeURIComponent(slug)}${tab === "students" ? "" : `?tab=${tab}`}`,
       );
   }, [slug, id, tab, router]);
   usePaywallOn402(error);
@@ -174,6 +178,14 @@ export function AdminClassClient() {
     }
   };
   const base = `/app/classes/${c.slug ?? c.id}`;
+  // not in legacy (2026-12-22): the import, filled in for this section.
+  const upload = `/app/students/import?${new URLSearchParams({
+    class: String(c.slug ?? c.id),
+    grade: c.grade,
+    section: c.section,
+    ...(c.academic_year && { year: c.academic_year }),
+    ...(c.branch && { branch: c.branch.name }),
+  })}`;
   const teacherName = new Map(options.teachers.map((t) => [t.id, t.name]));
   const taught = subjects.filter((s) => s.teacher_id).length;
   const coverage = subjects.length
@@ -263,7 +275,18 @@ export function AdminClassClient() {
           <>
             {edit}
             {link(heroSecondary)}
-            {enrol(heroPrimary)}
+            {enrol(heroSecondary)}
+            <Link href={upload} className={heroPrimary}>
+              Upload students
+            </Link>
+            <DeleteButton
+              action={() => deleteClasses([c.id])}
+              confirmText={`Delete ${c.label}? Its ${plural(students.length, "student")} stay in your institution; they only leave this section.`}
+              onDone={() => router.push("/app/classes")}
+              className="rounded-lg bg-card px-3 py-2 text-sm font-medium text-danger ring-1 ring-danger/30 transition hover:bg-danger/10 disabled:opacity-50"
+            >
+              Delete section
+            </DeleteButton>
           </>
         }
         stats={[
@@ -303,6 +326,24 @@ export function AdminClassClient() {
         }
       />
 
+      {isNew && (
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-success/10 px-5 py-4 ring-1 ring-success/25">
+          <p className="min-w-0 flex-1 text-sm text-ink-2">
+            <strong className="font-semibold text-ink">
+              {c.label} is ready
+            </strong>
+            {subjects.length
+              ? ` with ${plural(subjects.length, "subject")} from the syllabus.`
+              : "."}{" "}
+            Now add its students: upload them from a spreadsheet, or add them
+            one by one.
+          </p>
+          <Link href={upload} className={heroPrimary}>
+            Upload students
+          </Link>
+        </div>
+      )}
+
       {writeError && (
         <p
           role="alert"
@@ -316,14 +357,8 @@ export function AdminClassClient() {
         label="Class sections"
         items={[
           {
-            key: "overview",
-            href: base,
-            on: tab === "overview",
-            label: "Overview",
-          },
-          {
             key: "students",
-            href: `${base}?tab=students`,
+            href: base,
             on: tab === "students",
             label: "Students",
             count: students.length,
@@ -334,6 +369,12 @@ export function AdminClassClient() {
             on: tab === "subjects",
             label: "Subjects",
             count: subjects.length,
+          },
+          {
+            key: "overview",
+            href: `${base}?tab=overview`,
+            on: tab === "overview",
+            label: "Overview",
           },
         ]}
       />

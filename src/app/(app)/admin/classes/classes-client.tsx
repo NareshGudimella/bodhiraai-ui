@@ -3,7 +3,6 @@
 import Form from "next/form";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CHART_COLORS } from "@/components/charts/scale";
 import { SearchField } from "@/components/list-tools";
 import { ModalButton } from "@/components/kit-dialog";
 import {
@@ -11,6 +10,7 @@ import {
   PageHero,
   Panel,
   Segmented,
+  StatusPill,
   heroPrimary,
   heroSecondary,
 } from "@/components/kit";
@@ -20,21 +20,25 @@ import {
   usePaywallOn402,
 } from "@/components/browser-page";
 import { useShell } from "@/components/client-shell";
+import { DeleteButton } from "@/components/delete-button";
+import { deleteClasses } from "@/lib/admin-actions";
 import type { adminApi } from "@/lib/admin-api";
-import type { Branch } from "@/lib/super-api";
+import { branchGradeList, gradeOrder, type ClassGrades } from "@/lib/grades";
 import { useBrowserData } from "@/lib/use-browser-data";
-import { Meter, plural } from "../admin-kit";
+import { plural } from "../admin-kit";
 import { CreateClassForm } from "./create-class-form";
-
-const TEACHER = [
-  ["", "All"],
-  ["assigned", "With class teacher"],
-  ["none", "No class teacher"],
-] as const;
 
 type ClassRow = Awaited<ReturnType<typeof adminApi.classes>>[number];
 
-/** 2026-11-30: loaded in the browser from the API (not in legacy). */
+const smallBtn =
+  "rounded-lg px-2.5 py-1 text-sm font-medium ring-1 ring-inset ring-line transition hover:bg-page";
+
+/**
+ * 2026-11-30: loaded in the browser from the API (not in legacy).
+ * not in legacy (2026-12-22): simpler. A class is a grade; under it are its sections, each
+ * with a section teacher and its students. Grades come from the institution's syllabus (and
+ * a branch's own grades); every grade and section can be deleted.
+ */
 export function ClassesClient() {
   const searchParams = useSearchParams();
   const { user: me } = useShell();
@@ -47,12 +51,10 @@ export function ClassesClient() {
   const { data: teacherRows, loading: teachersLoading } = useBrowserData<
     { id: number; name: string }[]
   >("/admin/users", { role: "teacher", per_page: 100 });
-  // Branch choices: the admin's own; a branch manager is pinned to its branch by the API.
-  const { data: branchData, loading: branchesLoading } = useBrowserData<{
-    branches: Branch[];
-  }>(me?.role === "admin" ? "/admin/branches" : null);
+  const { data: gradeData, loading: gradesLoading } =
+    useBrowserData<ClassGrades>("/admin/class-grades");
   usePaywallOn402(error);
-  if (loading || teachersLoading || branchesLoading || !me)
+  if (loading || teachersLoading || gradesLoading || !me)
     return <PageSkeleton label="Loading classes" />;
   if (error || !classes)
     return (
@@ -63,78 +65,78 @@ export function ClassesClient() {
         reload={() => void reload()}
       />
     );
-  const teachers = { users: teacherRows ?? [] };
-  const branches = branchData?.branches ?? [];
-  const sp = {
-    teacher: searchParams.get("teacher"),
-    branch: searchParams.get("branch"),
-    q: searchParams.get("q"),
-    grade: searchParams.get("grade"),
+  const manager = me.role === "branch_manager";
+  const grades: ClassGrades = {
+    grades: gradeData?.grades ?? [],
+    branches: manager ? [] : (gradeData?.branches ?? []),
   };
-  // Legacy class-form default: date('Y').'-'.substr(date('Y')+1, -2)
+  const teachers = (teacherRows ?? []).map((t) => ({ id: t.id, name: t.name }));
   const year = new Date().getFullYear();
   const defaultYear = `${year}-${String(year + 1).slice(-2)}`;
 
-  // not in legacy: list filters in the URL (on the loaded list; the API has no class filters).
-  const teacher =
-    sp.teacher === "assigned" || sp.teacher === "none" ? sp.teacher : "";
-  const branch = sp.branch ?? "";
-  const byTeacher = (c: (typeof classes)[number], t: string) =>
-    !t || (t === "none") === !c.class_teacher;
-  const byBranch = (c: (typeof classes)[number]) =>
-    !branch ||
-    (branch === "none" ? !c.branch_id : String(c.branch_id) === branch);
-  const q = sp.q ? sp.q.trim().toLowerCase() : "";
+  // Filters in the URL, on the loaded list.
+  const branch = searchParams.get("branch") ?? "";
+  const q = (searchParams.get("q") ?? "").trim().toLowerCase();
+  const inBranch = (c: ClassRow, v = branch) =>
+    !v || (v === "none" ? !c.branch_id : String(c.branch_id) === v);
   const shown = classes.filter(
     (c) =>
-      byTeacher(c, teacher) &&
-      byBranch(c) &&
-      (!q || `${c.label} ${c.class_teacher ?? ""}`.toLowerCase().includes(q)),
+      inBranch(c) &&
+      (!q ||
+        `grade ${c.grade} ${c.section} ${c.label} ${c.class_teacher ?? ""}`
+          .toLowerCase()
+          .includes(q)),
   );
-  // not in legacy (2026-11-29): grades 1–10 (and any other grade in use), then sections.
-  const order = (x: string, y: string) =>
-    (Number(x) || 99) - (Number(y) || 99) || x.localeCompare(y);
-  const allGrades = [
-    ...new Set([
-      ...Array.from({ length: 10 }, (_, i) => String(i + 1)),
-      ...classes.map((c) => c.grade),
-    ]),
-  ].sort(order);
-  const grade = sp.grade && allGrades.includes(sp.grade) ? sp.grade : "";
-  const grades = [...new Set(shown.map((c) => c.grade))].sort(order);
   const href = (next: Record<string, string>) => {
     const p = new URLSearchParams({
-      ...(teacher && { teacher }),
       ...(branch && { branch }),
       ...(q && { q }),
-      ...(grade && { grade }),
       ...next,
     });
     for (const [k, v] of [...p]) if (!v) p.delete(k);
     return `/app/classes${p.size ? `?${p}` : ""}`;
   };
 
-  const students = classes.reduce((n, c) => n + c.students_count, 0);
-  const subjects = classes.reduce((n, c) => n + c.subjects_count, 0);
-  const noTeacher = classes.filter((c) => !c.class_teacher).length;
-  const years = [
-    ...new Set(
-      classes.map((c) => c.academic_year).filter((y): y is string => !!y),
-    ),
-  ].sort();
-  const empty = classes.filter((c) => !c.students_count).length;
+  const byGrade = new Map<string, ClassRow[]>();
+  for (const c of shown)
+    byGrade.set(c.grade, [...(byGrade.get(c.grade) ?? []), c]);
+  const used = [...byGrade.keys()].sort(gradeOrder);
+  // The grades that can still be started: the syllabus's, within the chosen branch's.
+  const myBranch = manager
+    ? gradeData?.branches.find((b) => b.id === me.branch_id)
+    : gradeData?.branches.find((b) => String(b.id) === branch);
+  const open = branchGradeList(
+    grades.grades.map((g) => g.grade),
+    myBranch,
+  ).filter(
+    (g) =>
+      !classes.some(
+        (c) => c.grade.toLowerCase() === g.toLowerCase() && inBranch(c),
+      ),
+  );
+  const syllabusOf = (g: string) =>
+    grades.grades.find((x) => x.grade.toLowerCase() === g.toLowerCase())
+      ?.syllabus;
 
-  const newClass = (cls: string, forGrade?: string) => (
+  const students = shown.reduce((n, c) => n + c.students_count, 0);
+  const noTeacher = shown.filter((c) => !c.class_teacher).length;
+
+  const add = (cls: string, forGrade?: string, label?: string) => (
     <ModalButton
-      label={forGrade ? `+ Add section to Grade ${forGrade}` : "+ New class"}
-      title={forGrade ? `New section in Grade ${forGrade}` : "New class"}
-      description="Create the class, then add students and subjects to it."
+      label={label ?? (forGrade ? "+ Add section" : "+ Add class")}
+      title={forGrade ? `New section in Grade ${forGrade}` : "Add a class"}
+      description={
+        forGrade
+          ? "Name the section and choose its teacher. Next you'll upload its students."
+          : "Choose the grade, then name its first section and choose its teacher."
+      }
       className={cls}
     >
       <CreateClassForm
-        teachers={teachers.users.map((t) => ({ id: t.id, name: t.name }))}
+        teachers={teachers}
         defaultYear={defaultYear}
-        branches={branches}
+        grades={grades}
+        branchId={manager ? (me.branch_id ?? null) : null}
         defaultGrade={forGrade}
       />
     </ModalButton>
@@ -145,271 +147,105 @@ export function ClassesClient() {
       <PageHero
         eyebrow="Academics"
         title="Classes"
-        subtitle="Every class and section, with its class teacher, students and subjects."
+        subtitle="Each class is a grade. Inside it are its sections, each with a section teacher and its students."
         actions={
           <>
             <Link href="/app/analytics" className={heroSecondary}>
               Class analytics
             </Link>
-            {newClass(heroPrimary)}
+            {add(heroPrimary)}
           </>
         }
         stats={[
           {
             label: "Classes",
-            value: classes.length,
-            hint: years.length
-              ? years.join(", ")
-              : classes.length
-                ? "no academic year set"
-                : "create the first one",
+            value: used.length,
+            hint: "grades with sections",
           },
+          { label: "Sections", value: shown.length },
+          { label: "Students", value: students.toLocaleString("en-IN") },
           {
-            label: "Students enrolled",
-            value: students,
-            hint: classes.length
-              ? `≈ ${Math.round(students / classes.length)} per class`
-              : undefined,
-          },
-          {
-            label: "Registers today",
-            value: `${classes.filter((c) => c.marked_today).length}/${classes.length}`,
-            hint: `${plural(subjects, "subject")} linked across classes`,
-          },
-          {
-            label: "Need attention",
-            value: noTeacher + empty,
-            hint:
-              noTeacher + empty
-                ? `${plural(noTeacher, "class", "classes")} without a teacher · ${empty} empty`
-                : "every class is staffed",
+            label: "Need a teacher",
+            value: noTeacher,
+            hint: noTeacher
+              ? "sections without a teacher"
+              : "every section has one",
           },
         ]}
       />
 
+      <ol className="grid gap-3 sm:grid-cols-3">
+        {[
+          [
+            "1",
+            "Add a class",
+            "Pick a grade from your syllabus. Its subjects are added for you.",
+          ],
+          ["2", "Add sections", "A, B, C… each with its own section teacher."],
+          [
+            "3",
+            "Upload students",
+            "Open a section and upload its students from a spreadsheet.",
+          ],
+        ].map(([n, t, d]) => (
+          <li
+            key={n}
+            className="flex gap-3 rounded-2xl bg-card p-4 ring-1 ring-line"
+          >
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary-dark text-sm font-semibold text-white">
+              {n}
+            </span>
+            <span>
+              <span className="block text-sm font-semibold text-ink">{t}</span>
+              <span className="block text-xs text-ink-3">{d}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+
       {classes.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
           <Form action="/app/classes" role="search" className="min-w-56 flex-1">
-            {teacher && <input type="hidden" name="teacher" value={teacher} />}
             {branch && <input type="hidden" name="branch" value={branch} />}
-            {grade && <input type="hidden" name="grade" value={grade} />}
             <SearchField
               value={q}
-              placeholder="Find a class or teacher"
+              placeholder="Find a grade, section or teacher"
               label="Find a class"
               clearHref={href({ q: "" })}
             />
           </Form>
-          <Segmented
-            label="Class teacher"
-            items={TEACHER.map(([v, label]) => ({
-              key: v || "all",
-              href: href({ teacher: v }),
-              on: teacher === v,
-              label,
-              count: classes.filter((c) => byTeacher(c, v) && byBranch(c))
-                .length,
-            }))}
-          />
-          {branches.length > 0 && (
+          {grades.branches.length > 0 && (
             <Segmented
               label="Branch"
               items={[
                 ["", "All branches"],
-                ...branches.map((b) => [String(b.id), b.name]),
+                ...grades.branches.map((b) => [String(b.id), b.name]),
                 ["none", "Whole institution"],
               ].map(([v, label]) => ({
                 key: v || "all",
                 href: href({ branch: v }),
                 on: branch === v,
                 label,
-                count: classes.filter(
-                  (c) =>
-                    byTeacher(c, teacher) &&
-                    (!v ||
-                      (v === "none"
-                        ? !c.branch_id
-                        : String(c.branch_id) === v)),
-                ).length,
+                count: classes.filter((c) => inBranch(c, v)).length,
               }))}
             />
           )}
         </div>
       )}
 
-      {classes.length > 0 && (
-        <nav
-          aria-label="Grade"
-          className="flex flex-wrap items-center gap-1.5 rounded-2xl bg-card p-3 shadow-card ring-1 ring-line"
-        >
-          <span className="mr-1 text-xs text-ink-3">Grade</span>
-          {["", ...allGrades].map((g) => {
-            const n = shown.filter((c) => !g || c.grade === g).length;
-            const on = grade === g;
-            return (
-              <Link
-                key={g || "all"}
-                href={href({ grade: g })}
-                aria-current={on ? "true" : undefined}
-                className={`inline-flex min-w-9 items-center justify-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium ring-1 ring-inset transition ${on ? "bg-ink text-card ring-ink" : n ? "bg-card text-ink ring-line hover:bg-page" : "bg-card text-ink-3/60 ring-line/60"}`}
-              >
-                {g || "All"}
-                {n > 0 && (
-                  <span className={on ? "text-card/70" : "text-ink-3"}>
-                    {n}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
-        </nav>
-      )}
-
-      {grade ? (
-        <section aria-label={`Grade ${grade}`} className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="flex items-baseline gap-2 text-base font-semibold text-ink">
-              Grade {grade}
-              <span className="text-xs font-normal text-ink-3">
-                {plural(
-                  shown.filter((c) => c.grade === grade).length,
-                  "section",
-                )}{" "}
-                ·{" "}
-                {plural(
-                  shown
-                    .filter((c) => c.grade === grade)
-                    .reduce((n, c) => n + c.students_count, 0),
-                  "student",
-                )}
-              </span>
-            </h2>
-            {newClass(heroSecondary, grade)}
-          </div>
-          {shown.some((c) => c.grade === grade) ? (
-            <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
-              {shown
-                .filter((c) => c.grade === grade)
-                .sort((x, y) => x.section.localeCompare(y.section))
-                .map((c) => (
-                  <ClassCard key={c.id} c={c} />
-                ))}
-            </ul>
-          ) : (
-            <Panel>
-              <EmptyState
-                icon="🏫"
-                title={`No sections in Grade ${grade} yet`}
-                hint="Add the first section, for example A."
-                action={newClass(heroPrimary, grade)}
-              />
-            </Panel>
-          )}
-        </section>
-      ) : shown.length ? (
-        <Panel
-          title="Grades & sections"
-          subtitle={`${plural(grades.length, "grade")} · ${plural(shown.length, "section")} · ${plural(
-            shown.reduce((n, c) => n + c.students_count, 0),
-            "student",
-          )}`}
-          flush
-        >
-          <div className="overflow-x-auto">
-            <table className="data-table min-w-2xl">
-              <thead>
-                <tr>
-                  <th className="w-28">Grade</th>
-                  <th>Sections</th>
-                  <th className="num">Students</th>
-                  <th className="num">Attendance</th>
-                  <th className="num">Test avg</th>
-                  <th>
-                    <span className="sr-only">Open</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {grades.map((g) => {
-                  const list = shown
-                    .filter((c) => c.grade === g)
-                    .sort((x, y) => x.section.localeCompare(y.section));
-                  const avg = (
-                    k: "attendance_30d_percent" | "avg_quiz_percent",
-                  ) => {
-                    const v = list
-                      .map((c) => c[k])
-                      .filter((x): x is number => typeof x === "number");
-                    return v.length
-                      ? `${Math.round(v.reduce((n, x) => n + x, 0) / v.length)}%`
-                      : "–";
-                  };
-                  return (
-                    <tr key={g}>
-                      <td>
-                        <Link
-                          href={href({ grade: g })}
-                          className="font-semibold text-ink hover:underline"
-                        >
-                          Grade {g}
-                        </Link>
-                      </td>
-                      <td>
-                        <div className="flex flex-wrap gap-1.5">
-                          {list.map((c) => {
-                            const issue =
-                              !c.class_teacher ||
-                              !c.students_count ||
-                              !c.subjects_count ||
-                              !!c.subjects_without_teacher;
-                            return (
-                              <Link
-                                key={c.id}
-                                href={`/app/classes/${c.slug ?? c.id}`}
-                                title={`${c.label} · ${c.class_teacher ?? "no class teacher"}`}
-                                className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs ring-1 ring-inset transition hover:bg-page ${issue ? "ring-warning/40" : "ring-line"}`}
-                              >
-                                <span className="font-semibold text-ink">
-                                  {c.section}
-                                </span>
-                                <span className="text-ink-3">
-                                  {c.students_count}
-                                </span>
-                                {issue && (
-                                  <span
-                                    aria-label="needs attention"
-                                    className="size-1.5 rounded-full bg-warning"
-                                  />
-                                )}
-                              </Link>
-                            );
-                          })}
-                        </div>
-                      </td>
-                      <td className="num">
-                        {list.reduce((n, c) => n + c.students_count, 0)}
-                      </td>
-                      <td className="num">{avg("attendance_30d_percent")}</td>
-                      <td className="num">{avg("avg_quiz_percent")}</td>
-                      <td className="text-right">
-                        <Link
-                          href={href({ grade: g })}
-                          className="text-sm font-medium text-primary-dark hover:underline"
-                        >
-                          Open →
-                        </Link>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          <p className="border-t border-line px-5 py-3 text-xs text-ink-3">
-            Each chip is a section with its student count; an amber dot means it
-            needs attention (no class teacher, students or subjects).
-          </p>
-        </Panel>
+      {used.length ? (
+        <div className="grid gap-5 lg:grid-cols-2">
+          {used.map((g) => (
+            <GradeCard
+              key={g}
+              grade={g}
+              syllabus={syllabusOf(g)}
+              sections={byGrade.get(g)!}
+              addSection={add(smallBtn, g)}
+              onChanged={() => void reload()}
+            />
+          ))}
+        </div>
       ) : (
         <Panel>
           {classes.length ? (
@@ -426,126 +262,140 @@ export function ClassesClient() {
             <EmptyState
               icon="🏫"
               title="No classes yet"
-              hint="Create a class, then enrol students and link subjects."
-              action={newClass(heroPrimary)}
+              hint="Add your first class: choose a grade, name its section and choose the teacher."
+              action={add(heroPrimary)}
             />
           )}
+        </Panel>
+      )}
+
+      {open.length > 0 && !q && (
+        <Panel
+          title="Grades not started yet"
+          subtitle={
+            myBranch?.grades?.length
+              ? `The grades ${myBranch.name} teaches that have no sections yet.`
+              : grades.grades.some((x) => x.from_syllabus)
+                ? "In your syllabus, with no sections yet."
+                : "No sections yet."
+          }
+        >
+          <div className="flex flex-wrap gap-2">
+            {open.map((g) => (
+              <span key={g}>{add(smallBtn, g, `+ Grade ${g}`)}</span>
+            ))}
+          </div>
         </Panel>
       )}
     </div>
   );
 }
 
-/** not in legacy (2026-11-29): one class at a glance, with what needs doing. */
-function ClassCard({ c }: { c: ClassRow }) {
-  const href = `/app/classes/${c.slug ?? c.id}`;
-  const issues = [
-    !c.class_teacher && "No class teacher",
-    !c.students_count && "No students",
-    !c.subjects_count && "No subjects",
-    !!c.subjects_without_teacher &&
-      `${plural(c.subjects_without_teacher, "subject")} without a teacher`,
-  ].filter(Boolean) as string[];
+/** One grade (a class) and its sections; each section and the whole grade can be deleted. */
+function GradeCard({
+  grade,
+  syllabus,
+  sections,
+  addSection,
+  onChanged,
+}: {
+  grade: string;
+  syllabus?: string;
+  sections: ClassRow[];
+  addSection: React.ReactNode;
+  onChanged: () => void;
+}) {
+  const list = [...sections].sort((x, y) => x.section.localeCompare(y.section));
+  const students = list.reduce((n, c) => n + c.students_count, 0);
   return (
-    <li className="group relative flex flex-col rounded-2xl bg-card p-5 shadow-card ring-1 ring-line transition hover:ring-primary/40">
-      <div className="flex items-start gap-3">
+    <section className="flex flex-col rounded-2xl bg-card shadow-card ring-1 ring-line">
+      <header className="flex flex-wrap items-start gap-3 border-b border-line px-5 py-4">
         <span
           aria-hidden
-          className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-light text-sm font-semibold text-brand ring-1 ring-line"
+          className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-light text-base font-semibold text-brand ring-1 ring-line"
         >
-          {c.label
-            .replace(/^(grade|class)\s*/i, "")
-            .split(/\s*-\s*/)
-            .join("")}
+          {grade}
         </span>
         <div className="min-w-0 flex-1">
-          <Link
-            href={href}
-            className="font-semibold text-ink after:absolute after:inset-0 hover:underline"
-          >
-            {c.label}
-          </Link>
-          <p className="truncate text-xs text-ink-3">
-            {[c.academic_year, c.branch?.name].filter(Boolean).join(" · ") ||
-              "No academic year"}
+          <h2 className="text-base font-semibold text-ink">Grade {grade}</h2>
+          <p className="text-xs text-ink-3">
+            {[
+              syllabus,
+              plural(list.length, "section"),
+              plural(students, "student"),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
           </p>
         </div>
-        {c.marked_today !== undefined && (
-          <span
-            className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset ${c.marked_today ? "bg-success/10 text-success ring-success/25" : "bg-page text-ink-3 ring-line"}`}
+        <div className="flex items-start gap-2">
+          {addSection}
+          <DeleteButton
+            action={() => deleteClasses(list.map((c) => c.id))}
+            confirmText={`Delete Grade ${grade} and all its ${plural(list.length, "section")}? The students stay in your institution; they only leave these sections.`}
+            onDone={onChanged}
           >
-            {c.marked_today ? "Register taken" : "No register today"}
-          </span>
-        )}
-      </div>
-      <p className="mt-3 text-[13px] text-ink-2">
-        {c.class_teacher ? (
-          <>
-            Class teacher{" "}
-            <span className="font-medium text-ink">{c.class_teacher}</span>
-          </>
-        ) : (
-          <span className="font-medium text-warning">No class teacher</span>
-        )}
-      </p>
-      <dl className="mt-3 grid grid-cols-4 divide-x divide-line rounded-xl bg-page text-center ring-1 ring-line">
-        {(
-          [
-            ["Students", c.students_count],
-            ["Subjects", c.subjects_count],
-            ["Open work", c.open_assignments ?? 0],
-            ["To grade", c.pending_grading ?? 0],
-          ] as const
-        ).map(([k, v]) => (
-          <div key={k} className="px-1 py-2">
-            <dd
-              className={`text-base font-semibold tabular-nums ${k === "To grade" && v ? "text-warning" : "text-ink"}`}
-            >
-              {v}
-            </dd>
-            <dt className="text-[11px] text-ink-3">{k}</dt>
-          </div>
-        ))}
-      </dl>
-      {c.attendance_30d_percent !== undefined && (
-        <div className="mt-4 grid grid-cols-2 gap-4">
-          <Meter
-            label={
-              c.attendance_30d_percent == null
-                ? "Attendance · none"
-                : "Attendance (30 days)"
-            }
-            value={c.attendance_30d_percent ?? 0}
-            color={CHART_COLORS[2]}
-          />
-          <Meter
-            label={
-              c.avg_quiz_percent == null
-                ? "Test average · none"
-                : "Test average"
-            }
-            value={c.avg_quiz_percent ?? 0}
-            color={CHART_COLORS[1]}
-          />
+            Delete class
+          </DeleteButton>
         </div>
-      )}
-      <div aria-hidden className="min-h-3 flex-1" />
-      {issues.length > 0 ? (
-        <p className="mt-3 flex flex-wrap gap-1.5">
-          {issues.map((i) => (
-            <span
-              key={i}
-              className="rounded-full bg-warning/10 px-2 py-0.5 text-[11px] font-medium text-warning ring-1 ring-inset ring-warning/25"
-            >
-              {i}
-            </span>
-          ))}
-        </p>
+      </header>
+      <ul className="divide-y divide-line">
+        {list.map((c) => (
+          <SectionRow key={c.id} c={c} onChanged={onChanged} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function SectionRow({ c, onChanged }: { c: ClassRow; onChanged: () => void }) {
+  const href = `/app/classes/${c.slug ?? c.id}`;
+  const missing = [
+    !c.class_teacher && "no teacher",
+    !c.students_count && "no students",
+    !c.subjects_count && "no subjects",
+  ].filter(Boolean) as string[];
+  return (
+    <li className="flex flex-wrap items-center gap-3 px-5 py-3">
+      <Link
+        href={href}
+        className="flex min-w-0 flex-1 items-center gap-3 hover:underline"
+      >
+        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-page text-sm font-semibold text-ink ring-1 ring-line">
+          {c.section.toUpperCase()}
+        </span>
+        <span className="min-w-0">
+          <span className="block text-sm font-medium text-ink">
+            Section {c.section.toUpperCase()}
+            {c.branch?.name && (
+              <span className="font-normal text-ink-3"> · {c.branch.name}</span>
+            )}
+          </span>
+          <span className="block truncate text-xs text-ink-3">
+            {c.class_teacher
+              ? `Teacher: ${c.class_teacher}`
+              : "No section teacher yet"}{" "}
+            · {plural(c.students_count, "student")} ·{" "}
+            {plural(c.subjects_count, "subject")}
+          </span>
+        </span>
+      </Link>
+      {missing.length ? (
+        <StatusPill tone="warning">Needs {missing.join(", ")}</StatusPill>
       ) : (
-        <p className="mt-3 text-[11px] font-medium text-success">
-          Fully set up
-        </p>
+        <StatusPill tone="success">Ready</StatusPill>
       )}
+      <Link
+        href={href}
+        className="text-sm font-medium text-primary-dark hover:underline"
+      >
+        Open →
+      </Link>
+      <DeleteButton
+        action={() => deleteClasses([c.id])}
+        confirmText={`Delete Grade ${c.grade} – ${c.section.toUpperCase()}? Its ${plural(c.students_count, "student")} stay in your institution; they only leave this section.`}
+        onDone={onChanged}
+      />
     </li>
   );
 }

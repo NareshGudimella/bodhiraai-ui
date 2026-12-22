@@ -89,7 +89,7 @@ export async function createClass(
   } catch (e) {
     return failure(e, "Could not create the class.", form);
   }
-  redirect(`/app/classes/${ref}`);
+  redirect(`/app/classes/${ref}?new=1`);
 }
 
 async function mutate(
@@ -169,4 +169,32 @@ export async function unlinkUser(userId: number, otherId: number) {
     `/admin/users/${idSeg(userId)}/links/${idSeg(otherId)}`,
     "DELETE",
   );
+}
+
+/**
+ * not in legacy (2026-12-22): delete classes (sections), one by one. The students stay in
+ * the institution. A class with attendance, homework or notes is refused (422) and kept;
+ * the others are still deleted, and the message names what was kept.
+ */
+export async function deleteClasses(classIds: number[]): Promise<FormState> {
+  const kept: string[] = [];
+  let done = 0;
+  for (const id of classIds) {
+    try {
+      await api(`/admin/classes/${idSeg(id)}`, { method: "DELETE" });
+      done++;
+    } catch (e) {
+      const f = failure(e, "Could not delete the class.");
+      kept.push(f?.message ?? "Could not delete the class.");
+    }
+  }
+  refresh();
+  if (!kept.length)
+    return { ok: true, message: done === 1 ? "Class deleted." : `${done} sections deleted.` };
+  return {
+    ok: false,
+    message:
+      (done ? `${done} deleted. ` : "") +
+      (kept.length === 1 ? kept[0] : `${kept.length} kept: they have attendance, homework or notes.`),
+  };
 }

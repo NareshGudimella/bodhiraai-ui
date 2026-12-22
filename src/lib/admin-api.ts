@@ -164,7 +164,7 @@ export const adminApi = {
     >('/admin/classes'),
   class: (id: string) =>
     load<{
-      class: { id: number; slug?: string; label: string; academic_year: string | null; class_teacher: string | null; class_teacher_id?: number | null; branch?: BranchRef | null };
+      class: { id: number; slug?: string; label: string; grade: string; section: string; academic_year: string | null; class_teacher: string | null; class_teacher_id?: number | null; branch?: BranchRef | null };
       students: { id: number; name: string; roll_no: string | null; grade: string | null; avatar: string | null }[];
       subjects: { id: number; name: string; teacher_id: number | null; icon: string | null; grade: string | null }[];
     }>(`/admin/classes/${seg(id)}`),

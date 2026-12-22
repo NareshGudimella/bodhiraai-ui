@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { Field, FormMessage, inputClass } from "@/components/form";
 import { EmptyState, Panel, StatusPill, heroPrimary } from "@/components/kit";
 import {
@@ -13,6 +13,7 @@ import { buttonClass, secondaryButtonClass } from "@/components/ui";
 import { deleteBranch, saveBranch, toggleBranch } from "@/lib/branch-actions";
 import { L } from "@/lib/input-limits";
 import type { Branch, BranchUnassigned } from "@/lib/super-api";
+import { DEFAULT_GRADES, gradeOrder, gradeSpan } from "@/lib/grades";
 import { UiIcon } from "@/components/ui-icon";
 import { LoginAsButton } from "@/components/login-as-button";
 
@@ -53,9 +54,12 @@ export function BranchManager({
   loginAs = false,
   canAdd = false,
   canDelete = false,
+  gradeOptions = DEFAULT_GRADES,
   onChanged,
 }: {
   schoolId: number | null;
+  /** not in legacy (2026-12-22): the institution's grades, to choose a branch's from. */
+  gradeOptions?: string[];
   max: number;
   branches: Branch[];
   unassigned?: BranchUnassigned;
@@ -79,7 +83,12 @@ export function BranchManager({
       description="A campus or centre with its own manager, teachers and classes."
       className={heroPrimary}
     >
-      <BranchForm schoolId={schoolId} branch={null} onChanged={onChanged} />
+      <BranchForm
+        schoolId={schoolId}
+        branch={null}
+        gradeOptions={gradeOptions}
+        onChanged={onChanged}
+      />
     </ModalButton>
   );
   return (
@@ -173,6 +182,7 @@ export function BranchManager({
               totalStudents={totalStudents}
               loginAs={loginAs}
               canDelete={canDelete}
+              gradeOptions={gradeOptions}
               onChanged={onChanged}
             />
           ))}
@@ -194,7 +204,11 @@ export function BranchManager({
           <EmptyState
             icon="🏬"
             title="No branches yet"
-            hint={canAdd ? "Add the first campus or centre. Each one gets its own manager, teachers and classes." : NOT_HERE}
+            hint={
+              canAdd
+                ? "Add the first campus or centre. Each one gets its own manager, teachers and classes."
+                : NOT_HERE
+            }
             action={!full && add}
           />
         </Panel>
@@ -217,9 +231,11 @@ function BranchCard({
   totalStudents,
   loginAs,
   canDelete,
+  gradeOptions,
   onChanged,
 }: {
   schoolId: number | null;
+  gradeOptions: string[];
   branch: Branch;
   accent: string;
   totalStudents: number;
@@ -277,6 +293,12 @@ function BranchCard({
           <p className="mt-0.5 flex items-center gap-1 truncate text-[13px] text-ink-3">
             <UiIcon icon="📍" className="size-3.5 shrink-0" />
             {place || "No location added"}
+          </p>
+          <p className="mt-0.5 text-[13px] text-ink-2">
+            <span className="text-ink-3">Grades:</span>{" "}
+            <span className="font-medium">
+              {b.grades?.length ? gradeSpan(b.grades) : "All grades"}
+            </span>
           </p>
         </div>
         <StatusPill tone={active ? "success" : "neutral"}>
@@ -412,10 +434,15 @@ function BranchCard({
         <ModalButton
           label="Edit"
           title={`Edit ${b.name}`}
-          description="Name, code and location."
+          description="Name, code, location and the grades taught here."
           className={`${smallBtn} text-ink hover:bg-primary-light`}
         >
-          <BranchForm schoolId={schoolId} branch={b} onChanged={onChanged} />
+          <BranchForm
+            schoolId={schoolId}
+            branch={b}
+            gradeOptions={gradeOptions}
+            onChanged={onChanged}
+          />
         </ModalButton>
         <form
           action={async () => {
@@ -453,10 +480,12 @@ function BranchCard({
 function BranchForm({
   schoolId,
   branch,
+  gradeOptions,
   onChanged,
 }: {
   schoolId: number | null;
   branch: Branch | null;
+  gradeOptions: string[];
   onChanged?: () => void;
 }) {
   const [state, action, pending] = useActionState(
@@ -524,6 +553,11 @@ function BranchForm({
           className={inputClass}
         />
       </Field>
+      <GradePicker
+        options={gradeOptions}
+        chosen={branch?.grades ?? []}
+        error={e.grades}
+      />
       {state?.ok === false && <FormMessage state={state} />}
       <div className="flex justify-end gap-2 border-t border-line pt-4">
         {close && (
@@ -540,5 +574,66 @@ function BranchForm({
         </button>
       </div>
     </form>
+  );
+}
+
+/**
+ * not in legacy (2026-12-22): the grades a branch teaches, e.g. only 6 to 10. None
+ * ticked means all of the institution's grades. Classes of other grades can't be made in it.
+ */
+function GradePicker({
+  options,
+  chosen,
+  error,
+}: {
+  options: string[];
+  chosen: string[];
+  error?: string[];
+}) {
+  const all = [...new Set([...options, ...chosen])].sort(gradeOrder);
+  const [on, setOn] = useState(
+    () => new Set(chosen.map((g) => g.toLowerCase())),
+  );
+  const flip = (g: string) =>
+    setOn((s) => {
+      const n = new Set(s);
+      if (n.has(g.toLowerCase())) n.delete(g.toLowerCase());
+      else n.add(g.toLowerCase());
+      return n;
+    });
+  return (
+    <fieldset className="space-y-2">
+      <legend className="text-sm font-medium text-ink">
+        Grades taught here
+      </legend>
+      <input type="hidden" name="grades_shown" value="1" />
+      <div className="flex flex-wrap gap-1.5">
+        {all.map((g) => {
+          const ticked = on.has(g.toLowerCase());
+          return (
+            <label
+              key={g}
+              className={`inline-flex min-w-10 cursor-pointer items-center justify-center rounded-lg px-3 py-1.5 text-sm font-medium ring-1 ring-inset transition ${ticked ? "bg-primary-dark text-white ring-primary-dark" : "bg-card text-ink ring-line hover:bg-page"}`}
+            >
+              <input
+                type="checkbox"
+                name="grades"
+                value={g}
+                checked={ticked}
+                onChange={() => flip(g)}
+                className="sr-only"
+              />
+              {g}
+            </label>
+          );
+        })}
+      </div>
+      <p className="text-xs text-ink-3">
+        {on.size
+          ? `Only Grade ${gradeSpan(all.filter((g) => on.has(g.toLowerCase())))} can have classes in this branch.`
+          : "None ticked: the branch teaches every grade."}
+      </p>
+      {error?.[0] && <p className="text-xs text-danger">{error[0]}</p>}
+    </fieldset>
   );
 }

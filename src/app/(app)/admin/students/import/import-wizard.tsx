@@ -23,7 +23,11 @@ const COLUMNS: [string, string, string][] = [
   ["email", "Optional", "Student email (unique)"],
   ["phone", "Optional", "Student phone, 10 digits (unique)"],
   ["username", "Optional", "Blank: generated"],
-  ["password", "Optional", "Blank: an invite link (or a generated password, see below)"],
+  [
+    "password",
+    "Optional",
+    "Blank: an invite link (or a generated password, see below)",
+  ],
   ["gender", "Optional", "male, female or other"],
   ["dob", "Optional", "2012-05-31 or 31/05/2012"],
   ["parent_name", "With parent", "Parent's full name"],
@@ -55,9 +59,15 @@ export function ImportWizard({
   manager,
   branches,
   classes,
+  fixed,
   onImported,
 }: {
   manager: boolean;
+  /**
+   * not in legacy (2026-12-22): uploading into one section. These columns are filled in
+   * for every row (and left out of the template), so the file holds only the students.
+   */
+  fixed?: Record<string, string>;
   branches: { name: string; code: string | null }[];
   classes: { label: string; year: string | null }[];
   onImported?: () => void;
@@ -77,29 +87,32 @@ export function ImportWizard({
   const [pending, start] = useTransition();
   const input = useRef<HTMLInputElement>(null);
 
-  const template = () =>
-    download("students-template.csv", [
-      toCsvLine(COLUMNS.map(([k]) => k)),
-      toCsvLine([
-        "Asha Rao",
-        "9",
-        "A",
-        "",
-        "1",
-        manager ? "" : (branches[0]?.name ?? ""),
-        "",
-        "",
-        "",
-        "",
-        "female",
-        "31/05/2012",
-        "Ravi Rao",
-        "9876543210",
-        "",
-        "father",
-        "",
-      ]),
-    ]);
+  const columns = COLUMNS.filter(
+    ([k]) => !(manager && k === "branch") && !(fixed && k in fixed),
+  );
+  const template = () => {
+    const example: Record<string, string> = {
+      name: "Asha Rao",
+      grade: "9",
+      section: "A",
+      roll_no: "1",
+      branch: manager ? "" : (branches[0]?.name ?? ""),
+      gender: "female",
+      dob: "31/05/2012",
+      parent_name: "Ravi Rao",
+      parent_phone: "9876543210",
+      parent_relation: "father",
+    };
+    download(
+      fixed?.grade
+        ? `students-grade-${fixed.grade}-${fixed.section ?? ""}.csv`
+        : "students-template.csv",
+      [
+        toCsvLine(columns.map(([k]) => k)),
+        toCsvLine(columns.map(([k]) => example[k] ?? "")),
+      ],
+    );
+  };
 
   const review = (rs: ImportRow[], create = createClasses) =>
     start(async () => {
@@ -119,10 +132,12 @@ export function ImportWizard({
       );
     if (f.size > 2_000_000) return setError("The file is larger than 2 MB.");
     const parsed = rowsFromCsv(await f.text());
-    if (parsed.missing.length)
+    const missing = parsed.missing.filter((k) => !(fixed && k in fixed));
+    if (missing.length)
       return setError(
-        `The file needs these columns: ${parsed.missing.join(", ")}. Start from the template.`,
+        `The file needs these columns: ${missing.join(", ")}. Start from the template.`,
       );
+    if (fixed) parsed.rows = parsed.rows.map((r) => ({ ...r, ...fixed }));
     if (!parsed.rows.length)
       return setError("The file has a header but no student rows.");
     if (parsed.rows.length > 500)
@@ -172,7 +187,8 @@ export function ImportWizard({
             r.row,
             r.student?.name,
             r.student?.username,
-            r.student?.password ?? (r.student?.invite_url ? "(invited)" : "(as given)"),
+            r.student?.password ??
+              (r.student?.invite_url ? "(invited)" : "(as given)"),
             r.student?.invite_url ?? "",
             r.student?.login_url ?? "",
             r.student?.class,
@@ -311,8 +327,16 @@ export function ImportWizard({
               </legend>
               {(
                 [
-                  [true, "Invite students (recommended)", "Each gets a link to set their own password, sent by email or WhatsApp when possible. You can copy every link after the import."],
-                  [false, "Generate passwords", "A password is generated for each and shown once after the import."],
+                  [
+                    true,
+                    "Invite students (recommended)",
+                    "Each gets a link to set their own password, sent by email or WhatsApp when possible. You can copy every link after the import.",
+                  ],
+                  [
+                    false,
+                    "Generate passwords",
+                    "A password is generated for each and shown once after the import.",
+                  ],
                 ] as const
               ).map(([on, label, hint]) => (
                 <label key={label} className="flex items-start gap-2">
@@ -330,40 +354,42 @@ export function ImportWizard({
                 </label>
               ))}
             </fieldset>
-            <label className="flex items-start gap-2 text-sm text-ink-2">
-              <input
-                type="checkbox"
-                checked={createClasses}
-                onChange={(e) => setCreateClasses(e.target.checked)}
-                className="mt-0.5"
-              />
-              <span>
-                <b className="font-medium text-ink">Create missing classes.</b>{" "}
-                A grade and section that doesn&apos;t exist yet for that year is
-                created instead of being flagged.
-              </span>
-            </label>
+            {!fixed && (
+              <label className="flex items-start gap-2 text-sm text-ink-2">
+                <input
+                  type="checkbox"
+                  checked={createClasses}
+                  onChange={(e) => setCreateClasses(e.target.checked)}
+                  className="mt-0.5"
+                />
+                <span>
+                  <b className="font-medium text-ink">
+                    Create missing classes.
+                  </b>{" "}
+                  A grade and section that doesn&apos;t exist yet for that year
+                  is created instead of being flagged.
+                </span>
+              </label>
+            )}
           </section>
           <section className="rounded-2xl bg-card shadow-card ring-1 ring-line">
             <h2 className="border-b border-line px-6 py-4 text-base font-semibold text-ink">
               Columns
             </h2>
             <ul className="divide-y divide-line text-sm">
-              {COLUMNS.filter(([k]) => !(manager && k === "branch")).map(
-                ([k, need, hint]) => (
-                  <li key={k} className="flex items-baseline gap-3 px-6 py-2">
-                    <code className="w-36 shrink-0 font-mono text-xs text-ink">
-                      {k}
-                    </code>
-                    <span className="min-w-0 flex-1 text-ink-2">{hint}</span>
-                    <span
-                      className={`shrink-0 text-[11px] font-medium ${need === "Required" ? "text-danger" : need === "With parent" ? "text-warning" : "text-ink-3"}`}
-                    >
-                      {need}
-                    </span>
-                  </li>
-                ),
-              )}
+              {columns.map(([k, need, hint]) => (
+                <li key={k} className="flex items-baseline gap-3 px-6 py-2">
+                  <code className="w-36 shrink-0 font-mono text-xs text-ink">
+                    {k}
+                  </code>
+                  <span className="min-w-0 flex-1 text-ink-2">{hint}</span>
+                  <span
+                    className={`shrink-0 text-[11px] font-medium ${need === "Required" ? "text-danger" : need === "With parent" ? "text-warning" : "text-ink-3"}`}
+                  >
+                    {need}
+                  </span>
+                </li>
+              ))}
             </ul>
             <div className="space-y-1 border-t border-line px-6 py-4 text-xs text-ink-3">
               <p>

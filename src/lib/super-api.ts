@@ -223,6 +223,8 @@ export type Branch = {
   city: string | null;
   state: string | null;
   status: 'active' | 'inactive';
+  /** not in legacy (2026-12-22): the grades the branch teaches; null = all. */
+  grades?: string[] | null;
   users_count?: number;
   classes_count?: number;
   /** not in legacy (2026-11-29): the institution admin's list only. */

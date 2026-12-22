@@ -18,7 +18,8 @@ export async function saveBranch(schoolId: number | null, branchId: number | nul
   try {
     const r = await apiEnvelope(branchId ? `${base(schoolId)}/${idSeg(branchId)}` : base(schoolId), {
       method: branchId ? 'PATCH' : 'POST',
-      body: pick(form),
+      // not in legacy (2026-12-22): the grades, when the form shows them (none ticked = all).
+      body: { ...pick(form), ...(form.has('grades_shown') && { grades: form.getAll('grades').filter((g) => typeof g === 'string') }) },
     });
     refresh();
     return { ok: true, message: r.message ?? 'Saved.' };
