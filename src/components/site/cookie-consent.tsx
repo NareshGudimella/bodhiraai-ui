@@ -7,15 +7,15 @@ import { btn } from "./ui";
 export const CONSENT_COOKIE = "bh_consent";
 export type ConsentValue = "all" | "necessary";
 /** Fired on `window` to open the banner again (the footer's "Cookie settings"). */
-const OPEN_EVENT = "bh-consent-open";
+export const OPEN_EVENT = "bh-consent-open";
 
 /** Re-reads the cookie whenever the choice changes (in this tab). */
-function subscribe(onChange: () => void) {
+export function subscribe(onChange: () => void) {
   window.addEventListener("bh-consent", onChange);
   return () => window.removeEventListener("bh-consent", onChange);
 }
 
-function readConsent(): ConsentValue | null {
+export function readConsent(): ConsentValue | null {
   const m = /(?:^|;\s*)bh_consent=(all|necessary)(?:;|$)/.exec(document.cookie);
   return m ? (m[1] as ConsentValue) : null;
 }
@@ -25,7 +25,7 @@ function readConsent(): ConsentValue | null {
  * gated on `bh_consent=all` elsewhere) through
  * `window.dispatchEvent(new CustomEvent('bh-consent', { detail: value }))`.
  */
-function saveConsent(value: ConsentValue) {
+export function saveConsent(value: ConsentValue) {
   const secure = location.protocol === "https:" ? "; Secure" : "";
   document.cookie = `${CONSENT_COOKIE}=${value}; Max-Age=${60 * 60 * 24 * 365}; Path=/; SameSite=Lax${secure}`;
   window.dispatchEvent(new CustomEvent("bh-consent", { detail: value }));

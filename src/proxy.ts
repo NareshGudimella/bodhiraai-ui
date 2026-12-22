@@ -109,6 +109,10 @@ export async function proxy(req: NextRequest) {
   if (owners && !owners.includes(role as Role) && token && role && role in ROLE_HOME) return go(homeFor(role));
 
   const request = forward ? { request: { headers: forward } } : undefined;
+  // not in legacy (2026-12-22): Web Studio's "Use the new homepage design" shows the redesign (app/(preview)/home-preview) at /.
+  if (path === '/' && (await homeDesign()) === 'new') {
+    return done(NextResponse.rewrite(new URL(`/home-preview${req.nextUrl.search}`, req.url), request));
+  }
   if (page !== path) return done(NextResponse.rewrite(new URL(`${page}${req.nextUrl.search}`, req.url), request));
   return done(NextResponse.next(request));
 }
@@ -143,6 +147,19 @@ async function appLinks(): Promise<{ android_url: string | null; ios_url: string
     return res.ok ? ((await res.json()) as { data: { android_url: string | null; ios_url: string | null } }).data : null;
   } catch {
     return null;
+  }
+}
+
+/** Which homepage design Web Studio has on ('classic' when the API doesn't answer, so / always renders). */
+async function homeDesign(): Promise<'new' | 'classic'> {
+  try {
+    const res = await fetch(`${API_URL}/site/home-design`, {
+      headers: { Accept: 'application/json', ...proxySecretHeader() },
+      signal: AbortSignal.timeout(2_000),
+    });
+    return res.ok && ((await res.json()) as { data?: { design?: string } }).data?.design === 'new' ? 'new' : 'classic';
+  } catch {
+    return 'classic';
   }
 }
 

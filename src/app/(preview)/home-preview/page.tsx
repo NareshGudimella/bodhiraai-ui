@@ -1,11 +1,13 @@
+import type { Metadata } from "next";
 import { connection } from "next/server";
+import { CookieSettingsButton } from "@/components/site/cookie-consent";
 import { Icon, type IconName } from "@/components/site/icons";
 import { KfConsent } from "@/components/site/kit-forms-fields";
 import { FlashClear } from "@/components/site/flash-clear";
 import { emailProps, L } from "@/lib/input-limits";
 import { mediaUrl } from "@/lib/media";
 import { accountLink } from "@/lib/session";
-import { assetResolver, currentYear, fmtDate, settingResolver } from "@/lib/site";
+import { assetResolver, currentYear, fmtDate, settingResolver, siteMetadata } from "@/lib/site";
 import { contactSubmit } from "@/lib/site-actions";
 import { getBlog, getChrome, getCollections, getPricing } from "@/lib/site-api";
 import { businessDetails } from "@/lib/site-business";
@@ -16,6 +18,14 @@ import { Count, RoleWatch } from "./motion";
 import { SubjectBox } from "./subject-box";
 
 export const instant = false;
+
+/** Live at / (the original homepage's title, canonical and share tags) while the setting is on; otherwise a hidden sample. */
+export async function generateMetadata(): Promise<Metadata> {
+  const setting = await settingResolver();
+  return ["1", "true", "on", "yes"].includes(setting("home.new_design").toLowerCase())
+    ? siteMetadata("/", "Bodhira.ai — Modern Digital Learning for Schools")
+    : { title: "Bodhira.ai, new homepage sample", robots: { index: false, follow: false } };
+}
 
 const NAV = [["About", "/about"], ["Courses", "/courses"], ["Platform", "/features"], ["Success stories", "/success-stories"], ["Pricing", "/pricing"], ["Contact", "/contact"]];
 const FEATURES = ["Video lessons", "Ask AI", "Chapter quizzes", "Live classes", "Attendance", "Assignments", "Parent app", "Class reports", "Badges", "Notes and discussions"];
@@ -339,7 +349,7 @@ export default async function HomePreview() {
         </div>
         <div className="wrap legal">
           <span>{setting("footer.copyright", `Copyright © ${year} Bodhira.ai. All Rights Reserved.`)}</span>
-          <span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refund">Refunds</a><a href="/cookies">Cookies</a></span>
+          <span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refund">Refunds</a><a href="/cookies">Cookies</a><CookieSettingsButton className="linkbtn" /></span>
         </div>
       </footer>
     </>
