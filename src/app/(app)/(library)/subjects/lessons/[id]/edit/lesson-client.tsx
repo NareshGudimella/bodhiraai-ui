@@ -20,6 +20,7 @@ import type { contentApi } from "@/lib/content-api";
 import { clock, durationLabel } from "@/lib/duration";
 import { mediaUrlBrowser } from "@/lib/media-browser";
 import { isSignedFileUrl } from "@/lib/signed-file";
+import { LessonVideo } from "@/components/lesson-video";
 import { ReadOnlyPanel } from "../../../../../super/institutions/read-only-panel";
 import { LessonForm } from "../../../lesson-form";
 import { PublishChecklist, publishState } from "../../../publish-checklist";
@@ -67,14 +68,17 @@ export function LessonClient() {
   const stats = insights?.lessons[String(lesson.id)];
   const media = mediaUrlBrowser(lesson.content_url);
   const thumb = mediaUrlBrowser(lesson.thumbnail);
-  // Editors manage uploaded lesson videos but may not play them: only enrolled students
-  // and their teachers can (our encrypted HLS, our signed file, or a legacy upload not moved yet).
-  // An external link the editor typed keeps its preview. security: not in legacy
+  // not in legacy (2026-12-22, owner): editors preview uploaded videos in the shared player
+  // (encrypted HLS or our signed file, watermarked with their own name; the API decides).
   const uploaded =
     lesson.type === "video" &&
-    (lesson.playback === "hls" ||
-      isSignedFileUrl(media) ||
-      (!!lesson.content_url && !/^https?:\/\//i.test(lesson.content_url)));
+    (lesson.playback === "hls" || isSignedFileUrl(media));
+  // A file of the legacy app (/media/…, /cloud/…): never carried over, so there is nothing to play.
+  const legacyMissing =
+    lesson.type === "video" &&
+    !uploaded &&
+    !!lesson.content_url &&
+    !/^https?:\/\//i.test(lesson.content_url);
   const note = "rounded-xl p-3 text-sm ring-1";
   const words = lesson.content_body
     ? lesson.content_body.split(/\s+/).filter(Boolean).length
@@ -133,7 +137,9 @@ export function LessonClient() {
             ? [{ label: "Video failed", tone: "danger" as const }]
             : lesson.playback === "processing"
               ? [{ label: "Processing", tone: "warning" as const }]
-              : []),
+              : legacyMissing
+                ? [{ label: "Video missing", tone: "danger" as const }]
+                : []),
         ]}
         actions={
           <>
@@ -316,11 +322,28 @@ export function LessonClient() {
                   The uploaded video could not be processed. Please upload it
                   again.
                 </p>
-              ) : uploaded ? (
-                <p className={`${note} bg-page text-ink-2 ring-line`}>
-                  🔒 Video uploaded; playback is limited to students and their
-                  teachers.
+              ) : legacyMissing ? (
+                <p
+                  className={`${note} bg-danger-light text-danger ring-danger/25`}
+                >
+                  This lesson&rsquo;s video file was on the old website and
+                  wasn&rsquo;t moved to the new one, so students can&rsquo;t
+                  play it. Please upload the video again.
                 </p>
+              ) : uploaded ? (
+                <div className="space-y-2">
+                  <LessonVideo
+                    lessonId={Number(lesson.id)}
+                    playback={lesson.playback === "hls" ? "hls" : "url"}
+                    src={lesson.playback === "hls" ? null : media}
+                    poster={thumb}
+                    title={lesson.title}
+                  />
+                  <p className="text-xs text-ink-3">
+                    Preview: press play to check the video. It shows your name
+                    as a watermark, as students see theirs.
+                  </p>
+                </div>
               ) : (
                 <>
                   {media && lesson.type === "video" && (
