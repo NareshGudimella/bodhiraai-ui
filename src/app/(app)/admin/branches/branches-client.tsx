@@ -94,6 +94,7 @@ export function BranchesClient() {
           branches={branches}
           unassigned={unassigned}
           loginAs={loginAs}
+          canAdd
           onChanged={reload}
         />
       )}

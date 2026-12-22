@@ -492,7 +492,7 @@ export function SchoolClient() {
           schoolId={s.id}
           max={branches.max_branches}
           branches={branches.branches}
-          canAdd={me.role === "super_admin"}
+          canDelete={me.role === "super_admin"}
           onChanged={reloadAll}
         />
       ) : tab === "settings" ? (

@@ -29,6 +29,8 @@ const ACCENTS = [
   "#db2777",
   "#0891b2",
 ];
+const NOT_HERE =
+  "Branches are added by the institution's admin. From here you can edit them, switch them off, delete them and change the branch limit.";
 const day = (iso: string) =>
   new Intl.DateTimeFormat("en-IN", {
     day: "numeric",
@@ -50,6 +52,7 @@ export function BranchManager({
   unassigned,
   loginAs = false,
   canAdd = false,
+  canDelete = false,
   onChanged,
 }: {
   schoolId: number | null;
@@ -57,8 +60,10 @@ export function BranchManager({
   branches: Branch[];
   unassigned?: BranchUnassigned;
   loginAs?: boolean;
-  /** not in legacy (2026-12-05): only the Super Admin adds and deletes branches. */
+  /** not in legacy (2026-12-22): only the institution admin adds branches. */
   canAdd?: boolean;
+  /** not in legacy (2026-12-05): only the Super Admin deletes branches. */
+  canDelete?: boolean;
   onChanged?: () => void;
 }) {
   const full = branches.length >= max;
@@ -116,7 +121,7 @@ export function BranchManager({
       )}
       {!canAdd && (
         <p className="rounded-2xl bg-card px-5 py-3 text-sm text-ink-2 ring-1 ring-line">
-          New branches are added by Bodhira. Contact support.
+          {NOT_HERE}
         </p>
       )}
 
@@ -167,7 +172,7 @@ export function BranchManager({
               accent={ACCENTS[i % ACCENTS.length]}
               totalStudents={totalStudents}
               loginAs={loginAs}
-              canDelete={canAdd}
+              canDelete={canDelete}
               onChanged={onChanged}
             />
           ))}
@@ -189,14 +194,16 @@ export function BranchManager({
           <EmptyState
             icon="🏬"
             title="No branches yet"
-            hint={canAdd ? "Add the first campus or centre. Each one gets its own manager, teachers and classes." : "New branches are added by Bodhira. Contact support."}
+            hint={canAdd ? "Add the first campus or centre. Each one gets its own manager, teachers and classes." : NOT_HERE}
             action={!full && add}
           />
         </Panel>
       )}
       {full && (
         <p className="text-xs text-ink-3">
-          The branch limit is reached. Ask the Bodhira team to raise it.
+          {own
+            ? "The branch limit is reached. Ask the Bodhira team to raise it."
+            : "The branch limit is reached. Raise it in Settings to let the institution add more."}
         </p>
       )}
     </div>
